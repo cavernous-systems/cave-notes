@@ -38,7 +38,7 @@ function readCards(text) {
 /** A paragraph that is only a link: [label](address) */
 const onlyLink = (p) => /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(p);
 
-export function homePage({ head, headerBar, footer, searchDialog, icon, esc, REPO, VERSION, text, link }) {
+export function homePage({ stamp, head, headerBar, footer, searchDialog, icon, esc, REPO, VERSION, text, link }) {
   const parts = readText(text.replaceAll('{version}', VERSION).replaceAll('{github}', REPO));
   const t = (key) => parts.get(key) ?? '';
   const md = new MarkdownIt({ html: true, linkify: false, typographer: false });
@@ -190,7 +190,7 @@ ${steps.length ? `
   ${footer(0)}
 </main>
 ${searchDialog(0)}
-<script src="assets/site.js" defer></script>
+<script src="assets/site.js?${stamp('site.js')}" defer></script>
 </body>
 </html>
 `;

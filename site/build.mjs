@@ -4,6 +4,7 @@
 // The pages keep the documentation's tree: `organizing.md` and the folder `organizing/` become /docs/organizing/ and the
 // pages under it. Links between .md files become links between the pages, and headings get the same ids the app gives
 // them, so `page.md#heading` links work in both places.
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,8 @@ import hljs from 'highlight.js';
 import YAML from 'yaml';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+/** Changes when the file does, so that a browser never shows a new page with the old look from its cache. */
+const stamp = (file) => createHash('sha1').update(fs.readFileSync(path.join(HERE, 'assets', file))).digest('hex').slice(0, 8);
 const ROOT = path.resolve(HERE, '..');
 const DOCS = path.join(ROOT, 'docs');
 const OUT = path.join(HERE, 'dist');
@@ -222,7 +225,7 @@ ${extra}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="icon" href="${up}assets/cave-notes.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${up}assets/site.css">
+<link rel="stylesheet" href="${up}assets/site.css?${stamp('site.css')}">
 ${THEME_SCRIPT}
 </head>`;
 }
@@ -323,7 +326,7 @@ ${headerBar({ depth, active: 'docs' })}
 </div>
 <div class="scrim" data-toggle="drawer"></div>
 ${searchDialog(depth)}
-<script src="${'../'.repeat(depth)}assets/site.js" defer></script>
+<script src="${'../'.repeat(depth)}assets/site.js?${stamp('site.js')}" defer></script>
 ${mermaid}
 </body>
 </html>
@@ -393,19 +396,19 @@ const homeLink = (href) => {
   }
   return frag ? `${p.url}#${frag}` : p.url;
 };
-write('index.html', homePage({ head, headerBar, footer, searchDialog, icon, esc, REPO, VERSION, text: homeText, link: homeLink }));
+write('index.html', homePage({ stamp, head, headerBar, footer, searchDialog, icon, esc, REPO, VERSION, text: homeText, link: homeLink }));
 write('404.html', `${head({ title: 'Not found · Cave Notes', description: 'This page does not exist.', depth: 0, extra: `<base href="${process.env.SITE_BASE ?? '/cave-notes/'}">` })}
-<body class="notfound">${headerBar({ depth: 0, active: '' })}<main class="view"><div class="empty-state">${icon('search-x', 48)}<h1>There is no such page</h1><p>It may have moved when the documentation was reorganized.</p><p><a class="pill-button suggested" href="docs/introduction/">Go to the documentation</a> <button class="pill-button" type="button" data-toggle="search">Search</button></p></div></main>${searchDialog(0)}<script src="assets/site.js" defer></script></body></html>`);
+<body class="notfound">${headerBar({ depth: 0, active: '' })}<main class="view"><div class="empty-state">${icon('search-x', 48)}<h1>There is no such page</h1><p>It may have moved when the documentation was reorganized.</p><p><a class="pill-button suggested" href="docs/introduction/">Go to the documentation</a> <button class="pill-button" type="button" data-toggle="search">Search</button></p></div></main>${searchDialog(0)}<script src="assets/site.js?${stamp('site.js')}" defer></script></body></html>`);
 
 write('search-index.json', JSON.stringify(searchIndex()));
 // assets
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
-for (const f of fs.readdirSync(path.join(HERE, 'assets'))) fs.copyFileSync(path.join(HERE, 'assets', f), path.join(OUT, 'assets', f));
+fs.cpSync(path.join(HERE, 'assets'), path.join(OUT, 'assets'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'cave-notes.svg'), path.join(OUT, 'assets/cave-notes.svg'));
 fs.copyFileSync(path.join(HERE, 'node_modules/minisearch/dist/umd/index.js'), path.join(OUT, 'assets/minisearch.js'));
 const fonts = path.join(OUT, 'assets/fonts');
 fs.mkdirSync(fonts, { recursive: true });
-for (const [pkg, files] of [['@fontsource-variable/adwaita-sans', ['adwaita-sans-latin-wght-normal.woff2', 'adwaita-sans-latin-wght-italic.woff2']], ['@fontsource/source-code-pro', ['source-code-pro-latin-400-normal.woff2', 'source-code-pro-latin-600-normal.woff2']]]) {
+for (const [pkg, files] of [['@fontsource/source-code-pro', ['source-code-pro-latin-400-normal.woff2', 'source-code-pro-latin-600-normal.woff2']]]) {
   for (const f of files) fs.copyFileSync(path.join(HERE, 'node_modules', pkg, 'files', f), path.join(fonts, f));
 }
 // GitHub Pages: serve the files as they are (no Jekyll)

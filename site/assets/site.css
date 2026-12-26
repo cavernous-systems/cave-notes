@@ -5,15 +5,16 @@
  * in light mode, and the shown tab the shade one darker than the middle, as a workspace's accent does in the app.
  */
 
-/* The app's own font order (--ui-font): a visitor who has one of these fonts sees what the app shows. The copy that comes with
-   the site has a name of its own, so it never takes the place of an installed font, and is used only when none is there. */
-@font-face { font-family: 'Cave Notes Sans'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('fonts/adwaita-sans-latin-wght-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cave Notes Sans'; font-weight: 100 900; font-style: italic; font-display: swap; src: url('fonts/adwaita-sans-latin-wght-italic.woff2') format('woff2'); }
+/* The interface font of the app: GNOME's current Cantarell (0.303). It has a name of its own here, so that an installed "Cantarell"
+   is never used in its place: the version of 2010, which Google Fonts and @fontsource still have, has a wide bold of another design. */
+@font-face { font-family: 'Cave Notes Sans'; font-weight: 400; font-display: swap; src: url('fonts/cantarell-regular.woff2') format('woff2'); }
+@font-face { font-family: 'Cave Notes Sans'; font-weight: 700; font-display: swap; src: url('fonts/cantarell-bold.woff2') format('woff2'); }
+@font-face { font-family: 'Cave Notes Sans'; font-weight: 800; font-display: swap; src: url('fonts/cantarell-extrabold.woff2') format('woff2'); }
 @font-face { font-family: 'Source Code Pro'; font-weight: 400; font-display: swap; src: url('fonts/source-code-pro-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Source Code Pro'; font-weight: 600; font-display: swap; src: url('fonts/source-code-pro-latin-600-normal.woff2') format('woff2'); }
 
 :root {
-  --ui-font: Cantarell, 'Adwaita Sans', 'Inter', 'Cave Notes Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ui-font: 'Cave Notes Sans', Cantarell, 'Adwaita Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono-font: 'Adwaita Mono', 'Source Code Pro', 'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
   --radius: 6px;
   --radius-lg: 12px;
@@ -187,7 +188,7 @@ li.open > .tree-row .tree-toggle .icon { transform: rotate(90deg); }
 /* ---- the page's text ---- */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; color: var(--dim-fg); margin-bottom: 4px; }
 .crumbs a { color: var(--dim-fg); }
-.page h1 { font-size: 2.1em; line-height: 1.2; margin: 0.1em 0 0.6em; letter-spacing: -0.01em; }
+.page h1 { font-size: 2.1em; line-height: 1.2; margin: 0.1em 0 0.6em; font-weight: 800; }
 .page h2 { font-size: 1.45em; line-height: 1.25; margin: 1.8em 0 0.5em; padding-top: 0.3em; }
 .page h3 { font-size: 1.15em; margin: 1.5em 0 0.4em; }
 .page h4 { font-size: 1em; margin: 1.3em 0 0.3em; }
@@ -310,7 +311,7 @@ li.open > .tree-row .tree-toggle .icon { transform: rotate(90deg); }
 .home-view { display: block; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 52px; align-items: center; max-width: 1280px; margin: 0 auto; padding: 56px 40px 44px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent-bg) 16%, transparent); color: var(--accent-color); font-weight: 700; font-size: 13px; }
-.hero h1 { font-size: clamp(2rem, 3.5vw, 2.9rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 18px; text-wrap: balance; }
+.hero h1 { font-size: clamp(2rem, 3.5vw, 2.9rem); line-height: 1.12; font-weight: 800; margin: 0 0 18px; text-wrap: balance; }
 .hero h1 .accent { color: var(--accent-color); }
 /* in running text, a soft marker: whole sentences in blue would read as links */
 .home :is(.lead, .how-text, .feature-text, .download, .steps) .accent { background: color-mix(in srgb, var(--accent-bg) 17%, transparent); border-radius: 3px; padding: 0.08em 0.2em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -323,7 +324,7 @@ li.open > .tree-row .tree-toggle .icon { transform: rotate(90deg); }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .fine { font-size: 13px; color: var(--dim-fg); margin-top: 16px; }
 .band { max-width: 1280px; margin: 0 auto; padding: 40px 40px; }
-.band h2 { font-size: 1.8rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 22px; text-wrap: balance; }
+.band h2 { font-size: 1.8rem; line-height: 1.2; margin: 0 0 22px; text-wrap: balance; }
 .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .how { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 40px; align-items: start; }
 .how-files { padding: 14px 18px; }
@@ -395,7 +396,7 @@ li.open > .tree-row .tree-toggle .icon { transform: rotate(90deg); }
 .m-props { display: inline-flex; gap: 4px; padding: 2px 8px; border-radius: 6px; background: var(--card-bg); font: 11px var(--mono-font); }
 .m-props .k { color: var(--yaml-key); }
 .m-props .more { color: var(--dim-fg); }
-.m-h1 { font-size: 22px; font-weight: 700; margin-top: 6px; }
+.m-h1 { font-size: 22px; font-weight: 800; margin-top: 6px; }
 .m-h2 { font-size: 15px; font-weight: 700; margin-top: 10px; }
 .m-view { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .m-view-bar { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: var(--card-bg); border-bottom: 1px solid var(--border); }
