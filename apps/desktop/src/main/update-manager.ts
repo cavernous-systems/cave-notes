@@ -3,7 +3,7 @@
  * place. The steps themselves are in updater.ts; this keeps the schedule and what the window is told.
  */
 import type { Settings } from '../shared/api';
-import { compareVersions, findUpdate, parseVersion, installUpdate, UpdateError, type UpdateOffer, type Variant } from './updater';
+import { compareVersions, findUpdate, parseVersion, installUpdate, UpdateError, type Channel, type UpdateOffer, type Variant } from './updater';
 
 export type UpdatePhase = 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'error';
 
@@ -40,7 +40,7 @@ export interface UpdateDeps {
   skipVersion?(): string | null;
   /** Called once the new file is in place, with what the failsafe needs to know. */
   installed?(info: { from: string; to: string; appImage: string }): void;
-  settings(): Pick<Settings, 'updateMode' | 'updateUrl' | 'lastUpdateCheck' | 'keepPreviousVersions'>;
+  settings(): Pick<Settings, 'updateMode' | 'updateUrl' | 'updateChannel' | 'lastUpdateCheck' | 'keepPreviousVersions'>;
   remember(patch: { lastUpdateCheck: number }): void;
   fetch: Parameters<typeof findUpdate>[0]['fetch'];
   emit(state: UpdateState): void;
@@ -55,6 +55,8 @@ export const RETRY_AFTER_MS = 60 * 60 * 1000;
 export class UpdateManager {
   private st: UpdateState;
   private offer: UpdateOffer | null = null;
+  /** the channel the offer was found on */
+  private offerChannel: Channel = 'stable';
   private busy = false;
   /** a newer version is already in the AppImage's place (waiting for a restart): the copy of the running version was made then */
   private placed = false;
@@ -115,7 +117,7 @@ export class UpdateManager {
     this.set({ phase: 'checking', message: '', progress: null });
     try {
       const s = this.d.settings();
-      const offer = await findUpdate({ current: this.d.version, source: s.updateUrl, variant: this.d.variant, fetch: this.d.fetch });
+      const offer = await findUpdate({ current: this.d.version, source: s.updateUrl, channel: s.updateChannel, variant: this.d.variant, fetch: this.d.fetch });
       this.d.remember({ lastUpdateCheck: this.now() });
       if (!offer) {
         this.offer = null;
@@ -129,6 +131,7 @@ export class UpdateManager {
         return this.state();
       }
       this.offer = offer;
+      this.offerChannel = s.updateChannel;
       this.set({ phase: 'available', latest: offer.version, notes: offer.notes ?? null, message: `Version ${offer.version} is available.` });
       if (this.st.canInstall && s.updateMode === 'install') {
         this.busy = false;
@@ -157,7 +160,7 @@ export class UpdateManager {
     let found: UpdateOffer | null = null;
     try {
       const s = this.d.settings();
-      found = await findUpdate({ current: baseline, source: s.updateUrl, variant: this.d.variant, fetch: this.d.fetch });
+      found = await findUpdate({ current: baseline, source: s.updateUrl, channel: s.updateChannel, variant: this.d.variant, fetch: this.d.fetch });
       this.d.remember({ lastUpdateCheck: this.now() });
       const skip = this.d.skipVersion?.() ?? null;
       if (found && skip && parseVersion(skip) && compareVersions(found.version, skip) <= 0) found = null;
@@ -166,6 +169,7 @@ export class UpdateManager {
         return this.state();
       }
       this.offer = found;
+      this.offerChannel = s.updateChannel;
       this.set({ checkingLater: false, ...(this.st.phase === 'available' ? { phase: 'available' as const } : {}), latest: found.version, notes: found.notes ?? null, message: `Version ${found.version} is available, later than ${baseline}.` });
     } catch (e) {
       this.set({ checkingLater: false, message: e instanceof UpdateError ? e.message : `The look for a newer version failed: ${(e as Error).message}` });
@@ -186,6 +190,8 @@ export class UpdateManager {
       return this.state();
     }
     if (this.busy) return this.state();
+    // the channel was changed after this version was found: it may not belong to the new one, so look again
+    if (this.offerChannel !== this.d.settings().updateChannel) return this.check(true);
     this.busy = true;
     let lastShown = -1;
     this.set({ phase: 'downloading', progress: 0, message: `Downloading ${offer.version}…` });

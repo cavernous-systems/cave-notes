@@ -882,6 +882,8 @@ export interface Settings {
   updateMode: 'install' | 'notify' | 'off';
   /** where to look for updates instead of the project's GitHub releases: a GitHub repository address, or the address of a small JSON file (see docs/the-app/updates.md); empty: the default */
   updateUrl: string;
+  /** `stable`: only finished releases; `testing`: also the releases marked as a pre-release on GitHub */
+  updateChannel: 'stable' | 'testing';
   /** when the last look for an update was made (milliseconds since 1970); this computer only */
   lastUpdateCheck: number;
   /** how many earlier versions of the AppImage an update leaves next to it (0 to 3; 0 keeps none), so a bad update can be gone back from */

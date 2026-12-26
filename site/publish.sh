@@ -5,7 +5,7 @@
 #   site/publish.sh --no-push  only build (the result is in site/dist; open site/dist/index.html or run `npm run serve`)
 #
 # Once, in the repository's settings on GitHub: Pages -> Build and deployment -> Source: Deploy from a branch ->
-# Branch: gh-pages, folder / (root). The site is then at https://elvishcraftsman.github.io/cave-notes/
+# Branch: gh-pages, folder / (root). The site is then at https://cavernous-systems.github.io/cave-notes/
 set -euo pipefail
 cd "$(dirname "$0")"
 

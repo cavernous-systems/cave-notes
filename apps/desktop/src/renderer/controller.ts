@@ -204,7 +204,7 @@ function toBase64(bytes: Uint8Array): string {
 export class Controller {
   // ---- UI state
   readonly settings = signal<Settings>({
-    theme: 'dark', recent: [], found: [], unlistedWorkspaces: [], scanFolders: [], scanIgnore: [], ignoreFolders: [], scanAuto: true, noteExts: ['.md'], noteCreate: '.md', showNestedWorkspaces: true, hideBareFolders: false, nestedInNewTab: true, childrenFilter: 'all', spellcheck: true, fixCapitals: true, synonyms: true, indexAllWorkspaces: true, dictionary: [], disabledPlugins: [], mutedToasts: [], disabledAutomations: [], updateMode: 'install', updateUrl: '', lastUpdateCheck: 0, keepPreviousVersions: 1, developerMode: false, customCss: true, presentScreen: 'auto', presenterWindow: false, presenterPlace: 'window', presenterDock: 'bottom', presenterScreen: 'auto', firstDayOfWeek: 0, tableWordLimit: 22, globalsEnabled: true,
+    theme: 'dark', recent: [], found: [], unlistedWorkspaces: [], scanFolders: [], scanIgnore: [], ignoreFolders: [], scanAuto: true, noteExts: ['.md'], noteCreate: '.md', showNestedWorkspaces: true, hideBareFolders: false, nestedInNewTab: true, childrenFilter: 'all', spellcheck: true, fixCapitals: true, synonyms: true, indexAllWorkspaces: true, dictionary: [], disabledPlugins: [], mutedToasts: [], disabledAutomations: [], updateMode: 'install', updateUrl: '', updateChannel: 'stable', lastUpdateCheck: 0, keepPreviousVersions: 1, developerMode: false, customCss: true, presentScreen: 'auto', presenterWindow: false, presenterPlace: 'window', presenterDock: 'bottom', presenterScreen: 'auto', firstDayOfWeek: 0, tableWordLimit: 22, globalsEnabled: true,
     lastWorkspace: null, showLeft: true, showRight: true, leftWidth: 280, rightWidth: 300, rightTab: 'outline', childrenDocked: false, bounds: null, maximized: false,
     autoCollapse: true, autoCollapseSeconds: 10, newPageDefault: 'nested', fontStyle: 'sans', fontSizes: { sans: null, serif: null, mono: null }, outlineOrderedLists: true, orderedListStyles: ['I.', 'A.', '1.', 'a.', 'i.', '1)', 'a)', 'i)'], bulletGlyphs: ['\u2022', '\u25E6', '\u25AA'], hierarchicalLists: true, wrapCode: false, wrapSource: true, dropAction: 'move', dropActionOtherDrive: 'same', exportStyles: [], exportStyle: 'Clean', exportFormat: 'docx', defaultAccent: null, defaultWindow: null, conflictMerge: 'ask', automationShell: false, automationJs: false, automationJsAsk: false, automationBackground: false, deviceName: '', openExternal: 'tab', tabs: [], activeTab: 0, windows: [],
   });
@@ -1758,7 +1758,7 @@ export class Controller {
   }
 
   /** Change one or more preferences (from the preferences dialog). */
-  setPreferences(patch: Partial<Pick<Settings, 'autoCollapse' | 'autoCollapseSeconds' | 'newPageDefault' | 'fontStyle' | 'fontSizes' | 'outlineOrderedLists' | 'exportStyles' | 'exportStyle' | 'exportFormat' | 'orderedListStyles' | 'bulletGlyphs' | 'hierarchicalLists' | 'wrapCode' | 'wrapSource' | 'dropAction' | 'dropActionOtherDrive' | 'defaultAccent' | 'defaultWindow' | 'openExternal' | 'showNestedWorkspaces' | 'hideBareFolders' | 'nestedInNewTab' | 'scanAuto' | 'scanFolders' | 'scanIgnore' | 'automationShell' | 'automationJs' | 'automationJsAsk' | 'automationBackground' | 'deviceName' | 'firstDayOfWeek' | 'tableWordLimit' | 'globalsEnabled' | 'spellcheck' | 'synonyms' | 'indexAllWorkspaces' | 'fixCapitals' | 'dictionary' | 'disabledPlugins' | 'mutedToasts' | 'disabledAutomations' | 'updateMode' | 'updateUrl' | 'keepPreviousVersions' | 'developerMode' | 'customCss' | 'presentScreen' | 'presenterWindow' | 'presenterPlace' | 'presenterDock' | 'presenterScreen'>>): void {
+  setPreferences(patch: Partial<Pick<Settings, 'autoCollapse' | 'autoCollapseSeconds' | 'newPageDefault' | 'fontStyle' | 'fontSizes' | 'outlineOrderedLists' | 'exportStyles' | 'exportStyle' | 'exportFormat' | 'orderedListStyles' | 'bulletGlyphs' | 'hierarchicalLists' | 'wrapCode' | 'wrapSource' | 'dropAction' | 'dropActionOtherDrive' | 'defaultAccent' | 'defaultWindow' | 'openExternal' | 'showNestedWorkspaces' | 'hideBareFolders' | 'nestedInNewTab' | 'scanAuto' | 'scanFolders' | 'scanIgnore' | 'automationShell' | 'automationJs' | 'automationJsAsk' | 'automationBackground' | 'deviceName' | 'firstDayOfWeek' | 'tableWordLimit' | 'globalsEnabled' | 'spellcheck' | 'synonyms' | 'indexAllWorkspaces' | 'fixCapitals' | 'dictionary' | 'disabledPlugins' | 'mutedToasts' | 'disabledAutomations' | 'updateMode' | 'updateUrl' | 'updateChannel' | 'keepPreviousVersions' | 'developerMode' | 'customCss' | 'presentScreen' | 'presenterWindow' | 'presenterPlace' | 'presenterDock' | 'presenterScreen'>>): void {
     const next = { ...patch };
     if (next.autoCollapseSeconds !== undefined) next.autoCollapseSeconds = Math.max(1, Math.min(3600, Math.round(Number(next.autoCollapseSeconds)) || 10));
     if (next.globalsEnabled !== undefined && next.globalsEnabled !== this.settings.value.globalsEnabled) {
@@ -2220,6 +2220,13 @@ export class Controller {
 
   /** What the updater is doing (null before the main process has said). */
   readonly update = signal<UpdateStatus | null>(null);
+
+  /** Change between finished and testing releases, and look again (unless looking is turned off, or a new version already waits for a restart). */
+  setUpdateChannel(updateChannel: Settings['updateChannel']): void {
+    if (updateChannel === this.settings.value.updateChannel) return;
+    this.setPreferences({ updateChannel });
+    if (this.settings.value.updateMode !== 'off' && this.update.value?.phase !== 'ready') void this.checkForUpdate();
+  }
 
   async checkForUpdate(): Promise<void> {
     this.update.value = { ...(this.update.value ?? (await this.main.updateStatus())), phase: 'checking', message: '' };

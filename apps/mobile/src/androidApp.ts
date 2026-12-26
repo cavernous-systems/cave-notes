@@ -206,6 +206,7 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
   const updater = new AndroidUpdater({
     current: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0',
     setting: () => settings.get().updateUrl,
+    channel: () => settings.get().updateChannel,
     fetchJson: async (url) => {
       const r = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
       if (!r.ok) throw new Error(`the server answered ${r.status}`);

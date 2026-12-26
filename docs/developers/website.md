@@ -4,7 +4,7 @@ order: 3
 
 # The website
 
-The website (a home page and this documentation) is built from the `docs` folder by the scripts in `site/`, into plain HTML that GitHub Pages serves at `https://elvishcraftsman.github.io/cave-notes/`.
+The website (a home page and this documentation) is built from the `docs` folder by the scripts in `site/`, into plain HTML that GitHub Pages serves at `https://cavernous-systems.github.io/cave-notes/`.
 
 ```sh
 cd site
@@ -13,6 +13,8 @@ npm run build          # builds into site/dist
 npm run serve          # look at it: http://localhost:8080/cave-notes/
 ./publish.sh           # build, then push the result to the gh-pages branch
 ```
+
+`./build.sh stable` runs `publish.sh` at the end, so the website always describes the stable release. Testing releases leave it alone. To put a correction online between releases, run `site/publish.sh` yourself; it publishes the documentation as it is in your checkout, so do that from the stable release's tag if `main` already documents unreleased features.
 
 Once, on GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, branch `gh-pages`, folder `/ (root)`.
 

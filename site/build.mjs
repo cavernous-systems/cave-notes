@@ -17,7 +17,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const DOCS = path.join(ROOT, 'docs');
 const OUT = path.join(HERE, 'dist');
-const REPO = 'https://github.com/elvishcraftsman/cave-notes';
+const REPO = 'https://github.com/cavernous-systems/cave-notes';
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 
 // ---------------------------------------------------------------------------------------------------------------------

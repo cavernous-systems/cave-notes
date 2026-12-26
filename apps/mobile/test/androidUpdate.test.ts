@@ -22,8 +22,19 @@ describe('android update', () => {
     expect(offerFrom(release('v1.0.0', false))).toBeNull();
   });
 
+  it('offers prereleases on the testing channel, in order', () => {
+    const list = [release('v0.9.4-beta.2', true, { prerelease: true }), release('v0.9.4-beta.10', true, { prerelease: true }), release('v0.9.3')];
+    expect(offerFrom(list)?.version).toBe('0.9.3');
+    expect(offerFrom(list, 'testing')?.version).toBe('0.9.4-beta.10');
+    expect(offerFrom([...list, release('v0.9.4')], 'testing')?.version).toBe('0.9.4');
+    expect(compareVersions('0.9.4', '0.9.4-rc.1')).toBeGreaterThan(0);
+    expect(compareVersions('0.9.4-rc.1', '0.9.4-beta.10')).toBeGreaterThan(0);
+    expect(compareVersions('0.9.4-beta.1', '0.9.4-beta.1')).toBe(0);
+    expect(sourceUrl('', 'testing')).toBe('https://api.github.com/repos/cavernous-systems/cave-notes/releases?per_page=30');
+  });
+
   it('turns the update address into the releases address', () => {
-    expect(sourceUrl('')).toBe('https://api.github.com/repos/elvishcraftsman/cave-notes/releases/latest');
+    expect(sourceUrl('')).toBe('https://api.github.com/repos/cavernous-systems/cave-notes/releases/latest');
     expect(sourceUrl('https://github.com/me/notes/')).toBe('https://api.github.com/repos/me/notes/releases/latest');
     expect(sourceUrl('https://example.com/u.json')).toBe('https://example.com/u.json');
   });

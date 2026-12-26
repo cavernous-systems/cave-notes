@@ -27,7 +27,7 @@ Documentation is installed with the app. Just press F1.
 
 # Installation
 
-You can see the AppImage release [here](https://github.com/elvishcraftsman/cave-notes/releases). Right now there aren’t builds for Windows or Mac, but only Linux. Android is in progress.
+You can see the AppImage release [here](https://github.com/cavernous-systems/cave-notes/releases). Right now there aren’t builds for Windows or Mac, but only Linux. Android is in progress.
 
 # Building
 

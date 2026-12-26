@@ -18,6 +18,19 @@ When there is a newer version, what happens next depends on **Preferences → Up
 | **Only tell me** | Says that a newer version exists, with an *Install* button. |
 | **Never look** | Does not contact anything. *Check for updates* (in Preferences → Updates and in Help → About) still works whenever you press it. |
 
+## Stable and testing releases
+
+**Preferences → Updates → Release channel** says which releases you are offered. On Android the same choice is in *Help → About*.
+
+| Channel | What you get |
+|---|---|
+| **Stable** (the default) | Finished releases only. |
+| **Testing** | Testing releases too, such as `0.39.0-beta.1`. New features come sooner, with more bugs. You also get every stable release as it comes out. |
+
+Going back from Testing to Stable does not put an older version in place: the testing version stays until a stable release newer than it comes out. To leave it sooner, start the earlier version kept next to the AppImage (see [The earlier version](#the-earlier-version)), or download the stable release yourself. Keep a backup of your notes if you use testing releases.
+
+The channel applies to releases on GitHub. An update address that is a JSON file or an AppImage offers whatever that address has.
+
 ## How the file is replaced
 
 The new file is saved **next to the old one**, with a temporary name, then checked:
@@ -64,7 +77,7 @@ The start script keeps its notes in `~/.local/state/cave-notes/` (or `$XDG_STATE
 
 **Preferences → Updates → Update address** takes any of these:
 
-- **A GitHub repository**: `https://github.com/owner/name`. Its latest release is used (a release marked as a draft or pre-release is not).
+- **A GitHub repository**: `https://github.com/owner/name`. Its latest release is used (one marked as a pre-release is used only on the Testing channel, and a draft never).
 - **A small JSON file** you keep anywhere on the web, with the version and where the AppImage is:
 
   ```json
@@ -88,6 +101,6 @@ To go back to the previous version by hand, close Cave Notes and start the `Cave
 
 ## On Android
 
-Android does not let an app replace itself, so the update is two taps instead of none. About once a day, and whenever you press **Check for updates** in *Help → About*, the app looks at the newest release of the project on GitHub for an `.apk` file. When it finds a newer version than the one you have, the About page says so and offers **Install**: that opens the download in the phone's browser, and a tap on the downloaded file installs it over the old one. Your notes, which are files in your folders, are not touched. Android may ask once to let the browser install apps; that permission is the phone's own and can be turned off again afterwards.
+Android does not let an app replace itself, so the update is two taps instead of none. About once a day, and whenever you press **Check for updates** in *Help → About*, the app looks at the newest release of the project on GitHub (on the channel chosen there) for an `.apk` file. When it finds a newer version than the one you have, the About page says so and offers **Install**: that opens the download in the phone's browser, and a tap on the downloaded file installs it over the old one. Your notes, which are files in your folders, are not touched. Android may ask once to let the browser install apps; that permission is the phone's own and can be turned off again afterwards.
 
 An update only installs over the app if both were signed with the same key, so a copy built on another computer cannot update one built on yours: uninstall first (your notes stay where they are) or build both on the same computer.

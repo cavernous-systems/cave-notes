@@ -17,10 +17,13 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
 /** The repository the app looks at unless told otherwise. */
-export const DEFAULT_REPO = 'elvishcraftsman/cave-notes';
+export const DEFAULT_REPO = 'cavernous-systems/cave-notes';
 
 /** The three kinds of AppImage the project makes (see packaging/build-appimage.sh); they differ in their runtime. */
 export type Variant = 'fuse2' | 'uruntime' | 'type2';
+
+/** Which releases of a GitHub repository are offered: `stable` leaves out those marked as a pre-release, `testing` has both. */
+export type Channel = 'stable' | 'testing';
 
 export interface UpdateOffer {
   /** the version on offer, without a leading `v` */
@@ -52,6 +55,26 @@ export function versionOf(text: string): string | null {
   return m ? (m[2] ? `${m[1]}-${m[2]}` : m[1]!) : null;
 }
 
+/** `beta.10` is later than `beta.2`, and `rc.1` later than any beta: number parts are compared as numbers, the rest as text. */
+function comparePre(a: string, b: string): number {
+  const split = (s: string): string[] => s.toLowerCase().match(/\d+|[a-z]+/g) ?? [];
+  const p = split(a);
+  const q = split(b);
+  for (let i = 0; i < Math.max(p.length, q.length); i++) {
+    const m = p[i];
+    const n = q[i];
+    if (m === n) continue;
+    if (m === undefined) return -1;
+    if (n === undefined) return 1;
+    if (/^\d/.test(m) && /^\d/.test(n)) {
+      if (Number(m) !== Number(n)) return Number(m) - Number(n);
+      continue;
+    }
+    return m < n ? -1 : 1;
+  }
+  return 0;
+}
+
 /** Positive when `a` is newer than `b`. A release candidate is older than the release it leads to. */
 export function compareVersions(a: string, b: string): number {
   const x = parseVersion(a);
@@ -63,7 +86,7 @@ export function compareVersions(a: string, b: string): number {
   if (x.pre === y.pre) return 0;
   if (x.pre === '') return 1;
   if (y.pre === '') return -1;
-  return x.pre < y.pre ? -1 : 1;
+  return comparePre(x.pre, y.pre);
 }
 
 /** Which runtime the running AppImage has: written into it when it is built, else guessed from its file name. */
@@ -96,7 +119,7 @@ export function pickAsset(assets: GhAsset[], variant: Variant, arch: string = pr
 }
 
 /** The address to ask for a source the person typed (or the default). */
-export function sourceRequest(source: string): { kind: 'github' | 'json' | 'file'; url: string } {
+export function sourceRequest(source: string, channel: Channel = 'stable'): { kind: 'github' | 'json' | 'file'; url: string } {
   const text = source.trim() || `https://github.com/${DEFAULT_REPO}`;
   let u: URL;
   try {
@@ -111,7 +134,7 @@ export function sourceRequest(source: string): { kind: 'github' | 'json' | 'file
   if (u.hostname === 'github.com' || u.hostname === 'www.github.com') {
     const [owner, repo] = u.pathname.split('/').filter(Boolean);
     if (!owner || !repo) throw new UpdateError('A GitHub address needs the owner and the repository: https://github.com/owner/name');
-    return { kind: 'github', url: `https://api.github.com/repos/${owner}/${repo.replace(/\.git$/, '')}/releases/latest` };
+    return { kind: 'github', url: `https://api.github.com/repos/${owner}/${repo.replace(/\.git$/, '')}/${channel === 'testing' ? 'releases?per_page=30' : 'releases/latest'}` };
   }
   return { kind: 'json', url: u.href };
 }
@@ -134,9 +157,9 @@ function offerFromRelease(rel: Record<string, unknown>, variant: Variant, arch: 
  * Ask the source what the newest version is. `null` when what runs is as new as that (or newer). Throws UpdateError with a
  * sentence for the person when the source cannot be read or has nothing for this build.
  */
-export async function findUpdate(opts: { current: string; source: string; variant: Variant; arch?: string; fetch: Fetcher; timeoutMs?: number }): Promise<UpdateOffer | null> {
+export async function findUpdate(opts: { current: string; source: string; channel?: Channel; variant: Variant; arch?: string; fetch: Fetcher; timeoutMs?: number }): Promise<UpdateOffer | null> {
   const arch = opts.arch ?? process.arch;
-  const req = sourceRequest(opts.source);
+  const req = sourceRequest(opts.source, opts.channel);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? 20000);
   try {
@@ -158,8 +181,8 @@ export async function findUpdate(opts: { current: string; source: string; varian
     let offer: UpdateOffer | null = null;
     const rec = asRecord(data);
     if (Array.isArray(data)) {
-      // a list of releases: the newest one that is not a draft or a pre-release
-      const rels = data.map(asRecord).filter((r): r is Record<string, unknown> => !!r && r.draft !== true && r.prerelease !== true && !!parseVersion(String(r.tag_name ?? '')));
+      // a list of releases: the newest one that is not a draft (nor, on the stable channel, a pre-release)
+      const rels = data.map(asRecord).filter((r): r is Record<string, unknown> => !!r && r.draft !== true && (opts.channel === 'testing' || r.prerelease !== true) && !!parseVersion(String(r.tag_name ?? '')));
       rels.sort((a, b) => compareVersions(String(b.tag_name), String(a.tag_name)));
       if (rels[0]) offer = offerFromRelease(rels[0], opts.variant, arch);
     } else if (rec && typeof rec.tag_name === 'string') {

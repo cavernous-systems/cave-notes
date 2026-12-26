@@ -124,6 +124,7 @@ ${headerBar({ depth: 0, active: 'home' })}
         <p>One file: download it, make it executable and run it. It adds itself to your app menu and updates itself (keeping the previous version, in case).</p>
         <p><a class="pill-button suggested" href="${REPO}/releases/latest">${icon('download', 16)} Latest release</a></p>
         <p class="fine">Two builds: <code>Cave_Notes-…-x86_64.AppImage</code> needs <code>libfuse2</code>; the <code>-uruntime</code> one needs nothing extra.</p>
+        <p class="fine">Want new features sooner? Choose the <a href="${doc('the-app/updates')}#stable-and-testing-releases">Testing channel</a> in Preferences.</p>
       </div>
       <div class="card download">
         <span class="feature-icon">${icon('smartphone', 22)}</span>

@@ -423,6 +423,11 @@ const UPDATE_CHOICES: Array<{ value: 'install' | 'notify' | 'off'; label: string
   { value: 'off', label: 'Never look', hint: 'Cave Notes does not contact anything. You can still press “Check for updates”.' },
 ];
 
+const CHANNEL_CHOICES: Array<{ value: 'stable' | 'testing'; label: string; hint: string }> = [
+  { value: 'stable', label: 'Stable', hint: 'Finished releases only. The right choice for most people.' },
+  { value: 'testing', label: 'Testing', hint: 'New features sooner, with more bugs. You also get every stable release.' },
+];
+
 const CONFLICT_CHOICES: Array<{ value: ConflictMerge; label: string; hint: string }> = [
   { value: 'auto', label: 'Merge them in and delete them', hint: 'the copy is merged into the page, kept in the page history, then removed' },
   { value: 'ask', label: 'Ask me the first time', hint: 'then remember the answer here' },
@@ -1180,6 +1185,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
                       </label>
                     ))}
                   </div>
+                  <ChannelChoice ctl={ctl} />
                   <label class="pref-row pref-col">
                     <span class="pref-text">
                       <span class="pref-label">Update address</span>
@@ -3163,6 +3169,26 @@ function PreviousVersions({ ctl }: { ctl: Controller }): JSX.Element | null {
   );
 }
 
+/** Which releases to be offered: finished ones, or testing ones too. */
+function ChannelChoice({ ctl }: { ctl: Controller }): JSX.Element {
+  const channel = ctl.settings.value.updateChannel;
+  return (
+    <>
+      <h3>Release channel</h3>
+      <div class="pref-choices" role="radiogroup" aria-label="Release channel">
+        {CHANNEL_CHOICES.map((c) => (
+          <label key={c.value} class={`pref-choice ${channel === c.value ? 'on' : ''}`}>
+            <input type="radio" name="update-channel" checked={channel === c.value} onChange={() => ctl.setUpdateChannel(c.value)} />
+            <span class="pref-label">{c.label}</span>
+            <span class="pref-hint">{c.hint}</span>
+          </label>
+        ))}
+      </div>
+      {channel === 'stable' && /-/.test(typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '') && <p class="pref-hint">This is a testing version. It stays until a stable release newer than it comes out.</p>}
+    </>
+  );
+}
+
 function UpdateRow({ ctl }: { ctl: Controller }): JSX.Element | null {
   const st = ctl.update.value;
   if (!st) return null;
@@ -3198,6 +3224,7 @@ function AboutBody({ ctl }: { ctl: Controller }): JSX.Element {
       <p class="about-name">About Cave Notes</p>
       <p class="about-version-line">Version <strong class="about-version-number">{version || 'unknown'}</strong></p>
       {ctl.caps.appUpdates && <UpdateRow ctl={ctl} />}
+      {ctl.caps.appUpdates && !ctl.caps.windows && <ChannelChoice ctl={ctl} />}
       <p class="dialog-body">Hierarchical notes in Markdown: every page is a plain file, pages nest inside pages, and the outline, links and search follow the structure you build. Your notes stay on your computer, in folders you can open with any other program.</p>
       <h3 class="look-h">Synonyms</h3>
       <p class="pref-hint">Right-click a single word in the editor for other words to put in its place. The suggestions come from these two word lists, with WordNet’s most common meanings first.</p>

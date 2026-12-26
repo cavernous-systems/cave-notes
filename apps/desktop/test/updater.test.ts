@@ -28,7 +28,7 @@ describe('versions', () => {
 
 describe('where to look', () => {
   it('turns the address into a request', () => {
-    expect(sourceRequest('').url).toBe('https://api.github.com/repos/elvishcraftsman/cave-notes/releases/latest');
+    expect(sourceRequest('').url).toBe('https://api.github.com/repos/cavernous-systems/cave-notes/releases/latest');
     expect(sourceRequest('https://github.com/a/b.git')).toEqual({ kind: 'github', url: 'https://api.github.com/repos/a/b/releases/latest' });
     expect(sourceRequest('https://example.org/cave.json').kind).toBe('json');
     expect(sourceRequest('https://example.org/x/Cave_Notes-1.0.0-x86_64.AppImage').kind).toBe('file');
@@ -67,6 +67,20 @@ describe('finding an update', () => {
   it('takes the newest of a list, skipping drafts and pre-releases', async () => {
     const list = [{ ...release('v0.4.0', ['Cave_Notes-0.4.0-x86_64.AppImage']), prerelease: true }, release('v0.3.0', ['Cave_Notes-0.3.0-x86_64.AppImage']), { ...release('v0.5.0', ['Cave_Notes-0.5.0-x86_64.AppImage']), draft: true }, release('v0.2.0', ['Cave_Notes-0.2.0-x86_64.AppImage'])];
     expect((await findUpdate({ ...base, source: 'https://example.org/releases.json', fetch: json(list) }))?.version).toBe('0.3.0');
+  });
+  it('offers pre-releases on the testing channel only, and the finished release over them', async () => {
+    const pre = (v: string) => ({ ...release(`v${v}`, [`Cave_Notes-${v}-x86_64.AppImage`]), prerelease: true });
+    const asked: string[] = [];
+    const serve = (list: unknown[]) => async (url: string) => (asked.push(url), json(list)());
+    const t = { ...base, channel: 'testing' as const };
+    const betas = [pre('0.2.0-beta.2'), pre('0.2.0-beta.10'), release('v0.1.0', ['Cave_Notes-0.1.0-x86_64.AppImage'])];
+    expect((await findUpdate({ ...t, fetch: serve(betas) }))?.version).toBe('0.2.0-beta.10');
+    expect(asked[0]).toBe('https://api.github.com/repos/cavernous-systems/cave-notes/releases?per_page=30');
+    expect(await findUpdate({ ...t, current: '0.2.0-beta.10', fetch: serve(betas) })).toBeNull();
+    expect((await findUpdate({ ...t, current: '0.2.0-beta.10', fetch: serve([...betas, release('v0.2.0', ['Cave_Notes-0.2.0-x86_64.AppImage'])]) }))?.version).toBe('0.2.0');
+    expect(await findUpdate({ ...base, source: 'https://example.org/releases.json', fetch: json(betas) })).toBeNull();
+    // back on stable with a testing version: nothing until a stable release is newer
+    expect(await findUpdate({ ...base, current: '0.2.0-beta.1', fetch: json(release('v0.1.0', ['Cave_Notes-0.1.0-x86_64.AppImage'])) })).toBeNull();
   });
   it('reads a small manifest, and resolves a relative file address', async () => {
     const o = await findUpdate({ ...base, source: 'https://example.org/app/latest.json', fetch: json({ version: '1.0.0', url: 'files/Cave_Notes-1.0.0-x86_64.AppImage', sha256: 'B'.repeat(64) }) });
@@ -193,7 +207,7 @@ describe('keeping the earlier version', () => {
 describe('the daily look', () => {
   function manager(over: { mode?: 'install' | 'notify' | 'off'; last?: number; version?: string; appImage?: string | null; fetchImpl?: (url: string) => Promise<unknown> } = {}) {
     let clock = 10 * CHECK_EVERY_MS;
-    const settings = { updateMode: over.mode ?? 'install', updateUrl: '', lastUpdateCheck: over.last ?? 0, keepPreviousVersions: 1 };
+    const settings = { updateMode: over.mode ?? 'install', updateUrl: '', updateChannel: 'stable' as 'stable' | 'testing', lastUpdateCheck: over.last ?? 0, keepPreviousVersions: 1 };
     const events: string[] = [];
     const m = new UpdateManager({
       version: over.version ?? '0.1.0',
@@ -226,6 +240,17 @@ describe('the daily look', () => {
     expect(st.latest).toBe('0.2.0');
     expect(a.settings.lastUpdateCheck).toBe(a.now());
     expect(a.m.due()).toBe(false);
+  });
+  it('does not install a testing version found before the channel was set back to stable', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cn-upd-'));
+    const target = path.join(dir, 'App.AppImage');
+    fs.writeFileSync(target, fakeAppImage('old'));
+    const a = manager({ mode: 'notify', appImage: target, fetchImpl: async (url) => json(url.includes('per_page') ? [{ ...release('v0.2.0-beta.1', ['Cave_Notes-0.2.0-beta.1-x86_64.AppImage']), prerelease: true }] : release('v0.1.0', ['Cave_Notes-0.1.0-x86_64.AppImage']))() });
+    a.settings.updateChannel = 'testing';
+    expect((await a.m.check(true)).latest).toBe('0.2.0-beta.1');
+    a.settings.updateChannel = 'stable';
+    expect((await a.m.install()).phase).toBe('current');
+    expect(fs.readFileSync(target).subarray(100, 103).toString()).toBe('old');
   });
   it('tries again after an hour when a look failed', async () => {
     const a = manager({ fetchImpl: async () => { throw new Error('offline'); } });

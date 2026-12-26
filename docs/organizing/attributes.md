@@ -31,7 +31,7 @@ A stronger source wins, one attribute at a time. Anything not overridden carries
 
 ## Calculated attributes
 
-A value written as one expression, `total: ${sum("under:$this", "cost")}`, is a formula: the file keeps the formula and the index holds the result, which stays current as other pages change. See [Expressions and formulas](expressions.md).
+A value written as one expression, `total: ${sum("under:$this", "cost")}`, is a formula: the file keeps the formula and the index holds the result, which stays current as other pages change. See [Formulas and expressions](formulas.md).
 
 ## Global attributes
 
@@ -186,11 +186,11 @@ reviewer: none        # no reviewer
 
 ## Pages as values
 
-An attribute can name another page: `doctrine: [[Scripture]]` (quotes are optional; `"[[Scripture]]"` means the same). That is a link to the page, which is not the same as the plain word `doctrine: Scripture`. Queries tell them apart: `doctrine:[[Scripture]]` (or `doctrine:$this` on the Scripture page) finds pages linking to it, `doctrine:Scripture` finds the plain word. A list works too: `doctrine: [[[Scripture]], [[Grace]]]`. See [Queries, saved queries and views](queries.md#relations) for relations built on this.
+An attribute can name another page: `doctrine: [[Scripture]]` (quotes are optional; `"[[Scripture]]"` means the same). That is a link to the page, which is not the same as the plain word `doctrine: Scripture`. Queries tell them apart: `doctrine:[[Scripture]]` (or `doctrine:$this` on the Scripture page) finds pages linking to it, `doctrine:Scripture` finds the plain word. A list works too: `doctrine: [[[Scripture]], [[Grace]]]`. See [Queries, saved queries and views](saved-queries.md#relations) for relations built on this.
 
 ### Relations, and `backattribute`
 
-A **relation** (declared in `relations:`, see [Queries, saved queries and views](queries.md#relations)) is an attribute whose values are pages of a saved query, shown as clickable links in a view. Its fields:
+A **relation** (declared in `relations:`, see [Queries, saved queries and views](saved-queries.md#relations)) is an attribute whose values are pages of a saved query, shown as clickable links in a view. Its fields:
 
 | Field | Meaning |
 |---|---|

@@ -26,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   disabledAutomations: [],
   updateMode: 'install',
   updateUrl: '',
+  updateChannel: 'stable',
   lastUpdateCheck: 0,
   keepPreviousVersions: 1,
   developerMode: false,
@@ -280,6 +281,7 @@ export function normalizeSettings(raw: Partial<Settings>): Settings {
   v.disabledAutomations = cleanDisabledPlugins(raw.disabledAutomations);
   if (v.updateMode !== 'install' && v.updateMode !== 'notify' && v.updateMode !== 'off') v.updateMode = 'install';
   v.updateUrl = typeof raw.updateUrl === 'string' ? raw.updateUrl.trim().slice(0, 500) : '';
+  v.updateChannel = raw.updateChannel === 'testing' ? 'testing' : 'stable';
   v.lastUpdateCheck = typeof raw.lastUpdateCheck === 'number' && Number.isFinite(raw.lastUpdateCheck) && raw.lastUpdateCheck > 0 ? Math.floor(raw.lastUpdateCheck) : 0;
   v.keepPreviousVersions = typeof raw.keepPreviousVersions === 'number' && Number.isFinite(raw.keepPreviousVersions) ? Math.max(0, Math.min(3, Math.round(raw.keepPreviousVersions))) : 1;
   v.developerMode = raw.developerMode === true;
