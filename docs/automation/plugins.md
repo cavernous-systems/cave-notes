@@ -6,7 +6,7 @@ order: 10
 
 "Plugin" means two related things in Cave Notes:
 
-- **A rule in the Plugins menu.** The **Plugins** button in the title bar lists rules that work on the text you are writing, such as tidying the selection or numbering headings. Any rule with `on: { menu: "Name" }` appears there.
+- **A rule in the Plugins menu.** The **Plugins** button (⚡) in the title bar, which is always there, lists rules that work on the text you are writing, such as tidying the selection or numbering headings. Any rule with `on: { menu: "Name" }` appears there.
 - **A package you add and remove as one thing.** A plugin folder can hold rules, templates, export styles, slide themes and starter pages, with a `plugin.yaml` that describes it. Add one from a file and Cave Notes asks before it installs anything.
 
 The pages of this section:

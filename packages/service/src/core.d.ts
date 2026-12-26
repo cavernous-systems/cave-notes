@@ -343,7 +343,7 @@ declare module '@cave-notes/core-automation' {
   export class AutomationEngine {
     deviceName: string;
     /** the rules as read (each with where it is written, `source`, and its text in a fixed form, `canonical`) */
-    rules: Array<{ id: string; name: string; source: string; canonical: string; enabled: boolean; usesShell: boolean }>;
+    rules: Array<{ id: string; name: string; source: string; canonical: string; enabled: boolean; usesShell: boolean; triggers: Array<{ kind: string }>; actions: Array<{ name: string }> }>;
     constructor(o: { host: AutomationHost; deviceId: string; deviceName?: string; appVersion?: string; log?: (level: string, msg: string) => void });
     load(text: string | null): Promise<{ rules: number; problems: Array<{ level: string; message: string }> }>;
     reload(text: string | null): Promise<{ rules: number; problems: Array<{ level: string; message: string }> }>;

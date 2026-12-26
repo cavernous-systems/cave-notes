@@ -3987,7 +3987,7 @@ export class Controller {
   readonly installedPlugins = signal<InstalledPluginInfo[]>([]);
   async refreshInstalledPlugins(): Promise<void> {
     try {
-      this.installedPlugins.value = this.workspace.value && !this.activeSingle.value ? await this.ws.pluginsInstalled() : [];
+      this.installedPlugins.value = this.workspace.value && !this.workspace.value.docs ? await this.ws.pluginsInstalled() : [];
     } catch {
       this.installedPlugins.value = [];
     }
@@ -4011,9 +4011,15 @@ export class Controller {
     return r;
   }
 
+  /** Is a workspace of its own in the tab in front (not a file by itself, a settings folder or the documentation)? */
+  hasOwnWorkspace(): boolean {
+    const ws = this.workspace.value;
+    return !!ws && !this.activeSingle.value && !ws.config && !ws.docs;
+  }
+
   async refreshPlugins(): Promise<void> {
     try {
-      this.plugins.value = this.workspace.value && !this.activeSingle.value ? await this.ws.automationPlugins() : [];
+      this.plugins.value = this.workspace.value && !this.workspace.value.docs ? await this.ws.automationPlugins() : [];
     } catch {
       this.plugins.value = [];
     }

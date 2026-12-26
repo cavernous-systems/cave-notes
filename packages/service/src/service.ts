@@ -306,6 +306,7 @@ export class WorkspaceService implements WorkerApi {
     this.installFormulas(o);
     this.globalDir = lite ? null : (opts.globalDir ?? null);
     this.appConfigDir = lite || single || config ? null : (opts.appConfigDir ?? null);
+    this.aloneConfigDir = lite && !docs ? (opts.appConfigDir ?? null) : null;
     this.shippedDefaultsDir = opts.shippedDefaultsDir ?? null;
     this.globalsEnabled = opts.globalsEnabled !== false;
     this.safeMode = opts.safeMode === true;
@@ -511,6 +512,11 @@ export class WorkspaceService implements WorkerApi {
   private globalDir: string | null = null;
   /** the app's own settings folder (its plugins and templates), and the folder with what ships with the app */
   private appConfigDir: string | null = null;
+  /** The same folder when what is open is a file on its own or a settings folder: only the app's plugins are taken from it. */
+  private aloneConfigDir: string | null = null;
+  private get pluginConfigDir(): string | null {
+    return this.appConfigDir ?? this.aloneConfigDir;
+  }
   private shippedDefaultsDir: string | null = null;
   /** the app's own templates (see app-config.ts), offered in every workspace */
   private get appTemplates(): string | null {
@@ -690,7 +696,8 @@ export class WorkspaceService implements WorkerApi {
 
   /** Start the engine when the workspace has an automations file; read the file again when it has one already. */
   private async ensureAutomation(o: Open): Promise<void> {
-    if (o.single || o.config || this.safeMode) return;
+    if (this.safeMode || o.docs) return;
+    if (o.single || o.config) return this.ensureAlone(o);
     try {
       await this.refreshAppLayer(o);
       if (o.automation) {
@@ -706,6 +713,24 @@ export class WorkspaceService implements WorkerApi {
       await runner.start();
     } catch (e) {
       log.error('automations failed to start', e);
+    }
+  }
+
+  /**
+   * A file opened on its own (or a settings folder) has no automations, but the plugins installed for the whole app that work on
+   * the text in the editor can be used there. Nothing runs by itself: no clock, no triggers, no file for other computers.
+   */
+  private async ensureAlone(o: Open): Promise<void> {
+    if (!this.aloneConfigDir) return;
+    try {
+      if (o.automation) return await o.automation.reload();
+      const runner = await AutomationRunner.create(this.automationDeps(), { root: o.root, dataDir: o.dataDir, deviceName: o.deviceName, baseDir: this.aloneConfigDir, alone: true, emit: this.emit });
+      if (this.ws !== o) return;
+      o.automation = runner;
+      runner.setOff(this.automationOff);
+      await runner.start();
+    } catch (e) {
+      log.error('the app’s plugins could not be read', e);
     }
   }
 
@@ -774,10 +799,11 @@ export class WorkspaceService implements WorkerApi {
   async automationPlugins(): Promise<PluginInfo[]> {
     const o = this.open;
     if (await this.refreshAppLayer(o)) await this.ensureAutomation(o);
+    else if ((o.single || o.config) && !o.automation) await this.ensureAutomation(o);
     // the app's automations, and which file of the app config folder each is in (the workspace's own with the same id replace them)
-    const shipped = this.appConfigDir && !o.single && !o.config ? await appRuleFiles(this.appConfigDir) : new Map<string, string>();
+    const shipped = this.pluginConfigDir ? await appRuleFiles(this.pluginConfigDir) : new Map<string, string>();
     const own = new Set<string>();
-    if (shipped.size > 0) {
+    if (shipped.size > 0 && !o.single && !o.config) {
       const cfg = await readConfig(infoPath(o.root)).catch(() => null);
       for (const r of [...(((cfg?.sections as { rules?: unknown[] } | undefined)?.rules) ?? []), ...(o.inheritedRules ?? [])]) {
         const id = (r as { id?: unknown } | null)?.id;
@@ -817,15 +843,16 @@ export class WorkspaceService implements WorkerApi {
     if (!plugin) return { ok: false, message: 'There is no such plugin.' };
     if (plugin.pending) return { ok: false, message: `This plugin is offered by the workspace “${plugin.pending.name}”. Remove it there, or leave it off here.` };
     if (plugin.origin === 'default') {
-      if (!this.appConfigDir) return { ok: false, message: 'The plugin’s file could not be found in the app config folder.' };
+      const appDir = this.pluginConfigDir;
+      if (!appDir) return { ok: false, message: 'The plugin’s file could not be found in the app config folder.' };
       // a plugin package of its own (the built-ins are): the whole package goes; a rule in a loose file: that rule
-      const rel = (await appRuleFiles(this.appConfigDir)).get(id);
+      const rel = (await appRuleFiles(appDir)).get(id);
       const folder = rel ? /^plugins\/([^/]+)\/(?:automations|definitions|styles)\//.exec(rel)?.[1] : undefined;
       if (folder) {
         const r = await this.pluginRemove(folder, 'app');
         return r.ok ? { ok: true, message: `“${plugin.label}” was uninstalled. Plugins > All plugins can bring back the ones that come with the app.` } : r;
       }
-      if (!(await removeAppRule(this.appConfigDir, id))) return { ok: false, message: 'The plugin’s file could not be found in the app config folder.' };
+      if (!(await removeAppRule(appDir, id))) return { ok: false, message: 'The plugin’s file could not be found in the app config folder.' };
       await this.ensureAutomation(o);
       return { ok: true, message: `“${plugin.label}” was uninstalled. Plugins > All plugins can bring back the ones that come with the app.` };
     }
@@ -840,8 +867,8 @@ export class WorkspaceService implements WorkerApi {
 
   /** Bring back the plugins that came with the app and were removed. How many came back. */
   async restoreDefaultPlugins(): Promise<number> {
-    if (!this.appConfigDir || !this.shippedDefaultsDir) return 0;
-    const back = await restoreBuiltins(this.shippedDefaultsDir, this.appConfigDir);
+    if (!this.pluginConfigDir || !this.shippedDefaultsDir) return 0;
+    const back = await restoreBuiltins(this.shippedDefaultsDir, this.pluginConfigDir);
     await this.ensureAutomation(this.open);
     return back;
   }
@@ -851,10 +878,11 @@ export class WorkspaceService implements WorkerApi {
   /** The settings folder a plugin of this scope goes to: the workspace's `.cave-notes` (also for a shared one) or the app config folder. */
   private pluginDir(scope: PluginScope): string {
     const o = this.open;
-    if (o.single || o.config) throw new Error('Plugins cannot be installed in this kind of workspace.');
+    if ((o.single || o.config) && scope !== 'app') throw new Error('There is no workspace in this tab to put a plugin in. Open one, or choose the whole app if the plugin allows it.');
     if (scope === 'app') {
-      if (!this.appConfigDir) throw new Error('This app has no folder for settings of its own, so a plugin cannot be installed for the whole app here.');
-      return this.appConfigDir;
+      const appDir = this.pluginConfigDir;
+      if (!appDir) throw new Error('This app has no folder for settings of its own, so a plugin cannot be installed for the whole app here.');
+      return appDir;
     }
     return infoPath(o.root);
   }
@@ -925,6 +953,7 @@ export class WorkspaceService implements WorkerApi {
     if (!parsed.ok) throw Object.assign(new Error(parsed.errors.join('\n')), { errors: parsed.errors });
     this.pluginDir(req.scope); // refuses a place that cannot hold plugins before anything is shown
     const have = await this.findInstalledPlugin(parsed.plugin.manifest.id, req.scope);
+    if (!have && (this.open.single || this.open.config) && parsed.plugin.manifest.pages.length > 0) throw new Error('This plugin makes a page of its own, so it has to be added from a workspace. Open the workspace the page should be in, then add it there.');
     if (have) {
       const up = await planUpdate(parsed.plugin, have, { ...(req.answers ? { answers: req.answers } : {}), existing: await this.pluginExistingFor(have.record.scope, have) });
       return { plan: up.plan, update: { ...up, folder: have.folder, settingsDir: have.settingsDir, where: have.where }, warnings: parsed.warnings, answers: up.plan.record.setup };
@@ -1021,8 +1050,6 @@ export class WorkspaceService implements WorkerApi {
   }
 
   async pluginsInstalled(): Promise<InstalledPluginInfo[]> {
-    const o = this.open;
-    if (o.single || o.config) return [];
     const out: InstalledPluginInfo[] = [];
     for (const where of ['workspace', 'app'] as const) {
       let dir: string;

@@ -101,7 +101,7 @@ export function Popover({ open, onClose, children, align = 'right' }: { open: bo
     };
     document.addEventListener('mousedown', down, true);
     document.addEventListener('keydown', key);
-    ref.current?.querySelector<HTMLElement>('button:not([disabled])')?.focus();
+    (ref.current?.querySelector<HTMLElement>('input[type="search"]') ?? ref.current?.querySelector<HTMLElement>('button:not([disabled])'))?.focus();
     return () => {
       document.removeEventListener('mousedown', down, true);
       document.removeEventListener('keydown', key);

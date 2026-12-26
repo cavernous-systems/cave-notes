@@ -186,3 +186,44 @@ describe('the plugins that come with the app', () => {
     expect(labels).toEqual(expect.arrayContaining(['Own', 'Loose', 'Folder', 'Join wrapped lines']));
   });
 });
+
+describe('a file opened on its own', () => {
+  const BOTH = pack({
+    'plugin.yaml': 'plugin:\n  id: shout\n  name: Shout\n  version: 1.0.0\n  description: Capitals.\nautomations:\n  - automations/shout.yaml\n',
+    'automations/shout.yaml': `rules:
+  - id: shout
+    on: { plugin: "Shout" }
+    do:
+      - transform_text: { steps: [ { regex: { find: "hello", replace: "HELLO" } } ] }
+  - id: makes-page
+    on: { plugin: "Makes a page" }
+    do:
+      - create_page: { name: "X" }
+  - id: clock
+    on: { schedule: "* * * * *" }
+    do:
+      - log: "tick"
+`,
+  });
+  it('has the plugins of the whole app that work on text, and can install more there', async () => {
+    await svc.closeWorkspace();
+    await svc.openWorkspace(root, { file: 'Home.md', appConfigDir: appCfg } as never);
+    expect(await svc.automationPlugins()).toEqual([]);
+    const no = await svc.pluginPreview({ files: BOTH, scope: 'workspace' });
+    expect(no.ok && no.problem).toMatch(/no workspace in this tab/);
+    expect(await svc.pluginInstall({ files: BOTH, scope: 'app' })).toMatchObject({ ok: true });
+    expect((await svc.pluginsInstalled()).map((i) => [i.name, i.where])).toEqual([['Shout', 'app']]);
+    expect((await svc.automationPlugins()).map((p) => [p.id, p.origin])).toEqual([['shout', 'default']]);
+    expect(await svc.automationPlugin('shout', 'Home.md', 'hello you', false, {})).toMatchObject({ status: 'done', text: 'HELLO you' });
+    expect((await svc.automationPlugin('makes-page', 'Home.md', 'x', false, {})).status).toBe('refused');
+    // nothing of a workspace was made beside the file
+    expect(await fs.readdir(root)).toEqual(['Home.md']);
+    // a plugin with a page of its own needs a workspace to put it in
+    const page = await svc.pluginPreview({ files: FILES, scope: 'app', answers: {} });
+    expect(page.ok && page.problem).toMatch(/added from a workspace/);
+  });
+  it('and a workspace opened later has them too', async () => {
+    await svc.pluginInstall({ files: BOTH, scope: 'app' });
+    expect((await svc.automationPlugins()).map((p) => p.id).sort()).toEqual(['makes-page', 'shout']);
+  });
+});

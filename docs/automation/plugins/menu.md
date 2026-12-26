@@ -68,7 +68,11 @@ Every plugin dialog, a question or a message, has a **Turn off this plugin** but
 
 ## The Plugins menu
 
-Its first line is a **search box** (type, and Enter runs the first plugin that matches). Below it come the plugins **you wrote** (the workspace's own, and those other workspaces share with it), then a line, then the plugins **that come with the app**, by name. **All plugins…** at the bottom opens a window listing every plugin with a switch to turn it on or off (for this computer and this workspace, like *Turn off this plugin* above) and an **Uninstall** button: for your own plugin the rule is removed from its settings file, for one that comes with the app its file is removed from the [app config folder](../../workspaces/workspace-files.md#the-app-config-folder). **Restore default plugins** there brings back the ones that came with the app and were uninstalled.
+Its first line is a **search box** (type, and Enter runs the first plugin that matches). Below it come the plugins **of this workspace**, then a line, then the plugins **installed for the whole app**, by name (the ones that come with it, and the ones you put there). Plugins another workspace shares and this one has not taken are not in the menu; they are in **All plugins…**, with a **Use here…** button.
+
+The button is always in the title bar. In a file opened on its own, without its workspace, the menu has the plugins of the whole app that work on text; the ones that make pages or run programs need a workspace. **Add from file…** adds a plugin.
+
+**All plugins…** at the bottom opens a window listing every plugin with a switch to turn it on or off (for this computer and this workspace, like *Turn off this plugin* above) and an **Uninstall** button: for your own plugin the rule is removed from its settings file, for one that comes with the app its file is removed from the [app config folder](../../workspaces/workspace-files.md#the-app-config-folder). **Restore default plugins** there brings back the ones that came with the app and were uninstalled.
 
 The plugins that come with the app are ordinary rules in files you can read and edit (**Open App Config Folder**, or the button in that window). They are: *Number headings at this level*, *Convert a numbered list to headings*, *Estimate page count*, *Remove trailing spaces* and *Join wrapped lines* (joins the lines of a paragraph that was copied with a line break after every few words; it is written in JavaScript, so it needs that to be turned on). A rule of your own with the same `id` replaces the one that comes with the app.
 
@@ -96,7 +100,7 @@ rules:
 
 ## Adding a plugin from a file
 
-**All plugins…** has an **Add from file…** button: drag in a YAML file, a folder or a zip, and choose whether it goes in the app folder, this workspace, or this workspace shared with every workspace. See [Workspace settings files](../../workspaces/workspace-files.md#adding-a-plugin-export-styles-or-a-template-from-a-file).
+The Plugins menu and **All plugins…** have **Add from file…**: drag in or browse for a `.cnplugin`, a YAML file, a folder or a zip, and choose whether it goes in this workspace, in the whole app, or in this workspace shared with every workspace. A place the plugin cannot go is shown greyed out, with the reason. To move a plugin that is installed already, remove it first and add it again. In a file opened on its own only the whole app can be chosen. See [Workspace settings files](../../workspaces/workspace-files.md#adding-a-plugin-export-styles-or-a-template-from-a-file).
 
 ## Plugins and the cursor
 

@@ -2739,10 +2739,11 @@ type Review = Awaited<ReturnType<Controller['pluginPreview']>>;
  * goes, and install. Everything that can be added (automations, definitions, templates, export styles) comes through here.
  */
 function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style' | 'template' }): JSX.Element {
-  const hasWs = !!ctl.workspace.value && !ctl.activeSingle.value;
+  const hasWs = ctl.hasOwnWorkspace();
+  const canAdd = !!ctl.workspace.value && !ctl.workspace.value.docs;
   const [sources, setSources] = useState<string[]>([]);
   const [files, setFiles] = useState<Record<string, Uint8Array> | null>(null);
-  const [scope, setScope] = useState<'workspace' | 'app' | 'shared'>('workspace');
+  const [scope, setScope] = useState<'workspace' | 'app' | 'shared'>(hasWs ? 'workspace' : 'app');
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [review, setReview] = useState<Review | null>(null);
   const [over, setOver] = useState(false);
@@ -2820,11 +2821,12 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
             ))}
           </ul>
         )}
-        {!hasWs && <p class="pref-hint">Open a workspace first: a plugin is added to a workspace, or to the app from inside one.</p>}
+        {!canAdd && <p class="pref-hint">Open a workspace or a file first.</p>}
+        {canAdd && !hasWs && <p class="pref-hint">No workspace is open in this tab, so the plugin goes in the app: every workspace on this computer has it.</p>}
         {error && <p class="pref-error" role="alert">{error}</p>}
         <div class="dialog-actions">
           <button type="button" class="pill-button" onClick={() => ctl.closeDialog()}>Cancel</button>
-          <button type="button" class="pill-button suggested" disabled={busy || sources.length === 0 || !hasWs} onClick={() => void next()}>Continue</button>
+          <button type="button" class="pill-button suggested" disabled={busy || sources.length === 0 || !canAdd} onClick={() => void next()}>Continue</button>
         </div>
       </Modal>
     );
@@ -2866,7 +2868,8 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
         <>
           <p class="pref-hint">
             {r.update.direction === 'upgrade' ? `This is a new version of a plugin that is installed (${r.update.installedVersion} → ${r.version}).` : r.update.direction === 'same' ? `This version (${r.version}) is installed already; adding it again puts back what you have not changed.` : `This is an older version (${r.version}) than the one installed (${r.update.installedVersion}).`}{' '}
-            Files you changed stay as you made them; the plugin’s new version of them is kept in its base/ folder to compare.
+            Files you changed stay as you made them; the plugin’s new version of them is kept in its base/ folder to compare.{' '}
+            It is installed for {r.update.where === 'app' ? 'the whole app' : 'this workspace'}; to move it, remove it under Plugins → All plugins… first, then add it again.
           </p>
           <ul class="import-list">
             {r.update.replaced.map((f) => <li key={`r${f}`}><span class="import-path">{f}: replaced by the new version</span></li>)}
@@ -2911,15 +2914,19 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
       )}
       {!r.update && <fieldset class="import-where">
         <legend class="look-h">Put it in</legend>
-        {(['workspace', 'app', 'shared'] as const).filter((k) => r.scopes.includes(k)).map((k) => (
-          <label key={k} class="import-place">
-            <input type="radio" name="plugin-scope" checked={scope === k} onChange={() => setScope(k)} />
+        {/* a place it cannot go is still shown, with the reason: a choice that is simply missing looks like a fault */}
+        {(['workspace', 'app', 'shared'] as const).filter((k) => k !== 'shared' || (hasWs && r.scopes.includes(k))).map((k) => {
+          const no = !r.scopes.includes(k) ? 'The maker of this plugin does not allow it here.' : k === 'workspace' && !hasWs ? 'No workspace is open in this tab.' : null;
+          return (
+          <label key={k} class={`import-place ${no ? 'disabled' : ''}`}>
+            <input type="radio" name="plugin-scope" checked={scope === k} disabled={no !== null} onChange={() => setScope(k)} />
             <span class="import-place-text">
               <span class="pref-label">{SCOPE_TEXT[k][0]}</span>
-              <span class="pref-hint">{SCOPE_TEXT[k][1]}</span>
+              <span class="pref-hint">{no ?? SCOPE_TEXT[k][1]}</span>
             </span>
           </label>
-        ))}
+          );
+        })}
       </fieldset>}
       {r.problem && <p class="pref-error" role="alert">{r.problem}</p>}
       {r.update && r.update.gains.length > 0 && (
@@ -2987,7 +2994,7 @@ function PluginsDialog({ ctl }: { ctl: Controller }): JSX.Element {
       {p.pending ? (
         <span class="pref-text">
           <span class="pref-label">{p.label}</span>
-          <span class="pref-hint">Offered by “{p.pending.name}”. Running it asks first.</span>
+          <span class="pref-hint">Offered by “{p.pending.name}”. Not used in this workspace.</span>
         </span>
       ) : (
         <span class="plugin-main">
@@ -2998,7 +3005,9 @@ function PluginsDialog({ ctl }: { ctl: Controller }): JSX.Element {
           </span>
         </span>
       )}
-      {!p.pending && <button type="button" class="pill-button" onClick={() => void ctl.uninstallPlugin(p)}>Uninstall</button>}
+      {p.pending
+        ? <button type="button" class="pill-button" onClick={() => void ctl.runPlugin(p)}>Use here…</button>
+        : <button type="button" class="pill-button" onClick={() => void ctl.uninstallPlugin(p)}>Uninstall</button>}
     </li>
   );
   const group = (title: string, list: typeof all, note?: string): JSX.Element | null =>
@@ -3016,7 +3025,7 @@ function PluginsDialog({ ctl }: { ctl: Controller }): JSX.Element {
       <div class="plugin-groups">
         {group('Yours', own, 'Written in this workspace’s settings (a rules: list in .cave-notes).')}
         {group('Offered by other workspaces', offered)}
-        {group('Come with the app', shipped, 'Kept in the app config folder, where you can edit them.')}
+        {group('Installed for the whole app', shipped, 'In every workspace on this computer. Kept in the app config folder, where you can edit them.')}
         {own.length + offered.length + shipped.length === 0 && <p class="pref-hint">{all.length === 0 ? 'There are no plugins.' : 'No plugin matches.'}</p>}
       </div>
       {installed.length > 0 && (

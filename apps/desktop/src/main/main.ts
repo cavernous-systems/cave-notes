@@ -1652,7 +1652,7 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
         ? { title: 'Choose a folder to add', properties: ['openDirectory', 'multiSelections'] }
         : mode === 'image'
           ? { title: 'Choose pictures to embed', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif', 'bmp'] }, { name: 'All files', extensions: ['*'] }] }
-          : { title: 'Choose files or a zip to add', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Files and zips', extensions: ['yaml', 'yml', 'md', 'markdown', 'txt', 'js', 'json', 'zip'] }, { name: 'All files', extensions: ['*'] }] };
+          : { title: 'Choose a plugin, files or a zip to add', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Plugins, files and zips', extensions: ['cnplugin', 'yaml', 'yml', 'md', 'markdown', 'txt', 'js', 'json', 'zip'] }, { name: 'All files', extensions: ['*'] }] };
       const r = w ? await dialog.showOpenDialog(w, opts) : await dialog.showOpenDialog(opts);
       return r.canceled ? [] : r.filePaths;
     },
@@ -1912,11 +1912,11 @@ function registerIpc(): void {
           // a single file is opened as its folder with just that file in it; the answer names the file as the root again
           const given = Array.isArray(args) ? args : [];
           const callArgs = a.file
-            ? [a.scope, { file: a.file, dataDir: dataDirFor(a.root), notes: noteTypesNow() }]
+            ? [a.scope, { file: a.file, dataDir: dataDirFor(a.root), notes: noteTypesNow(), appConfigDir: appConfigDir(), shippedDefaultsDir: shippedDefaultsDir(), safeMode: SAFE_MODE }]
             : a.docs
             ? [a.root, { docs: true, dataDir: dataDirFor(a.root), notes: DOCS_NOTES, firstDay: settings.get().firstDayOfWeek }]
             : a.config
-            ? [a.root, { config: true, dataDir: dataDirFor(a.root), notes: CONFIG_NOTES, firstDay: settings.get().firstDayOfWeek }]
+            ? [a.root, { config: true, dataDir: dataDirFor(a.root), notes: CONFIG_NOTES, firstDay: settings.get().firstDayOfWeek, appConfigDir: appConfigDir(), shippedDefaultsDir: shippedDefaultsDir(), safeMode: SAFE_MODE }]
             : [given[0], { dataDir: dataDirFor(a.root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), shippedDefaultsDir: shippedDefaultsDir(), safeMode: SAFE_MODE }];
           a.opened = (worker.call('openWorkspace', callArgs) as Promise<WorkspaceInfo>).then((r) => (a.file ? { ...r, root: a.root } : r)).catch((err) => {
             a.opened = null;

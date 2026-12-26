@@ -22,7 +22,6 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
   };
   const [plug, setPlug] = useState(false);
   const [pres, setPres] = useState(false);
-  const plugins = ctl.plugins.value;
   const root = ws0(ctl);
   useEffect(() => {
     void ctl.refreshPlugins();
@@ -86,14 +85,14 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
           {ws && <button class="icon-button" title="History: undo, redo, automations and recent messages" aria-label="History" onClick={() => ctl.openActivity()}>
             <Icon name="history" />
           </button>}
-          {ws && !ctl.activeSingle.value && (plugins.length > 0 || ctl.workspace.value) && <div class="menu-anchor">
-            <button class={`icon-button ${plug ? 'active' : ''}`} title="Plugins: rules that change the selected text" aria-label="Plugins" aria-haspopup="menu" aria-expanded={plug} onClick={() => { if (!plug) void ctl.refreshPlugins(); setPlug(!plug); }}>
+          <div class="menu-anchor">
+            <button class={`icon-button ${plug ? 'active' : ''}`} title="Plugins and automations" aria-label="Plugins" aria-haspopup="menu" aria-expanded={plug} onClick={() => { if (!plug) void ctl.refreshPlugins(); setPlug(!plug); }}>
               <Icon name="zap" />
             </button>
             <Popover open={plug} onClose={() => setPlug(false)}>
               <PluginsMenu ctl={ctl} close={() => setPlug(false)} />
             </Popover>
-          </div>}
+          </div>
           {narrow.value && <PhoneTabCount ctl={ctl} />}
           {drawer && (
             <button class={`icon-button ${s.showLeft ? 'active' : ''}`} title="Pages, outline, links and menu" aria-label="Open the menu" aria-pressed={s.showLeft} onClick={() => { if (!s.showLeft) drawerPane.value = 'pages'; ctl.toggleLeft(); }}>

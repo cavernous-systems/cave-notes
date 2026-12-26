@@ -41,6 +41,8 @@ export interface AutomationDeps {
 declare const __APP_VERSION__: string | undefined;
 
 export interface AutomationOptions {
+  /** nothing but the plugins of the app that work on the text in the editor (see `ensureAlone` in service.ts) */
+  alone?: boolean;
   root: string;
   dataDir: string;
   deviceName: string;
@@ -76,6 +78,9 @@ export function refToPath(ref: string): string {
   const clean = ref.trim().replace(/^\/+|\/+$/g, '');
   return isNoteFile(clean) ? clean : `${clean}${defaultNoteExt()}`;
 }
+
+/** What a plugin may do to a file opened on its own. */
+const TEXT_ACTIONS = new Set(['transform_text', 'run_js', 'notify', 'log', 'stop']);
 
 export class AutomationRunner {
   private engine: AutomationEngine;
@@ -123,19 +128,34 @@ export class AutomationRunner {
     return next;
   }
 
+  /** The settings folder of the workspace; for a file on its own, a place where there is none. */
+  private infoDir(): string {
+    return this.o.alone ? path.join(this.o.dataDir, 'no-workspace') : path.join(this.o.root, '.cave-notes');
+  }
+
+  private rules(): Promise<string | null> {
+    return rulesText(this.infoDir(), this.o.inheritedRules?.(), this.o.baseDir);
+  }
+
+  /** Keep the rules of the Plugins menu that only work on text: the others need a workspace, or could run a program. */
+  private onlyTextPlugins(): void {
+    this.engine.rules = this.engine.rules.filter((r) => r.triggers.some((t) => t.kind === 'plugin') && r.actions.every((a) => TEXT_ACTIONS.has(a.name)));
+  }
+
   /** Read the rules and begin. Call once the index is ready. */
   async start(): Promise<void> {
-    const text = await rulesText(path.join(this.o.root, '.cave-notes'), this.o.inheritedRules?.(), this.o.baseDir);
-    const settings = await allPluginSettings(path.join(this.o.root, '.cave-notes'), this.o.baseDir ?? null);
+    const text = await this.rules();
+    const settings = await allPluginSettings(this.infoDir(), this.o.baseDir ?? null);
     await this.run(async () => {
       this.settings = settings;
       await this.engine.load(text);
+      if (this.o.alone) return this.onlyTextPlugins();
       this.announce();
       await this.notePowerful();
       if (this.closed) return;
       await this.engine.start();
     });
-    if (this.closed) return;
+    if (this.closed || this.o.alone) return;
     this.timer = setInterval(() => void this.run(() => this.engine.tick()).catch((e) => log.warn(`automation tick failed: ${(e as Error).message}`)), TICK_MS);
     this.timer.unref?.();
   }
@@ -156,10 +176,14 @@ export class AutomationRunner {
 
   /** The settings files of `.cave-notes` changed. */
   async reload(): Promise<void> {
-    const text = await rulesText(path.join(this.o.root, '.cave-notes'), this.o.inheritedRules?.(), this.o.baseDir);
-    const settings = await allPluginSettings(path.join(this.o.root, '.cave-notes'), this.o.baseDir ?? null);
+    const text = await this.rules();
+    const settings = await allPluginSettings(this.infoDir(), this.o.baseDir ?? null);
     await this.run(async () => {
       this.settings = settings;
+      if (this.o.alone) {
+        await this.engine.load(text);
+        return this.onlyTextPlugins();
+      }
       await this.engine.reload(text);
       this.announce();
       await this.notePowerful();
@@ -210,6 +234,7 @@ export class AutomationRunner {
 
   /** Tell the main process whether anything here needs the app to keep running in the background. */
   private announce(): void {
+    if (this.o.alone) return;
     const rules = this.engine.status().rules.filter((r) => r.enabled && !r.off);
     const timed = rules.some((r) => r.triggers.some((t) => t === 'schedule' || t === 'at'));
     this.o.emit('automation:active', { active: rules.length > 0, timed });
