@@ -19,11 +19,15 @@ Cave Notes works with your file system. You can arbitrarily decide which file fo
 
 What this means is that you can live inside Cave Notes and link or reference any of your files here. But whenever you’re outside of Cave Notes, nothing is holding you back from accessing your notes or attachments in whatever way you choose.
 
-The app also has a hybrid text/rendered editor, outline and link sidebars, and fast indexed search with attribute filtering.
+# AI
+
+Obviously, this app's code has been created entirely by AI. And the documentation has been, too. I'm still working out what I think about AI. But I personally dislike reading text that an LLM has written. So this section and the one above it are by me (a human). I'm trying to put human writing where it counts.
+
+Also, I've shaped the main app interface very carefully in order to work for humans like me. Where it's unintuitive, feel free to suggest changes.
 
 # Documentation
 
-Documentation is installed with the app. Just press F1.
+Documentation is installed with the app. Just press F1. It's also [available online](https://cavernous-systems.github.io/cave-notes/).
 
 # Installation
 
