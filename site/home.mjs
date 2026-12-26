@@ -50,7 +50,8 @@ export function homePage({ head, headerBar, footer, searchDialog, icon, esc, REP
   const inline = (s) => accent(md.renderInline(s));
   const noLinks = (html) => html.replace(/<\/?a\b[^>]*>/g, ''); // a card that is a link itself cannot hold others
   const plain = (s) => md.renderInline(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
-  const paragraphs = (s) => s.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  // paragraphs, lists and whatever else Markdown has
+  const blocks = (s) => accent(md.render(s)).trim();
   const heading = (s) => (s ? `<h2>${inline(s)}</h2>` : '');
   const buttonIcon = (href) => (href === '#download' || /\/releases/.test(href) ? 'download' : href.startsWith(REPO) ? 'git-branch' : /^https?:/.test(href) ? 'link-2' : 'book-open');
   const button = ([, label, href], main) => `<a class="pill-button${main ? ' suggested' : ''}" href="${esc(link(href))}">${icon(buttonIcon(href), 16)} ${inline(label)}</a>`;
@@ -58,15 +59,21 @@ export function homePage({ head, headerBar, footer, searchDialog, icon, esc, REP
 
   const feature = (c) => {
     const more = c.paragraphs.map(onlyLink).filter(Boolean).at(-1);
-    const body = c.paragraphs.filter((p) => !onlyLink(p)).map((p) => `<p>${noLinks(inline(p))}</p>`).join('');
-    const inside = `${cardIcon(c)}<h3>${noLinks(inline(c.title))}</h3>${body}`;
+    const body = noLinks(blocks(c.paragraphs.filter((p) => !onlyLink(p)).join('\n\n')));
+    const inside = `${cardIcon(c)}<h3>${noLinks(inline(c.title))}</h3><div class="feature-text">${body}</div>`;
     return more ? `<a class="feature card" href="${esc(link(more[2]))}">${inside}<span class="more">${inline(more[1])} ${icon('arrow-right', 14)}</span></a>` : `<div class="feature card">${inside}</div>`;
   };
-  const download = (c, i) => `<div class="card download">${cardIcon(c)}<h3>${inline(c.title)}</h3>${c.paragraphs.map((p) => {
-    const b = onlyLink(p);
-    if (b) return `<p>${button(b, i === 0)}</p>`;
-    return /^small:/i.test(p) ? `<p class="fine">${inline(p.replace(/^small:\s*/i, ''))}</p>` : `<p>${inline(p)}</p>`;
-  }).join('')}</div>`;
+  // three parts, so that the buttons of cards beside each other line up: the text, the button, and what follows it
+  const download = (c, i) => {
+    const at = c.paragraphs.findIndex(onlyLink);
+    const upTo = at < 0 ? c.paragraphs.length : at;
+    const part = (list) => list.map((p) => {
+      const b = onlyLink(p);
+      if (b) return `<p>${button(b, false)}</p>`;
+      return /^small:/i.test(p) ? `<p class="fine">${inline(p.replace(/^small:\s*/i, ''))}</p>` : blocks(p);
+    }).join('');
+    return `<div class="card download"><div>${cardIcon(c)}<h3>${inline(c.title)}</h3>${part(c.paragraphs.slice(0, upTo))}</div><div>${at < 0 ? '' : button(onlyLink(c.paragraphs[at]), i === 0)}</div><div>${part(c.paragraphs.slice(upTo + 1))}</div></div>`;
+  };
   const step = (c) => {
     const to = c.paragraphs.map(onlyLink).find(Boolean);
     const body = c.paragraphs.filter((p) => !onlyLink(p)).map((p) => `<span>${noLinks(inline(p))}</span>`).join('');
@@ -140,7 +147,7 @@ ${headerBar({ depth: 0, active: 'home' })}
     <div class="hero-text">
       ${t('Top of the page/Small label') ? `<p class="eyebrow">${icon('folder-open', 14)} ${inline(t('Top of the page/Small label'))}</p>` : ''}
       <h1>${inline(t('Top of the page/Main heading')) || 'Cave Notes'}</h1>
-      ${paragraphs(t('Top of the page/Introduction')).map((p) => `<p class="lead">${inline(p)}</p>`).join('')}
+      <div class="lead">${blocks(t('Top of the page/Introduction'))}</div>
       <div class="cta">${buttons.map((b, i) => button(b, i === 0)).join('\n        ')}</div>
       ${t('Top of the page/Small print') ? `<p class="fine">${inline(t('Top of the page/Small print'))}</p>` : ''}
     </div>
@@ -161,7 +168,7 @@ ${t('Your folders/Heading') || t('Your folders/Text') ? `
 <span class="d">.cave-notes/</span>   <span class="c"># settings only</span></code></pre>
       </div>
       <div class="how-text">
-        ${paragraphs(t('Your folders/Text')).map((p) => `<p>${onlyLink(p) ? inline(p).replace('</a>', ` ${icon('arrow-right', 14)}</a>`) : inline(p)}</p>`).join('\n        ')}
+        ${blocks(t('Your folders/Text')).replace(/<p>(<a [^>]*>)((?:(?!<\/?a\b|<\/p>).)*)<\/a><\/p>/g, `<p class="go">$1$2 ${icon('arrow-right', 14)}</a></p>`)}
       </div>
     </div>
   </section>` : ''}

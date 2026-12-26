@@ -29,7 +29,7 @@ Cave Notes is a notes app for Linux that stores notes as local Markdown files wh
 - It’s built for syncing through whatever sync method you use.
 - Everything can be edited in plain text for power users, and the core functionality can be done graphically as well.
 - Pages can have properties, database-like views, visual canvases, slides for presentations, and automations.
-- You can always open your notes in a markdown or text editor—or export them or present them as slides
+- You can always open your notes in a markdown or text editor—or export them or present them as slides.
 
 ## Buttons
 <!-- One link per line. The first is the blue one. -->
@@ -119,7 +119,7 @@ Put these formulas right in a sentence or in a property.
 ### Automations
 icon: zap
 
-Create automation rules (or have an LLM create rules) in YAML. You can archive finished tasks, repeat chores, get reminded you of due dates, and even run your own scripts.
+Create automation rules (or have an LLM create rules) in YAML. You can archive finished tasks, repeat chores, get reminded of due dates, and even run your own scripts.
 
 [Automations](automation.md)
 
