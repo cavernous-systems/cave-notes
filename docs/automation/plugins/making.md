@@ -67,7 +67,7 @@ Every file the manifest names must be in the package, and the app checks each on
 
 ## Setup questions
 
-Questions use the same types as an automation's `ask:`: `text`, `number`, `select` (with `options`), `boolean` and `info`. Where an answer belongs, write `{{setup.name}}` in any of the plugin's YAML files, notes or page paths:
+Questions use the same types as an automation's `ask:`: `text`, `number`, `select` (with `options`), `boolean` and `info`, and one more: `folder`, a place among the workspace's pages, chosen in the page tree. Its answer is a path such as `Church/Finance`, or empty for the top level. It needs Cave Notes 0.40.0-beta.3, and older versions refuse the plugin. Where an answer belongs, write `{{setup.name}}` in any of the plugin's YAML files, notes or page paths:
 
 ```yaml
 Letterhead:
@@ -75,6 +75,20 @@ Letterhead:
 ```
 
 An answer goes in as a proper value: an answer with a colon, a `#` or a quote in it cannot break the file, and a number answer filling a whole value stays a number. Other `{{…}}` marks (`{{title}}`, `{{date}}`) and `${…}` formulas are left alone. A `{{setup.typo}}` that names no question is refused when the package is read.
+
+### Where the starter pages go
+
+You need no question for this in most plugins: write a plain `path: Release Reminder`, and the person can choose the page or folder it goes under. Ask yourself, with a `folder` question, only when your rules or templates need to know the place too:
+
+```yaml
+setup:
+  place: { type: folder, label: "Keep the records under", default: "" }
+pages:
+  - from: Cash Collection
+    path: "{{setup.place}}/Cash Collection"
+```
+
+When an answer is used both in a page's path and in another file, the person is not offered a place, since moving the page would leave the rules looking in the wrong one.
 
 ## A page in Preferences
 

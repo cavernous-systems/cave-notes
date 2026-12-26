@@ -227,3 +227,34 @@ describe('a file opened on its own', () => {
     expect((await svc.automationPlugins()).map((p) => p.id).sort()).toEqual(['makes-page', 'shout']);
   });
 });
+
+describe('where the pages of a plugin go', () => {
+  const one = (extra = '', path = 'Reminder', setup = ''): Record<string, Uint8Array> => pack({
+    'plugin.yaml': `plugin:\n  id: rem\n  name: Rem\n  version: 1.0.0\n  description: A page.\n${setup}automations: [automations/r.yaml]\ntemplates:\n  - path: templates/Reminder.md\npages:\n  - from: Reminder\n    path: "${path}"\n    open: true\n`,
+    'automations/r.yaml': `rules:\n  - id: rem\n    on: button\n    do:\n      - log: "x${extra}"\n`,
+    'templates/Reminder.md': '# {{title}}\n',
+  });
+  it('under the page the person chooses, also a folder that has no page of its own', async () => {
+    await fs.mkdir(path.join(root, 'Church/Money'), { recursive: true });
+    await fs.writeFile(path.join(root, 'Church/Money/Fund.md'), '# Fund\n');
+    await svc.rescan();
+    const p = await svc.pluginPreview({ files: one(), scope: 'workspace', under: 'Church/Money' });
+    expect(p.ok && [p.placePages, p.pages[0]!.path]).toEqual([true, 'Church/Money/Reminder']);
+    const r = await svc.pluginInstall({ files: one(), scope: 'workspace', under: 'Church/Money' });
+    expect(r.open).toBe('Church/Money/Reminder.md');
+    expect((await fs.readdir(root)).filter((n) => !n.startsWith('.')).sort()).toEqual(['Church', 'Home.md']); // no Church.md was made
+  });
+  it('under an ordinary page, and never outside the workspace', async () => {
+    expect((await svc.pluginInstall({ files: one(), scope: 'app', under: '../../Home' })).open).toBe('Home/Reminder.md');
+  });
+  it('is the plugin’s own question when it asks, or counts on the place', async () => {
+    const asks = one('', '{{setup.place}}/Reminder', 'setup:\n  place: { type: folder, label: "Where", default: "Home" }\n');
+    const p = await svc.pluginPreview({ files: asks, scope: 'workspace', answers: { place: 'Home/Deep/er' }, under: 'Elsewhere' });
+    expect(p.ok && [p.placePages, p.setup[0]!.folder, p.pages[0]!.path]).toEqual([false, true, 'Home/Deep/er/Reminder']);
+    const top = await svc.pluginPreview({ files: asks, scope: 'workspace', answers: { place: '' } });
+    expect(top.ok && top.pages[0]!.path).toBe('Reminder');
+    const counts = one(' {{setup.f}}', '{{setup.f}}/Reminder', 'setup:\n  f: { type: text, label: "F", default: "Cash" }\n');
+    const c = await svc.pluginPreview({ files: counts, scope: 'workspace', under: 'Home' });
+    expect(c.ok && [c.placePages, c.pages[0]!.path]).toEqual([false, 'Cash/Reminder']);
+  });
+});

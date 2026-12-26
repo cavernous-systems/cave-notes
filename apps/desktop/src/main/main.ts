@@ -32,6 +32,7 @@ import { PDFDocument } from 'pdf-lib';
 import { sandboxEnv, sandboxProgram, sandboxed } from './sandbox';
 import { BUILTIN_STYLES, stringifyStyleSets, unwrapStyleYaml } from '@cave-notes/core-export';
 import { readPluginSources } from './pluginSource';
+import { PluginStore } from './pluginStore';
 import { zipFolder } from './zip';
 import { listLogSources, readLogSource, type AutomationLogRef } from './logs';
 import { refOf, resolveRef, runShow, type ScreenRef, type Show } from './present';
@@ -953,6 +954,12 @@ function maybeQuitIdle(): void {
   app.quit();
 }
 
+let store: PluginStore | null = null;
+/** The plugin store. CAVE_PLUGIN_STORE is another address for it, to try a copy of the repository before it is published. */
+function pluginStoreNow(): PluginStore {
+  return (store ??= new PluginStore({ fetch: (url) => net.fetch(url, { cache: 'no-cache' }) as never, appVersion: app.getVersion(), ...(process.env.CAVE_PLUGIN_STORE ? { url: process.env.CAVE_PLUGIN_STORE } : {}) }));
+}
+
 /** Open a workspace without a window, only for its automations (the app was started with --background). */
 async function openForAutomations(root: string): Promise<void> {
   if (!readConfigSync(path.join(root, '.cave-notes')).present.has('rules')) return;
@@ -1658,6 +1665,12 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
     },
     async readPluginSource(sources) {
       return readPluginSources(sources);
+    },
+    async pluginStore() {
+      return pluginStoreNow().list();
+    },
+    async pluginStorePackage(id) {
+      return pluginStoreNow().package(String(id));
     },
     async getGlobalStyleFiles() {
       return otherStyleFiles();

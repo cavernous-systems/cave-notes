@@ -44,6 +44,11 @@ function stripTop(items: Item[]): Item[] {
 
 const asFiles = (items: Item[]): Record<string, Uint8Array> => Object.fromEntries(items.map((i) => [i.name, i.data]));
 
+/** The files of a `.cnplugin` that is already in memory (a download). */
+export function readPluginBytes(data: Uint8Array): Record<string, Uint8Array> {
+  return asFiles(stripTop(readZip(Buffer.from(data)).map((e) => ({ name: e.name, data: e.data }))));
+}
+
 export function readPluginSources(sources: string[]): PluginSource {
   try {
     if (sources.length === 0) return { ok: false, error: 'Nothing was chosen.' };

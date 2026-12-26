@@ -98,6 +98,20 @@ rules:
 - `icon` is the name of an icon of the bundled set, the same names the **Set Icon…** window offers for a page. It appears beside the plugin in the Plugins menu and in the **All plugins** window. A name that is not one of those, or a plugin without an icon, shows the usual lightning bolt in the menu and no icon in the window.
 - `description` can be as long as you like and can have several lines and paragraphs. The **All plugins** window shows its first few lines, with **Read more** to open the rest (and **Show less** to fold it again).
 
+## The plugin store
+
+**Plugin store…** in the Plugins menu (and in **All plugins…**) lists plugins that the makers of Cave Notes looked at before listing them. Search by name or by what a plugin does, open one to read about it and see what it can do, and press **Install…**. You then get the same window as for a file: everything it adds and can do, its setup questions, and where to put it. A plugin you have already says *Installed*, or *Update* when the store has another version. One that needs a newer Cave Notes says so.
+
+- The store is asked only when you open it. Nothing about you or your notes is sent.
+- A download is used only if it is exactly the file the store lists (its fingerprint is compared).
+- Being in the store means that someone checked the plugin, not that it cannot have a mistake. What a plugin may do is limited in the same way wherever it came from: see [What protects your computer](../../the-app/security.md).
+
+The plugins are kept, as plain files, in [cave-notes-plugins](https://github.com/cavernous-systems/cave-notes-plugins) on GitHub. To offer one of yours, open an issue there.
+
+## Where a plugin puts its page
+
+Some plugins bring a page of their own. When you add one, **Choose…** beside *Put its page under* opens the pages and folders of the workspace: pick where the page goes, or leave it at the top level. A plugin whose rules count on the page being in a certain place asks for the place itself, or puts it there.
+
 ## Adding a plugin from a file
 
 The Plugins menu and **All plugins…** have **Add from file…**: drag in or browse for a `.cnplugin`, a YAML file, a folder or a zip, and choose whether it goes in this workspace, in the whole app, or in this workspace shared with every workspace. A place the plugin cannot go is shown greyed out, with the reason. To move a plugin that is installed already, remove it first and add it again. In a file opened on its own only the whole app can be chosen. See [Workspace settings files](../../workspaces/workspace-files.md#adding-a-plugin-export-styles-or-a-template-from-a-file).

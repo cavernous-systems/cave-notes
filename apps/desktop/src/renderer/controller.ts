@@ -14,7 +14,7 @@ import { type HeaderEntry, headerEntries, setFrontmatterValue } from '@cave-note
 import { STARTERS, starterMarkdown, starterPageText, type Starter, PROPERTY_TYPES, addSchemaEntry, schemaDefFor, type PropertyType, expandSaved, newPageContent, newPageDefaults, placementOf, savedViewTemplate, sortRowsBy, splitForeign, withoutSort, viewFileText, type Row } from '@cave-notes/ui-views';
 import YAML from 'yaml';
 import { BUILTIN_STYLES, countWords, needsPaging, tableToCsv, tableToOds, tableToXlsx, imagesInLines, paginate, sheetPrintCss, parseDoc, renderHtml, splitSlides, withoutSlides, hasSlideBlocks, withImageAttrs, type SlideMode, type ImageAttrs, type ImageRef, type DiagramImage, cleanRules, cleanStyleSet, editorCss, namedList, parseStyleSetsYaml, renderSlidesHtml, SLIDE_PT, setSlideLayout, slideCss, themeWarnings, themesFromConfig, type PlacedSlide, type SlideTheme, type StyleSet } from '@cave-notes/core-export';
-import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, AutomationRuleHit, BacklinkInfo, ConflictMerge, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
+import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, AutomationRuleHit, BacklinkInfo, ConflictMerge, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, StorePlugin, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
 import type { UninstallResult } from '../shared/api';
 import type { PermissionPrompt, PermissionStatus } from '../shared/api';
 import { htmlBlocks, shellBlocks } from './scripts';
@@ -63,7 +63,8 @@ export type DialogSpec =
   | { kind: 'help'; page?: HelpPage }
   | { kind: 'plugins' }
   | { kind: 'automations' }
-  | { kind: 'import'; what: ImportKind }
+  | { kind: 'import'; what: ImportKind; /** a plugin of the store, already downloaded */ store?: { files: Record<string, Uint8Array> } }
+  | { kind: 'store' }
   | { kind: 'prompt'; title: string; body?: string; label: string; value: string; confirm: string; /** an extra drop-down under the text box; its choice is the second argument of `submit` */ select?: { label: string; options: Array<{ label: string; value: string }>; value: string }; /** a tick box; whether it is ticked is the third argument of `submit` */ tick?: { label: string; value: boolean }; submit: (value: string, choice?: string, ticked?: boolean) => Promise<string | null> }
   | { kind: 'confirm'; title: string; body: string; details?: string[]; confirm: string; destructive?: boolean; /** a tick box; `apply` runs when the dialog is confirmed with it ticked */ check?: { label: string; apply: () => void }; resolve: (ok: boolean) => void }
   | { kind: 'plugin-ask'; plugin: PluginInfo | null; title: string; fields: PluginAsk[]; confirm: string; submit: (answers: Record<string, unknown>) => Promise<string | null>; /** the questions worked out again with the answers so far, for labels marked `live` */ refresh?: (answers: Record<string, unknown>) => Promise<PluginAsk[]> }
@@ -3945,6 +3946,24 @@ export class Controller {
   /** Add a plugin, export style or template from files: the window asks what and where. */
   openImport(what: ImportKind): void {
     this.dialog.value = { kind: 'import', what };
+  }
+
+  /** The window of the plugin store. */
+  openStore(): void {
+    this.dialog.value = { kind: 'store' };
+    void this.refreshInstalledPlugins();
+  }
+
+  async storePlugins(): Promise<{ ok: true; plugins: StorePlugin[] } | { ok: false; error: string }> {
+    return this.main.pluginStore().catch((e) => ({ ok: false as const, error: explain(e) }));
+  }
+
+  /** Download a plugin of the store and go on to the review every plugin gets. Returns what went wrong, or null. */
+  async addFromStore(id: string): Promise<string | null> {
+    const r = await this.main.pluginStorePackage(id).catch((e) => ({ ok: false as const, error: explain(e) }));
+    if (!r.ok) return r.error;
+    this.dialog.value = { kind: 'import', what: 'plugin', store: { files: r.files } };
+    return null;
   }
 
   async pickImportFiles(mode: 'file' | 'folder'): Promise<string[]> {

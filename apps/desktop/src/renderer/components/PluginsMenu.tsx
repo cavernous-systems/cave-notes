@@ -69,6 +69,7 @@ export function PluginsMenu({ ctl, close }: { ctl: Controller; close: () => void
         {shown.length === 0 && <div class="plugin-none">{all.length === 0 ? 'No plugins yet.' : 'No plugin matches.'}</div>}
       </div>
       <div class="menu-separator" />
+      {ctl.caps.windows && <MenuItem icon="puzzle" label="Plugin store…" onClick={() => { close(); ctl.openStore(); }} />}
       {ctl.caps.windows && <MenuItem icon="plus" label="Add from file…" onClick={() => { close(); ctl.openImport('plugin'); }} />}
       <MenuItem icon="list" label="All plugins…" onClick={() => { close(); void ctl.openPluginsDialog(); }} />
       {ctl.hasOwnWorkspace() && <MenuItem icon="zap" label="All automations…" onClick={() => { close(); void ctl.openAutomationsDialog(); }} />}

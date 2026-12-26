@@ -32,7 +32,7 @@ import { INFO_DIR, STATE_FILE, editSection, editYaml, infoPath, readSections, re
 import { effectiveSections, homeFor, readConfig } from '@cave-notes/core-index/config';
 import { appRuleFiles, removeAppRule, removeRuleFromFile } from './app-config';
 import { markBuiltinRemoved, restoreBuiltins, shippedIds, syncBuiltins } from './builtins';
-import { abilitiesGained, listInstalled, parsePackage, planInstall, planUpdate, readPluginSettings, writePluginSettings, removeInstalled, updateRecord, writeInstall, writeUpdate, type ExistingNames, type InstallPlan, type InstalledPlugin, type PluginScope, type UpdatePlan } from './plugins';
+import { abilitiesGained, listInstalled, canPlacePages, parsePackage, planInstall, planUpdate, readPluginSettings, writePluginSettings, removeInstalled, updateRecord, writeInstall, writeUpdate, type ExistingNames, type InstallPlan, type InstalledPlugin, type PluginScope, type UpdatePlan } from './plugins';
 
 const sha1 = (data: Uint8Array | string): string => sha1Of(data);
 
@@ -958,7 +958,7 @@ export class WorkspaceService implements WorkerApi {
       const up = await planUpdate(parsed.plugin, have, { ...(req.answers ? { answers: req.answers } : {}), existing: await this.pluginExistingFor(have.record.scope, have) });
       return { plan: up.plan, update: { ...up, folder: have.folder, settingsDir: have.settingsDir, where: have.where }, warnings: parsed.warnings, answers: up.plan.record.setup };
     }
-    const plan = planInstall(parsed.plugin, { scope: req.scope, ...(req.answers ? { answers: req.answers } : {}), existing: await this.pluginExisting(req.scope) });
+    const plan = planInstall(parsed.plugin, { scope: req.scope, ...(req.answers ? { answers: req.answers } : {}), ...(req.under ? { under: req.under } : {}), existing: await this.pluginExisting(req.scope) });
     return { plan, update: null, warnings: parsed.warnings, answers: plan.record.setup };
   }
 
@@ -968,7 +968,7 @@ export class WorkspaceService implements WorkerApi {
     const m = parsed.plugin.manifest;
     const base = {
       ok: true as const, id: m.id, name: m.name, version: m.version, description: m.description, author: m.author, homepage: m.homepage, scopes: m.scopes,
-      setup: m.setup, readme: parsed.plugin.readme, warnings: parsed.warnings,
+      setup: m.setup, readme: parsed.plugin.readme, warnings: parsed.warnings, placePages: canPlacePages(parsed.plugin),
     };
     try {
       const { plan, update, answers } = await this.pluginPlan(req);
@@ -1023,6 +1023,8 @@ export class WorkspaceService implements WorkerApi {
         for (let i = 1; i < segs.length; i++) {
           const here = segs.slice(0, i).join('/');
           const lookup = this.getLookup();
+          // a folder without a page of its own stays that way
+          if (await fs.stat(path.join(o.root, here)).then((st) => st.isDirectory(), () => false)) continue;
           if (!noteExtensions().some((e) => lookup.byPath.has(`${here}${e}`))) await this.createPage(i > 1 ? await this.pagePathOf(segs.slice(0, i - 1).join('/')) : null, segs[i - 1]!, undefined, null, false, true);
         }
         const title = segs[segs.length - 1]!;
@@ -1046,7 +1048,9 @@ export class WorkspaceService implements WorkerApi {
   private async pagePathOf(p: string): Promise<string | null> {
     const lookup = this.getLookup();
     for (const e of noteExtensions()) if (lookup.byPath.has(`${p}${e}`)) return `${p}${e}`;
-    return lookup.byPath.has(p) ? p : null;
+    if (lookup.byPath.has(p)) return p;
+    // a folder that has no page of its own: pages go in it all the same
+    return (await fs.stat(path.join(this.open.root, p)).then((st) => st.isDirectory(), () => false)) ? `${p}${defaultNoteExt()}` : null;
   }
 
   async pluginsInstalled(): Promise<InstalledPluginInfo[]> {

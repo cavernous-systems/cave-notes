@@ -42,6 +42,8 @@ export interface SetupQuestion {
   options: string[] | null;
   min: number | null;
   max: number | null;
+  /** `type: folder`: the answer is a place in the page tree (`Church/Finance`, empty for the top), chosen in the tree */
+  folder?: boolean;
 }
 
 /** A field of a plugin's page in Preferences: a question as in `setup:`, with an optional line of explanation under it. */
@@ -177,7 +179,7 @@ export function parsePackage(files: Record<string, Uint8Array> | Map<string, Uin
 
   let setup: SetupQuestion[] = [];
   try {
-    setup = normalizeAsk(doc.setup) as SetupQuestion[];
+    setup = readSetup(doc.setup);
   } catch (e) {
     errors.push(`setup: ${(e as Error).message.replace(/^ask: /, '')}`);
   }
@@ -297,9 +299,41 @@ export function parsePackage(files: Record<string, Uint8Array> | Map<string, Uin
   return { ok: true, plugin: pkg, warnings };
 }
 
+/** The questions under `setup:`. A `folder` question is a text one whose answer may hold `/` and is chosen in the page tree. */
+function readSetup(raw: unknown): SetupQuestion[] {
+  if (!isMap(raw)) return normalizeAsk(raw) as SetupQuestion[];
+  const folders = new Set<string>();
+  const asText = Object.fromEntries(Object.entries(raw).map(([k, v]) => {
+    if (!isMap(v) || String(v.type ?? '').toLowerCase() !== 'folder') return [k, v];
+    folders.add(k);
+    return [k, { ...v, type: 'text' }];
+  }));
+  return (normalizeAsk(asText) as SetupQuestion[]).map((q) => (folders.has(q.name) ? { ...q, folder: true } : q));
+}
+
+/** A place in the page tree as a clean path: no empty parts, no `..`, no leading dots. */
+export function cleanFolder(p: unknown): string {
+  return String(p ?? '').replace(/\\/g, '/').split('/').map((s) => s.replace(/^\.+/, '').trim()).filter((s) => s !== '').join('/');
+}
+
+/**
+ * May the person say under which page the starter pages go? Yes, unless the plugin asks that itself (a `folder` question), or
+ * uses an answer that is in the page's path somewhere else too (its rules then count on the page being where the answer says).
+ */
+export function canPlacePages(pkg: PluginPackage): boolean {
+  const m = pkg.manifest;
+  if (m.pages.length === 0 || m.setup.some((q) => q.folder)) return false;
+  const used = new Set(m.pages.flatMap((g) => tokensIn(g.path)));
+  if (used.size === 0) return true;
+  for (const [rel, data] of pkg.files) if (rel !== PLUGIN_MANIFEST && /\.(ya?ml|md|txt)$/i.test(rel) && tokensIn(text(data)).some((t) => used.has(t))) return false;
+  return true;
+}
+
 /** The answers with the types their questions give, and the defaults for the rest. Throws a message a person can read. */
 export function setupValues(setup: SetupQuestion[], answers: Record<string, unknown> | null | undefined): Record<string, string | number | boolean> {
-  return coerceAnswers(setup, answers ?? {}) as Record<string, string | number | boolean>;
+  const out = coerceAnswers(setup, answers ?? {}) as Record<string, string | number | boolean>;
+  for (const q of setup) if (q.folder) out[q.name] = cleanFolder(out[q.name]);
+  return out;
 }
 
 /** Check the items of a package as they would be installed with the default answers. Returns the problems. */
@@ -408,9 +442,9 @@ function fillYaml(file: string, body: string, values: Record<string, unknown>): 
   return doc.toString({ lineWidth: 0 });
 }
 
-/** A page path with the answers in it. A value stays one segment (no `/`), and loses leading dots. */
-export function fillPath(p: string, values: Record<string, unknown>): string {
-  const cleaned = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, String(v).replace(/[/\\]/g, '-').replace(/^\.+/, '').trim()]));
+/** A page path with the answers in it. A value stays one segment (no `/`), and loses leading dots; the ones in `folders` are places in the tree and keep theirs. */
+export function fillPath(p: string, values: Record<string, unknown>, folders: ReadonlySet<string> = new Set()): string {
+  const cleaned = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, folders.has(k) ? cleanFolder(v) : String(v).replace(/[/\\]/g, '-').replace(/^\.+/, '').trim()]));
   return plain(p, cleaned).split('/').map((s) => s.trim()).filter((s) => s !== '').join('/');
 }
 
@@ -771,6 +805,8 @@ export function planInstall(
   opts: {
     scope: PluginScope;
     answers?: Record<string, unknown>;
+    /** the page the starter pages go under (see canPlacePages); nothing or empty: where the plugin puts them */
+    under?: string;
     existing: ExistingNames;
     now?: Date;
     jsAllowed?: boolean;
@@ -781,6 +817,8 @@ export function planInstall(
   const m = pkg.manifest;
   if (!m.scopes.includes(opts.scope)) throw new Error(`This plugin cannot be installed ${opts.scope === 'app' ? 'for the whole app' : opts.scope === 'shared' ? 'shared with every workspace' : 'in a workspace'}.`);
   const values = setupValues(m.setup, opts.answers);
+  const folderAnswers = new Set(m.setup.filter((q) => q.folder).map((q) => q.name));
+  const under = canPlacePages(pkg) ? cleanFolder(opts.under) : '';
   const conflicts: Conflict[] = [];
   const ex = opts.existing;
 
@@ -925,8 +963,9 @@ export function planInstall(
   for (const g of opts.update ? [] : m.pages) {
     const tname = ren.templates.get(g.from) ?? m.templates.find((t) => lc(t.name) === lc(g.from))!.name;
     const t = m.templates.find((x) => lc(x.name) === lc(g.from))!;
-    let p = fillPath(g.path, values);
+    let p = fillPath(g.path, values, folderAnswers);
     if (p === '') throw new Error(`The path of the starter page from “${g.from}” is empty.`);
+    if (under) p = `${under}/${p}`;
     if (used.has(lc(p))) throw new Error(`Two starter pages would be made at “${p}”. Change the setup answers.`);
     if (ex.pageTaken(p)) {
       const becomes = uniqueName(p, (c) => ex.pageTaken(c) || used.has(lc(c)));

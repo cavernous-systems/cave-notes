@@ -1359,6 +1359,25 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 .import-where { border: 0; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .import-place { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .import-place.disabled { opacity: 0.5; cursor: default; }
+/* the review of a plugin can be longer than the window: it scrolls, with its buttons always in sight */
+.dialog:has(> .import-where) { overflow-y: auto; padding-bottom: 0; }
+.dialog:has(> .import-where) > .dialog-actions { position: sticky; bottom: 0; z-index: 1; padding: 12px 0 18px; background: inherit; }
+.place-field .pref-row { align-items: center; gap: 12px; }
+.place-now { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--dim-fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.place-field .transfer-tree { max-height: 220px; margin: 4px 0 8px; }
+.store-list { display: flex; flex-direction: column; gap: 4px; min-height: 180px; max-height: min(56vh, 520px); overflow: auto; margin: 10px 0; }
+.store-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--radius-lg); background: var(--card-bg); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.store-row:hover { background: var(--hover-bg); }
+.store-row:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.store-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
+span.store-icon { background: var(--accent-bg); color: var(--accent-fg, #fff); }
+.store-badge { margin-left: 6px; padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 700; background: var(--active-bg); color: var(--dim-fg); }
+.store-badge.new { background: var(--accent-bg); color: var(--accent-fg, #fff); }
+.store-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.store-body { max-height: min(52vh, 480px); overflow: auto; user-select: text; }
+.store-body .import-path { white-space: normal; }
+.store-readme { line-height: 1.5; }
+.store-readme pre { padding: 8px 10px; border-radius: 8px; background: var(--card-bg); overflow: auto; }
 .import-place-text { display: flex; flex-direction: column; }
 
 /* the Notes tab of the right sidebar: highlights and comments */

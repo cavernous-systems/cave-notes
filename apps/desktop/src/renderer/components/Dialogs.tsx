@@ -6,11 +6,12 @@ import { PAGE_CM, SLIDE_PT, paginate, cropFractions, formatLen, parseDoc, pxToLe
 import { logLinesOfDay } from '../logText';
 import { latestOnly } from '../latestOnly';
 import { exportDiagrams } from '../diagrams/exportImages';
-import type { ConflictMerge, ExternalOpen, FontKind, PluginAsk, FontSizes, FontStyle, HistoryEntry, IgnoreFileInfo, IgnoreSuggestion, InstalledPluginInfo, LogSource, PluginSettingsPage, PermissionPrompt, PermissionStatus, WindowDefaults, TreeItem, YamlSection } from '../../shared/api';
+import type { ConflictMerge, ExternalOpen, FontKind, PluginAsk, StorePlugin, FontSizes, FontStyle, HistoryEntry, IgnoreFileInfo, IgnoreSuggestion, InstalledPluginInfo, LogSource, PluginSettingsPage, PermissionPrompt, PermissionStatus, WindowDefaults, TreeItem, YamlSection } from '../../shared/api';
 import { AUTO_FONT_SIZE, type Controller, type DialogSpec, type HelpPage, type NewPageMode } from '../controller';
 import { HELP_TOPICS } from '../helpTopics';
 import { ACCENT_FAMILIES, familyColor, familyOf } from '../color';
 import { tabVars } from '../color';
+import { renderMini } from '../views/embedHost';
 import { MenuItem, Popover } from './Overlays';
 import { ALL_WORKSPACE_ICONS, Icon, WorkspaceIcon, isIconName, searchIcons } from './icons';
 
@@ -216,32 +217,24 @@ function ConfirmDialog({ ctl, d }: { ctl: Controller; d: Extract<DialogSpec, { k
   );
 }
 
-/** Move to / Copy to: a small page browser. Pick a workspace, then a page to put the pages under (or the top level). */
-function TransferDialog({ ctl, d }: { ctl: Controller; d: Extract<DialogSpec, { kind: 'transfer' }> }): JSX.Element {
-  const workspaces = useMemo(() => ctl.transferWorkspaces(), [ctl]);
-  const [root, setRoot] = useState(workspaces[0]?.root ?? '');
+/** The pages of a workspace as a tree to pick one from (or the top level, `null`), read a level at a time. */
+function PageTree({ ctl, root, picked, onPick, blocked = () => false, onError, label }: { ctl: Controller; root: string; picked: string | null; onPick: (path: string | null) => void; blocked?: (path: string) => boolean; onError?: (message: string | null) => void; label: string }): JSX.Element {
   const [kids, setKids] = useState<Map<string, TreeItem[]>>(new Map());
   const [open, setOpen] = useState<Set<string>>(new Set());
-  const [picked, setPicked] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const key = (parent: string | null): string => `${root}|${parent ?? ''}`;
   const load = async (parent: string | null): Promise<void> => {
     try {
       const items = await ctl.transferChildren(root, parent);
       setKids((m) => new Map(m).set(key(parent), items));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      onError?.(e instanceof Error ? e.message : String(e));
     }
   };
   useEffect(() => {
-    setPicked(null);
     setOpen(new Set());
-    setError(null);
+    onError?.(null);
     void load(null);
   }, [root]);
-  const sameWs = root === ctl.workspace.value?.root;
-  const blocked = (p: string): boolean => sameWs && d.paths.some((s) => p === s || p.startsWith(`${stripExt(s)}/`));
   const rows: Array<{ item: TreeItem; depth: number }> = [];
   const walk = (parent: string | null, depth: number): void => {
     for (const item of kids.get(key(parent)) ?? []) {
@@ -250,6 +243,53 @@ function TransferDialog({ ctl, d }: { ctl: Controller; d: Extract<DialogSpec, { 
     }
   };
   walk(null, 0);
+  return (
+    <div class="transfer-tree" role="tree" aria-label={label}>
+      <div class={`transfer-row ${picked === null ? 'picked' : ''}`} role="treeitem" aria-selected={picked === null} onClick={() => onPick(null)}>
+        <Icon name="cave" size={15} /> <span>Top level</span>
+      </div>
+      {rows.map(({ item, depth }) => {
+        const off = blocked(item.path);
+        return (
+          <div key={item.path} class={`transfer-row ${picked === item.path ? 'picked' : ''} ${off ? 'off' : ''}`} role="treeitem" aria-selected={picked === item.path} aria-disabled={off} style={{ paddingLeft: `${8 + depth * 18}px` }} onClick={() => !off && onPick(item.path)}>
+            <button
+              class={`chevron ${item.hasChildren ? '' : 'hidden'}`}
+              tabIndex={-1}
+              aria-label={open.has(item.path) ? 'Collapse' : 'Expand'}
+              onClick={(e) => {
+                e.stopPropagation();
+                const next = new Set(open);
+                if (next.delete(item.path)) setOpen(next);
+                else {
+                  next.add(item.path);
+                  setOpen(next);
+                  if (!kids.has(key(item.path))) void load(item.path);
+                }
+              }}
+            >
+              <Icon name="chevron" size={13} style={{ transform: open.has(item.path) ? 'rotate(90deg)' : 'none' }} />
+            </button>
+            <Icon name={item.exists ? 'page' : 'folder'} size={15} />
+            <span>{item.name}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Move to / Copy to: a small page browser. Pick a workspace, then a page to put the pages under (or the top level). */
+function TransferDialog({ ctl, d }: { ctl: Controller; d: Extract<DialogSpec, { kind: 'transfer' }> }): JSX.Element {
+  const workspaces = useMemo(() => ctl.transferWorkspaces(), [ctl]);
+  const [root, setRoot] = useState(workspaces[0]?.root ?? '');
+  const [picked, setPicked] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    setPicked(null);
+  }, [root]);
+  const sameWs = root === ctl.workspace.value?.root;
+  const blocked = (p: string): boolean => sameWs && d.paths.some((s) => p === s || p.startsWith(`${stripExt(s)}/`));
   const move = d.mode === 'move';
   const title = d.paths.length === 1 ? `${move ? 'Move' : 'Copy'} “${stripExt(d.paths[0]!).split('/').pop()}”` : `${move ? 'Move' : 'Copy'} ${d.paths.length} Pages`;
   const go = async (): Promise<void> => {
@@ -269,37 +309,7 @@ function TransferDialog({ ctl, d }: { ctl: Controller; d: Extract<DialogSpec, { 
           </select>
         </label>
       )}
-      <div class="transfer-tree" role="tree" aria-label="Destination">
-        <div class={`transfer-row ${picked === null ? 'picked' : ''}`} role="treeitem" aria-selected={picked === null} onClick={() => setPicked(null)}>
-          <Icon name="cave" size={15} /> <span>Top level</span>
-        </div>
-        {rows.map(({ item, depth }) => {
-          const off = blocked(item.path);
-          return (
-            <div key={item.path} class={`transfer-row ${picked === item.path ? 'picked' : ''} ${off ? 'off' : ''}`} role="treeitem" aria-selected={picked === item.path} aria-disabled={off} style={{ paddingLeft: `${8 + depth * 18}px` }} onClick={() => !off && setPicked(item.path)}>
-              <button
-                class={`chevron ${item.hasChildren ? '' : 'hidden'}`}
-                tabIndex={-1}
-                aria-label={open.has(item.path) ? 'Collapse' : 'Expand'}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const next = new Set(open);
-                  if (next.delete(item.path)) setOpen(next);
-                  else {
-                    next.add(item.path);
-                    setOpen(next);
-                    if (!kids.has(key(item.path))) void load(item.path);
-                  }
-                }}
-              >
-                <Icon name="chevron" size={13} style={{ transform: open.has(item.path) ? 'rotate(90deg)' : 'none' }} />
-              </button>
-              <Icon name={item.exists ? 'page' : 'folder'} size={15} />
-              <span>{item.name}</span>
-            </div>
-          );
-        })}
-      </div>
+      <PageTree ctl={ctl} root={root} picked={picked} onPick={setPicked} blocked={blocked} onError={setError} label="Destination" />
       {error && <p class="field-error" role="alert">{error}</p>}
       <div class="dialog-actions">
         <button class="pill-button" onClick={() => ctl.closeDialog()}>Cancel</button>
@@ -2544,7 +2554,9 @@ export function DialogHost({ ctl }: { ctl: Controller }): JSX.Element | null {
     case 'automations':
       return <AutomationsDialog ctl={ctl} />;
     case 'import':
-      return <ImportDialog ctl={ctl} what={d.what} />;
+      return <ImportDialog ctl={ctl} what={d.what} store={d.store} />;
+    case 'store':
+      return <StoreDialog ctl={ctl} />;
     case 'exported':
       return <ExportedDialog ctl={ctl} file={d.path} />;
     case 'view-rows':
@@ -2721,6 +2733,23 @@ function ExportedDialog({ ctl, file }: { ctl: Controller; file: string }): JSX.E
   );
 }
 
+/** A place in the page tree: what is chosen now, and the tree to choose another from. The value is a path without extension, empty for the top. */
+function PlaceField({ ctl, label, value, onChange }: { ctl: Controller; label: string; value: string; onChange: (path: string) => void }): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  const root = ctl.workspace.value?.root ?? '';
+  return (
+    <div class="place-field">
+      <div class="pref-row">
+        <span class="pref-label">{label}</span>
+        <span class="place-now"><Icon name={value ? 'folder' : 'cave'} size={15} /> {value ? value.split('/').join(' / ') : 'Top level'}</span>
+        <button type="button" class="pill-button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Done' : 'Choose…'}</button>
+      </div>
+      {open && <PageTree ctl={ctl} root={root} picked={picked ?? null} label={label} onPick={(p) => { setPicked(p); onChange(p === null ? '' : stripExt(p)); }} />}
+    </div>
+  );
+}
+
 /** Every plugin in one place: switch each on or off (on this computer), uninstall, restore the ones that come with the app. */
 const IMPORT_HINT: Record<'plugin' | 'style' | 'template', string> = {
   plugin: 'A plugin (a .cnplugin, or a folder with a plugin.yaml), a YAML file of automations or definitions, notes that are templates, or a zip of any of these.',
@@ -2738,11 +2767,12 @@ type Review = Awaited<ReturnType<Controller['pluginPreview']>>;
  * Add a plugin: choose or drop what to add, then see what it is and what it would do, answer its setup questions, say where it
  * goes, and install. Everything that can be added (automations, definitions, templates, export styles) comes through here.
  */
-function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style' | 'template' }): JSX.Element {
+function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 'style' | 'template'; store?: { files: Record<string, Uint8Array> } | undefined }): JSX.Element {
   const hasWs = ctl.hasOwnWorkspace();
   const canAdd = !!ctl.workspace.value && !ctl.workspace.value.docs;
   const [sources, setSources] = useState<string[]>([]);
-  const [files, setFiles] = useState<Record<string, Uint8Array> | null>(null);
+  const [files, setFiles] = useState<Record<string, Uint8Array> | null>(store?.files ?? null);
+  const [under, setUnder] = useState('');
   const [scope, setScope] = useState<'workspace' | 'app' | 'shared'>(hasWs ? 'workspace' : 'app');
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [review, setReview] = useState<Review | null>(null);
@@ -2770,7 +2800,7 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
     if (!files) return;
     let gone = false;
     const t = setTimeout(() => {
-      void ctl.pluginPreview({ files, scope, answers }).then((r) => {
+      void ctl.pluginPreview({ files, scope, answers, under }).then((r) => {
         if (gone) return;
         setReview(r);
         // a plugin that cannot go where it was put is moved to the first place it can
@@ -2781,11 +2811,11 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
       gone = true;
       clearTimeout(t);
     };
-  }, [files, scope, answers]);
+  }, [files, scope, answers, under]);
   const install = async (): Promise<void> => {
     if (busy || !files) return;
     setBusy(true);
-    const r = await ctl.installPlugin({ files, scope, answers });
+    const r = await ctl.installPlugin({ files, scope, answers, under });
     setBusy(false);
     if (r.ok) ctl.closeDialog();
     else setError(r.message);
@@ -2833,6 +2863,8 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
   }
 
   const back = (): void => {
+    if (store) return ctl.openStore();
+    setUnder('');
     setFiles(null);
     setReview(null);
     setAnswers({});
@@ -2885,7 +2917,7 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
         <fieldset class="import-where">
           <legend class="look-h">Setup</legend>
           {questions.map((q) => (
-            <label key={q.name} class="pref-row">
+            q.folder ? <PlaceField key={q.name} ctl={ctl} label={q.label} value={String(value(q.name, q.default) ?? '')} onChange={(v) => set(q.name, v)} /> : <label key={q.name} class="pref-row">
               {q.type === 'info' ? (
                 <span class="pref-hint">{q.label}</span>
               ) : (
@@ -2912,8 +2944,15 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
           ))}
         </fieldset>
       )}
+      {!r.update && hasWs && r.placePages && (
+        <fieldset class="import-where">
+          <legend class="look-h">{r.pages.length === 1 ? 'Its page' : 'Its pages'}</legend>
+          <PlaceField ctl={ctl} label={r.pages.length === 1 ? 'Put its page under' : 'Put its pages under'} value={under} onChange={setUnder} />
+          {r.pages.length > 0 && <p class="pref-hint">Makes {r.pages.map((g) => `“${g.path.split('/').join(' / ')}”`).join(', ')}.</p>}
+        </fieldset>
+      )}
       {!r.update && <fieldset class="import-where">
-        <legend class="look-h">Put it in</legend>
+        <legend class="look-h">Put the plugin in</legend>
         {/* a place it cannot go is still shown, with the reason: a choice that is simply missing looks like a fault */}
         {(['workspace', 'app', 'shared'] as const).filter((k) => k !== 'shared' || (hasWs && r.scopes.includes(k))).map((k) => {
           const no = !r.scopes.includes(k) ? 'The maker of this plugin does not allow it here.' : k === 'workspace' && !hasWs ? 'No workspace is open in this tab.' : null;
@@ -2954,6 +2993,103 @@ function ImportDialog({ ctl, what }: { ctl: Controller; what: 'plugin' | 'style'
         <button type="button" class="pill-button" onClick={back}>Back</button>
         <button type="button" class="pill-button" onClick={() => ctl.closeDialog()}>Cancel</button>
         <button type="button" class={`pill-button ${r.update && r.update.gains.length > 0 ? 'destructive' : 'suggested'}`} disabled={busy || r.problem !== null} onClick={() => void install()}>{r.update ? (r.update.gains.length > 0 ? 'Update and allow' : 'Update') : 'Install'}</button>
+      </div>
+    </Modal>
+  );
+}
+
+/** The store: plugins the makers of Cave Notes have checked. Find one, read what it does, and go on to the same review a file gets. */
+function StoreDialog({ ctl }: { ctl: Controller }): JSX.Element {
+  const [list, setList] = useState<StorePlugin[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [shown, setShown] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = async (): Promise<void> => {
+    setError(null);
+    setList(null);
+    const r = await ctl.storePlugins();
+    if (r.ok) setList(r.plugins);
+    else setError(r.error);
+  };
+  useEffect(() => void load(), []);
+  const installed = new Map(ctl.installedPlugins.value.map((p) => [p.id, p.version]));
+  const state = (p: StorePlugin): 'new' | 'installed' | 'update' => {
+    const v = installed.get(p.id);
+    return v === undefined ? 'new' : v === p.version ? 'installed' : 'update';
+  };
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = (list ?? []).filter((p) => { const hay = `${p.name} ${p.description} ${p.author ?? ''} ${p.readme ?? ''}`.toLowerCase(); return words.every((w) => hay.includes(w)); });
+  const icon = (p: StorePlugin, size: number): JSX.Element => (p.icon ? <img class="store-icon" src={p.icon} alt="" width={size} height={size} /> : <span class="store-icon" style={{ width: `${size}px`, height: `${size}px` }}><Icon name="zap" size={Math.round(size * 0.6)} /></span>);
+  const badge = (p: StorePlugin): JSX.Element | null => (p.tooNew ? <span class="store-badge">Needs {p.minAppVersion}</span> : state(p) === 'installed' ? <span class="store-badge">Installed</span> : state(p) === 'update' ? <span class="store-badge new">Update</span> : null);
+  const p = shown ? (list ?? []).find((x) => x.id === shown) : undefined;
+  const get = async (id: string): Promise<void> => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const err = await ctl.addFromStore(id);
+    if (err) {
+      setError(err);
+      setBusy(false);
+    }
+  };
+  if (p) {
+    const st = state(p);
+    return (
+      <Modal title={p.name} wide onClose={() => ctl.closeDialog()}>
+        <div class="store-head">
+          {icon(p, 48)}
+          <span class="pref-text">
+            <span>{p.description}</span>
+            <span class="pref-hint">Version {p.version}{p.author ? ` · by ${p.author}` : ''}{p.updated ? ` · added ${p.updated}` : ''}{st === 'update' ? ` · you have ${installed.get(p.id)}` : ''}</span>
+          </span>
+        </div>
+        <div class="store-body">
+          {p.abilities.length > 0 && (
+            <>
+              <h3 class="look-h">What it can do</h3>
+              <ul class="import-list">{p.abilities.map((a, i) => <li key={i}><span class={`import-path ${a.warn ? 'pref-error' : ''}`}>{a.text}</span></li>)}</ul>
+            </>
+          )}
+          {p.readme && (
+            <>
+              <h3 class="look-h">About it</h3>
+              <div class="store-readme" ref={(el) => el?.replaceChildren(renderMini(p.readme!.replace(/^\s*# .*\n+/, '')))} />
+            </>
+          )}
+        </div>
+        {p.tooNew && <p class="pref-error" role="alert">It needs Cave Notes {p.minAppVersion} or newer.</p>}
+        {error && <p class="pref-error" role="alert">{error}</p>}
+        <div class="dialog-actions">
+          <button type="button" class="pill-button" onClick={() => { setShown(null); setError(null); }}>Back</button>
+          {p.homepage && <button type="button" class="pill-button" onClick={() => ctl.openUrl(p.homepage!)}>Web page</button>}
+          <button type="button" class="pill-button suggested" disabled={busy || p.tooNew === true || !ctl.workspace.value || ctl.workspace.value.docs === true} onClick={() => void get(p.id)}>{busy ? 'Getting it…' : st === 'update' ? 'Update…' : st === 'installed' ? 'Install again…' : 'Install…'}</button>
+        </div>
+      </Modal>
+    );
+  }
+  return (
+    <Modal title="Plugin Store" wide onClose={() => ctl.closeDialog()}>
+      <p class="pref-hint">Each of these was looked at by the makers of Cave Notes before it was listed. You see what a plugin does, and choose where it goes, before it is installed.</p>
+      <input class="plugin-search" type="search" placeholder="Search the store" aria-label="Search the store" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} autoFocus />
+      <div class="store-list" aria-busy={list === null && !error}>
+        {error && <p class="pref-error" role="alert">{error}</p>}
+        {!error && list === null && <p class="pref-hint">Getting the list…</p>}
+        {list !== null && hits.length === 0 && <p class="pref-hint">{list.length === 0 ? 'There are no plugins in the store yet.' : 'No plugin matches.'}</p>}
+        {hits.map((x) => (
+          <button key={x.id} type="button" class="store-row" onClick={() => { setShown(x.id); setError(null); }}>
+            {icon(x, 36)}
+            <span class="pref-text">
+              <span class="pref-label">{x.name} {badge(x)}</span>
+              <span class="pref-hint">{x.description}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div class="dialog-actions">
+        {error && <button type="button" class="pill-button" onClick={() => void load()}>Try again</button>}
+        <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>
+        <button type="button" class="pill-button suggested" onClick={() => ctl.closeDialog()}>Close</button>
       </div>
     </Modal>
   );
@@ -3064,6 +3200,7 @@ function PluginsDialog({ ctl }: { ctl: Controller }): JSX.Element {
         </section>
       )}
       <div class="dialog-actions">
+        {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openStore()}>Plugin store…</button>}
         {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>}
         <button type="button" class="pill-button" onClick={() => void ctl.restoreDefaultPlugins()}>Restore default plugins</button>
         {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => { ctl.dialog.value = null; void ctl.openAppConfigFolder(); }}>Open app config folder</button>}

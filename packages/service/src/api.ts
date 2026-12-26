@@ -1035,6 +1035,10 @@ export interface MainApi {
   pickImportFiles(mode: 'file' | 'folder' | 'image'): Promise<string[]>;
   /** Read what was chosen (a `.cnplugin`, a zip, a folder, or loose files) as the files of a plugin package. Nothing is written. */
   readPluginSource(sources: string[]): Promise<{ ok: true; files: Record<string, Uint8Array>; label: string } | { ok: false; error: string }>;
+  /** The plugins of the store: checked by the makers of Cave Notes and listed in their repository. Asks the network. */
+  pluginStore(): Promise<{ ok: true; plugins: StorePlugin[] } | { ok: false; error: string }>;
+  /** One plugin of the store, downloaded and checked against the list. Nothing is written. */
+  pluginStorePackage(id: string): Promise<{ ok: true; files: Record<string, Uint8Array>; label: string } | { ok: false; error: string }>;
   /** The logs there are now (the application log, and the automation log of each open workspace) and the folder that holds the application log. */
   logSources(): Promise<{ dir: string; sources: LogSource[] }>;
   /** The text of one log (the end of it, when it is large), or of all of them (`all`). */
@@ -1262,7 +1266,7 @@ export interface RawBridge {
 
 export const MAIN_METHODS = [
   'chooseWorkspace', 'getSettings', 'setSettings', 'attachWorkspace', 'detachWorkspace', 'openPath', 'appConfigFolder', 'showInFolder', 'openExternal', 'updateStatus', 'checkForUpdate', 'checkForLaterUpdate', 'installUpdate', 'restartApp', 'bootInfo', 'restoreTrash', 'rendererReady', 'inspectAt', 'toggleDevTools', 'customCss', 'customCssFile', 'previousVersions',
-  'workspaceStatus', 'promoteFolder', 'removeWorkspace', 'scanWorkspaces', 'ignoredWorkspaces', 'listIgnoreFiles', 'suggestIgnoreFolders', 'saveIgnoreFile', 'deleteIgnoreFile', 'addIgnoreFolder', 'trash', 'setTitle', 'setTheme', 'closeNow', 'getWindowInit', 'setWindowTabs', 'newWindow', 'moveTabToWindow', 'revealPath', 'fileIcon', 'runScript', 'stopScript', 'forgetScriptApprovals', 'permissionAnswer', 'permissionReview', 'permissionsPending', 'permissionStatus', 'approvePlugin', 'noteScripts', 'frameUrl', 'htmlScriptsKnown', 'allowHtmlScripts', 'setHeaderColor', 'exportSettings', 'exportDocument', 'saveDataFile', 'exportPresentation', 'exportPdfParts', 'getDisplays', 'presentStart', 'presentGo', 'presentStop', 'getGlobalExportStyles', 'setGlobalExportStyles', 'bundledFonts', 'saveFonts', 'installFonts', 'importSettings', 'isFile', 'quickReadFile', 'quickWriteFile', 'docsFolder', 'saveDocsZip', 'getGlobalStyleFiles', 'pickImportFiles', 'readPluginSource', 'logSources', 'readLog',
+  'workspaceStatus', 'promoteFolder', 'removeWorkspace', 'scanWorkspaces', 'ignoredWorkspaces', 'listIgnoreFiles', 'suggestIgnoreFolders', 'saveIgnoreFile', 'deleteIgnoreFile', 'addIgnoreFolder', 'trash', 'setTitle', 'setTheme', 'closeNow', 'getWindowInit', 'setWindowTabs', 'newWindow', 'moveTabToWindow', 'revealPath', 'fileIcon', 'runScript', 'stopScript', 'forgetScriptApprovals', 'permissionAnswer', 'permissionReview', 'permissionsPending', 'permissionStatus', 'approvePlugin', 'noteScripts', 'frameUrl', 'htmlScriptsKnown', 'allowHtmlScripts', 'setHeaderColor', 'exportSettings', 'exportDocument', 'saveDataFile', 'exportPresentation', 'exportPdfParts', 'getDisplays', 'presentStart', 'presentGo', 'presentStop', 'getGlobalExportStyles', 'setGlobalExportStyles', 'bundledFonts', 'saveFonts', 'installFonts', 'importSettings', 'isFile', 'quickReadFile', 'quickWriteFile', 'docsFolder', 'saveDocsZip', 'getGlobalStyleFiles', 'pickImportFiles', 'readPluginSource', 'pluginStore', 'pluginStorePackage', 'logSources', 'readLog',
 ] as const satisfies ReadonlyArray<keyof MainApi>;
 
 export const WORKER_METHODS = [
@@ -1307,10 +1311,32 @@ export interface PluginInfo {
 export type ImportKind = 'plugin' | 'style' | 'template';
 
 /** A plugin package to look at or install: its files by path, where it goes and the answers to its setup questions. */
+/** A plugin as the store lists it. */
+export interface StorePlugin {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  author: string | null;
+  homepage: string | null;
+  minAppVersion: string | null;
+  /** the day this version was added (2026-12-26) */
+  updated: string | null;
+  readme: string | null;
+  /** a picture as a data: address */
+  icon: string | null;
+  /** what it can do, in words; `warn` for running programs and the like */
+  abilities: Array<{ text: string; warn: boolean }>;
+  /** set when this version of the app is too old for it */
+  tooNew?: boolean;
+}
+
 export interface PluginRequest {
   files: Record<string, Uint8Array>;
   scope: 'workspace' | 'app' | 'shared';
   answers?: Record<string, unknown>;
+  /** the page the plugin's own pages go under, without its extension (`Church/Finance`); nothing: where the plugin puts them */
+  under?: string;
 }
 export interface PluginSetupQuestion {
   name: string;
@@ -1320,6 +1346,8 @@ export interface PluginSetupQuestion {
   options: string[] | null;
   min: number | null;
   max: number | null;
+  /** the answer is a place in the page tree */
+  folder?: boolean;
 }
 export type PluginPreview =
   | {
@@ -1339,6 +1367,8 @@ export type PluginPreview =
       can: Array<{ kind: string; text: string; warn?: boolean }>;
       conflicts: Array<{ kind: string; name: string; resolution: string; becomes?: string; text: string }>;
       pages: Array<{ path: string; open: boolean }>;
+      /** the person may say under which page those pages go (`under`) */
+      placePages: boolean;
       warnings: string[];
       /** set when the answers do not fit the questions or the plugin cannot go where it was asked to */
       problem: string | null;
