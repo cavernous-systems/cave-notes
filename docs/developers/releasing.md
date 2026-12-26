@@ -13,7 +13,7 @@ There are two kinds of release. The version number decides which one it is:
 
 ```sh
 ./build.sh testing     # suggests the next beta: 0.39.0-beta.1, then 0.39.0-beta.2 …
-./build.sh stable      # suggests the version the betas led to: 0.39.0
+./build.sh stable      # asks which testing release becomes the stable one, and suggests its version: 0.39.0
 ./build.sh             # asks which
 ```
 
@@ -22,7 +22,10 @@ Both build the AppImage and the APK, push the commit and its tag, and create the
 ## From testing to stable
 
 1. Work on `main`, and make testing releases from it as often as you like.
-2. When a testing release has been in use for a while without trouble, stop adding features and run `./build.sh stable`. It says how many commits were made since the last testing release: those have not been tried by anyone, so best is none.
+2. When a testing release has been in use for a while without trouble, run `./build.sh stable` and choose it from the list. It need not be the newest: the release is built from exactly the code of the one you choose, and later work stays on `main`.
+3. If you chose an earlier one, run `./build.sh testing` right after. `0.40.0` counts as newer than `0.40.0-beta.3`, whatever it was made from, so people on the Testing channel would go back to it until there is a `0.41.0-beta.1`.
+
+The list also has the files as they are now, for a release without a testing release before it. The website gets the documentation of the version you chose, with the home page and the look it has on `main`.
 
 ## Fixing a stable release while `main` has moved on
 
