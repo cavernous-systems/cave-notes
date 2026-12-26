@@ -465,7 +465,7 @@ defAction('run_js', {
     const props = {};
     for (const [k, v] of Object.entries(here)) if (!['title', 'path', 'name', 'folder', 'parent', 'modified'].includes(k)) props[k] = toPlain(v);
     const vars = {};
-    for (const k of ['now', 'today', 'this', 'old', 'new', 'trigger', 'device', 'ask', 'settings', 'let', 'created', 'shell']) if (ctx.vars[k] !== undefined) vars[k] = toPlain(ctx.vars[k]);
+    for (const k of ['now', 'today', 'this', 'old', 'new', 'trigger', 'device', 'app', 'ask', 'settings', 'let', 'created', 'shell']) if (ctx.vars[k] !== undefined) vars[k] = toPlain(ctx.vars[k]);
     const input = {
       text,
       selection: ctx.selection === true,

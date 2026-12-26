@@ -25,6 +25,7 @@ await Promise.all([
     platform: 'node',
     format: 'esm',
     external: workerExternal,
+    define: { __APP_VERSION__: JSON.stringify(version) }, // `app.version` in automations
     banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
   }),
   build({

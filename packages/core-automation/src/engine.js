@@ -39,7 +39,7 @@ import { DEFAULT_SETTINGS, coerceAnswers, parseAutomations, previewAnswers } fro
 const UNSHOWN = Symbol('unshown');
 
 /** The names an expression can use. The documentation is checked against this list. */
-export const VARIABLES = ['now', 'today', 'this', 'old', 'new', 'rule', 'trigger', 'device', 'let', 'created', 'shell', 'ask', 'settings', 'selection', 'words', 'characters'];
+export const VARIABLES = ['now', 'today', 'this', 'old', 'new', 'rule', 'trigger', 'device', 'app', 'let', 'created', 'shell', 'ask', 'settings', 'selection', 'words', 'characters'];
 /** The built-in properties of `this`. */
 /** The words and characters of a text, as a plugin sees them. A word is a run of non-space characters with a letter or digit in it, so a lone `-` or `#` of Markdown is not one. */
 export function textStats(text) {
@@ -122,11 +122,12 @@ const DELETING_MS = 15 * 60_000;
 const TOMB_RULE = { id: 'tombstones', name: 'Tombstones' };
 
 export class AutomationEngine {
-  /** @param {{ host: object, deviceId: string, deviceName?: string, log?: (level:string, msg:string) => void }} o */
-  constructor({ host, deviceId, deviceName, log }) {
+  /** @param {{ host: object, deviceId: string, deviceName?: string, appVersion?: string, log?: (level:string, msg:string) => void }} o */
+  constructor({ host, deviceId, deviceName, appVersion, log }) {
     this.host = host;
     this.deviceId = String(deviceId);
     this.deviceName = deviceName || String(deviceId);
+    this.appVersion = appVersion || null;
     this.logger = log ?? (() => {});
     this.rules = [];
     this.userOff = new Set(); // ids of rules the person switched off on this computer (they stay in the file)
@@ -346,6 +347,7 @@ export class AutomationEngine {
         at: trig.at === undefined || trig.at === null ? null : new DateValue(trig.at, false),
       },
       device: { id: this.deviceId, name: this.deviceName },
+      app: { version: this.appVersion },
       // the values of the plugin's settings page, for a rule of an installed plugin (an empty list for any other rule)
       settings: { ...(this.host.settingsFor?.(rule.source) ?? {}) },
     };

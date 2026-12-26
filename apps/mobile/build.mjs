@@ -7,6 +7,7 @@ import { webWorkerBuildOptions } from '@cave-notes/service/build/worker-options'
 
 const require = createRequire(import.meta.url);
 
+const version = { __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version) };
 await rm('www', { recursive: true, force: true });
 await mkdir('www', { recursive: true });
 await build({
@@ -20,12 +21,13 @@ await build({
   target: 'chrome120',
   jsx: 'automatic',
   jsxImportSource: 'preact',
-  define: { __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version) },
+  define: version,
   loader: { '.css': 'css', '.woff2': 'file', '.woff': 'file', '.txt': 'text' },
   assetNames: 'fonts/[name]-[hash]',
 });
 // the service, as the one script the app starts as its Web Worker, and the SQLite WebAssembly it loads
-await build({ ...webWorkerBuildOptions(), outfile: 'www/service-worker.js', sourcemap: true, logLevel: 'warning' });
+const worker = webWorkerBuildOptions();
+await build({ ...worker, define: { ...worker.define, ...version }, outfile: 'www/service-worker.js', sourcemap: true, logLevel: 'warning' });
 await cp(require.resolve('@sqlite.org/sqlite-wasm/sqlite3.wasm'), 'www/sqlite3.wasm');
 await cp('src/index.html', 'www/index.html');
 // Mermaid, loaded only when a page has a diagram

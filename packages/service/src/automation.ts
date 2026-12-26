@@ -37,6 +37,9 @@ export interface AutomationDeps {
   templateText?(name: string, from: string, title: string): Promise<string | null>;
 }
 
+/** Filled in when the app is bundled (apps/desktop/build.mjs, apps/mobile/build.mjs) */
+declare const __APP_VERSION__: string | undefined;
+
 export interface AutomationOptions {
   root: string;
   dataDir: string;
@@ -95,6 +98,7 @@ export class AutomationRunner {
       host: this.makeHost(),
       deviceId,
       deviceName: o.deviceName,
+      ...(typeof __APP_VERSION__ === 'string' ? { appVersion: __APP_VERSION__ } : {}),
       log: (level, msg) => (level === 'error' ? log.error(msg) : level === 'warn' ? log.warn(msg) : log.info(msg)),
     });
   }

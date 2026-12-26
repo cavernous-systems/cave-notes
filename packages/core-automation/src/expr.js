@@ -405,6 +405,33 @@ def('if', 'if(test, a, b)', 'a when the test is true, otherwise b.', (a) => {
   return truthy(a[0]) ? a[1] : (a[2] ?? null);
 });
 def('coalesce', 'coalesce(a, b, ...)', 'The first value that is not empty.', (a) => a.find((x) => x !== null && x !== undefined && x !== '') ?? null);
+def('newer_version', 'newer_version(a, b)', 'True when version a is later than version b: `0.40.0-beta.10` is later than `0.40.0-beta.2`, and `0.40.0` later than both. An empty b counts as older than anything.', (a) => {
+  need('newer_version', a, 2);
+  const read = (v) => {
+    const m = /^v?(\d+(?:\.\d+)*)(?:-([0-9a-z.-]+))?/i.exec(String(v ?? '').trim());
+    return m ? { nums: m[1].split('.').map(Number), pre: (m[2] ?? '').toLowerCase().match(/\d+|[a-z]+/g) ?? [] } : null;
+  };
+  const x = read(a[0]);
+  const y = read(a[1]);
+  if (!x || !y) return !!x;
+  for (let i = 0; i < Math.max(x.nums.length, y.nums.length); i++) {
+    const d = (x.nums[i] ?? 0) - (y.nums[i] ?? 0);
+    if (d !== 0) return d > 0;
+  }
+  // a finished version is later than the testing versions that led to it
+  if (!x.pre.length || !y.pre.length) return !x.pre.length && y.pre.length > 0;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const [p, q] = [x.pre[i], y.pre[i]];
+    if (p === q) continue;
+    if (p === undefined || q === undefined) return q === undefined;
+    if (/^\d/.test(p) && /^\d/.test(q)) {
+      if (Number(p) !== Number(q)) return Number(p) > Number(q);
+      continue;
+    }
+    return p > q;
+  }
+  return false;
+});
 const ID_LETTERS = 'abcdefghjkmnpqrstvwxyz';
 const ID_CHARS = `0123456789${ID_LETTERS}`;
 def('new_id', 'new_id()', 'A new id that no other page has: 16 letters and digits, different every time it is called (it is random, not worked out from the page). Write it into a property once and it stays with the page through renames and moves: `set_property: { id: "${new_id()}" }`. `new_id("task")` puts a word in front: `task-…`.', (a) => {

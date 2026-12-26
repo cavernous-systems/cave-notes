@@ -49,6 +49,12 @@ A missing property is `null`, not an error. These functions pick a value or fall
 
 An id is only stable once it is stored, so give it once and never again: a rule with `where: type:task -has:id`, `on: { match: true, existing: true }` and `set_property: { id: "${new_id()}" }` gives every task one, and `create_page` can set `id: "${new_id()}"` among its properties. Two computers that both give the same page an id before they have seen each other's work can each write a different one, and the last write wins; this does no harm unless something already used the first id. [Tombstones](../automation/computers.md#pages-deleted-on-purpose-tombstones) use these ids.
 
+## Versions
+
+| Function | What it gives |
+|---|---|
+| `newer_version(a, b)` | True when version a is later than version b: `0.40.0-beta.10` is later than `0.40.0-beta.2`, and `0.40.0` later than both. An empty b counts as older than anything. `newer_version(app.version, "0.40.0")` asks whether this app is newer than 0.40.0. |
+
 ## Text
 
 Text compares without regard to capitals, as in queries; `replace` and `trimword` work on the text as written.
