@@ -4104,12 +4104,12 @@ export class Controller {
     await this.refreshAutomationRules();
   }
 
-  /** Uninstall a plugin after asking. A plugin of the workspace is taken out of its settings file; one that comes with the app, out of the app's config folder. */
+  /** Uninstall a plugin after asking. A plugin of the workspace is taken out of its settings file; one of the whole app, out of the app's config folder. */
   async uninstallPlugin(plugin: PluginInfo): Promise<void> {
     const shipped = plugin.origin === 'default';
     const ok = await this.confirm({
       title: `Uninstall “${plugin.label}”?`,
-      body: shipped ? 'It comes with the app. Its folder is removed from the app config folder, and it is not installed again when the app updates. “Restore default plugins” brings it back.' : 'Its rule is deleted from this workspace’s settings file (the rest of the file is left as it is). Syncing carries this to your other computers.',
+      body: shipped ? 'It is removed from every workspace on this computer. One that came from the plugin store can be installed from there again.' : 'Its rule is deleted from this workspace’s settings file (the rest of the file is left as it is). Syncing carries this to your other computers.',
       confirm: 'Uninstall',
       destructive: true,
     });
@@ -4117,17 +4117,6 @@ export class Controller {
     try {
       const r = await this.ws.uninstallPlugin(plugin.id);
       this.toast(r.message);
-    } catch (e) {
-      this.toast(explain(e));
-    }
-    await this.refreshPlugins();
-  }
-
-  /** Bring back the plugins that come with the app and were uninstalled. */
-  async restoreDefaultPlugins(): Promise<void> {
-    try {
-      const n = await this.ws.restoreDefaultPlugins();
-      this.toast(n === 0 ? 'All the default plugins are installed already.' : n === 1 ? 'One default plugin was restored.' : `${n} default plugins were restored.`);
     } catch (e) {
       this.toast(explain(e));
     }

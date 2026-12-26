@@ -31,7 +31,6 @@ import { CONFIG_NOTES, configCreateExt, ensureConfigFolder, isConfigRoot } from 
 import { INFO_DIR, STATE_FILE, editSection, editYaml, infoPath, readSections, readSettings, rulesText, setKey } from './workspace-file';
 import { effectiveSections, homeFor, readConfig } from '@cave-notes/core-index/config';
 import { appRuleFiles, removeAppRule, removeRuleFromFile } from './app-config';
-import { markBuiltinRemoved, restoreBuiltins, shippedIds, syncBuiltins } from './builtins';
 import { abilitiesGained, listInstalled, canPlacePages, parsePackage, planInstall, planUpdate, readPluginSettings, writePluginSettings, removeInstalled, updateRecord, writeInstall, writeUpdate, type ExistingNames, type InstallPlan, type InstalledPlugin, type PluginScope, type UpdatePlan } from './plugins';
 
 const sha1 = (data: Uint8Array | string): string => sha1Of(data);
@@ -104,7 +103,7 @@ interface Open {
   inheritedSig: string;
   /** the automation rules taken from other workspaces */
   inheritedRules: unknown[] | undefined;
-  /** the plugins that come with the app, read from the app config folder (null: there is none, or this workspace takes none) */
+  /** the plugins of the whole app, read from the app config folder (null: there is none, or this workspace takes none) */
   /** a fingerprint of them, to notice when a file there changed */
   /** the ids of the app's automations as last read, to tell when they changed */
   appRulesSig?: string;
@@ -239,7 +238,7 @@ export class WorkspaceService implements WorkerApi {
 
   // ---------------------------------------------------------------- workspace
 
-  async openWorkspace(rootDir: string, opts: { file?: string; config?: boolean; docs?: boolean; deferIndexing?: boolean; dataDir?: string; notes?: NoteTypes; deviceName?: string; firstDay?: number; globalDir?: string; globalsEnabled?: boolean; appConfigDir?: string; shippedDefaultsDir?: string; safeMode?: boolean } = {}): Promise<WorkspaceInfo> {
+  async openWorkspace(rootDir: string, opts: { file?: string; config?: boolean; docs?: boolean; deferIndexing?: boolean; dataDir?: string; notes?: NoteTypes; deviceName?: string; firstDay?: number; globalDir?: string; globalsEnabled?: boolean; appConfigDir?: string; safeMode?: boolean } = {}): Promise<WorkspaceInfo> {
     await this.closeWorkspace();
     const root = path.resolve(rootDir);
     const tOpen = performance.now();
@@ -307,7 +306,6 @@ export class WorkspaceService implements WorkerApi {
     this.globalDir = lite ? null : (opts.globalDir ?? null);
     this.appConfigDir = lite || single || config ? null : (opts.appConfigDir ?? null);
     this.aloneConfigDir = lite && !docs ? (opts.appConfigDir ?? null) : null;
-    this.shippedDefaultsDir = opts.shippedDefaultsDir ?? null;
     this.globalsEnabled = opts.globalsEnabled !== false;
     this.safeMode = opts.safeMode === true;
     o.inheritedSig = '';
@@ -510,14 +508,13 @@ export class WorkspaceService implements WorkerApi {
   }
 
   private globalDir: string | null = null;
-  /** the app's own settings folder (its plugins and templates), and the folder with what ships with the app */
+  /** the app's own settings folder (its plugins and templates) */
   private appConfigDir: string | null = null;
   /** The same folder when what is open is a file on its own or a settings folder: only the app's plugins are taken from it. */
   private aloneConfigDir: string | null = null;
   private get pluginConfigDir(): string | null {
     return this.appConfigDir ?? this.aloneConfigDir;
   }
-  private shippedDefaultsDir: string | null = null;
   /** the app's own templates (see app-config.ts), offered in every workspace */
   private get appTemplates(): string | null {
     return this.appConfigDir ? path.join(this.appConfigDir, 'templates') : null;
@@ -786,10 +783,9 @@ export class WorkspaceService implements WorkerApi {
    * The Plugins menu: this workspace's own, and the plugins another workspace offers to all (a `rules:` entry tagged `!global`)
    * that this one has not accepted. Those are listed with `pending` set: choosing one asks first.
    */
-  /** Look at the app config folder again (copying in what ships with the app first); true when its automations are not what they were. */
+  /** Look at the app config folder again; true when its automations are not what they were. */
   private async refreshAppLayer(o: Open): Promise<boolean> {
     if (!this.appConfigDir || o.single || o.config) return false;
-    if (this.shippedDefaultsDir) await syncBuiltins(this.shippedDefaultsDir, this.appConfigDir).catch((e) => log.warn(`app defaults: ${(e as Error).message}`));
     const sig = JSON.stringify([...(await appRuleFiles(this.appConfigDir)).entries()]);
     const changed = sig !== (o.appRulesSig ?? '[]');
     o.appRulesSig = sig;
@@ -836,7 +832,7 @@ export class WorkspaceService implements WorkerApi {
     return x ? { source: x.root, name: x.name, hash: x.hash, summary: describeOffer(x.sections) } : null;
   }
 
-  /** Take a plugin out. Written in a settings file: removed from that file. Shipped with the app: its file in the app config folder goes (and is not copied back). */
+  /** Take a plugin out. Written in a settings file: removed from that file. Installed for the whole app: its folder in the app config folder goes. */
   async uninstallPlugin(id: string): Promise<UninstallResult> {
     const o = this.open;
     const plugin = (await this.automationPlugins()).find((p) => p.id === id);
@@ -845,16 +841,16 @@ export class WorkspaceService implements WorkerApi {
     if (plugin.origin === 'default') {
       const appDir = this.pluginConfigDir;
       if (!appDir) return { ok: false, message: 'The plugin’s file could not be found in the app config folder.' };
-      // a plugin package of its own (the built-ins are): the whole package goes; a rule in a loose file: that rule
+      // a plugin package of its own (as from the store): the whole package goes; a rule in a loose file: that rule
       const rel = (await appRuleFiles(appDir)).get(id);
       const folder = rel ? /^plugins\/([^/]+)\/(?:automations|definitions|styles)\//.exec(rel)?.[1] : undefined;
       if (folder) {
         const r = await this.pluginRemove(folder, 'app');
-        return r.ok ? { ok: true, message: `“${plugin.label}” was uninstalled. Plugins > All plugins can bring back the ones that come with the app.` } : r;
+        return r.ok ? { ok: true, message: `“${plugin.label}” was uninstalled.` } : r;
       }
       if (!(await removeAppRule(appDir, id))) return { ok: false, message: 'The plugin’s file could not be found in the app config folder.' };
       await this.ensureAutomation(o);
-      return { ok: true, message: `“${plugin.label}” was uninstalled. Plugins > All plugins can bring back the ones that come with the app.` };
+      return { ok: true, message: `“${plugin.label}” was uninstalled.` };
     }
     const dir = infoPath(o.root);
     const cfg = await readConfig(dir);
@@ -863,14 +859,6 @@ export class WorkspaceService implements WorkerApi {
     if (!done) return { ok: false, message: 'This plugin comes from another workspace’s shared settings, so it cannot be removed here.' };
     await this.ensureAutomation(o);
     return { ok: true, message: `“${plugin.label}” was removed from the workspace’s settings.` };
-  }
-
-  /** Bring back the plugins that came with the app and were removed. How many came back. */
-  async restoreDefaultPlugins(): Promise<number> {
-    if (!this.pluginConfigDir || !this.shippedDefaultsDir) return 0;
-    const back = await restoreBuiltins(this.shippedDefaultsDir, this.pluginConfigDir);
-    await this.ensureAutomation(this.open);
-    return back;
   }
 
   // ------------------------------------------------------------ plugin packages (see plugins.ts)
@@ -1118,8 +1106,6 @@ export class WorkspaceService implements WorkerApi {
       }
     }
     await removeInstalled(dir, folder);
-    // one that comes with the app stays removed until it is restored
-    if (scope === 'app' && this.shippedDefaultsDir && (await shippedIds(this.shippedDefaultsDir)).includes(found.record.plugin)) await markBuiltinRemoved(dir, found.record.plugin);
     await this.onFilesChanged(new Set(), new Set(), true, false, true);
     void o;
     return { ok: true, message: `“${found.record.name}” was removed. Its pages are still there.` };
@@ -3413,7 +3399,7 @@ const sizesOf = (raw: Record<string, unknown>): FontSizes => {
 };
 const appearanceOf = (raw: Record<string, unknown>): WorkspaceAppearance => ({ color: validColor(raw.color), icon: validIcon(raw.icon), fontStyle: validFont(raw.font), fontSizes: sizesOf(raw), window: cleanWindow(raw.window), ...appearanceStyles(raw) });
 
-/** The order of the Plugins menu: the person's own first (as written), then those other workspaces offer, then the ones that come with the app, by name. */
+/** The order of the Plugins menu: the person's own first (as written), then those other workspaces offer, then the ones installed for the whole app, by name. */
 export function orderPlugins(list: PluginInfo[]): PluginInfo[] {
   const own = list.filter((p) => p.origin !== 'default' && !p.pending);
   const offered = list.filter((p) => p.pending);

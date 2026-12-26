@@ -1,92 +1,15 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appRuleFiles, removeAppRule, removeRuleFromFile } from '../src/app-config';
-import { markBuiltinRemoved, removedBuiltins, restoreBuiltins, syncBuiltins } from '../src/builtins';
-import { listInstalled } from '../src/plugins';
 import { orderPlugins } from '../src/service';
 import { rulesText } from '../src/workspace-file';
 
 const tmp = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'cn-appcfg-'));
 const plugin = (id: string, label: string): string => `rules:\n  - id: ${id}\n    on: { plugin: "${label}" }\n    do:\n      - log: "hi"\n`;
 
-function shippedWith(files: Record<string, string>): string {
-  const dir = tmp();
-  for (const [rel, text] of Object.entries(files)) {
-    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-    fs.writeFileSync(path.join(dir, rel), text);
-  }
-  return dir;
-}
-
-/** A built-in package: its folder in `plugins/` of the shipped folder, with one automation. */
-const pkg = (id: string, label: string, version = '1.0.0', log = 'hi'): Record<string, string> => ({
-  [`plugins/${label}/plugin.yaml`]: `plugin:\n  id: ${id}\n  name: ${label}\n  version: ${version}\n  description: ${label}.\nautomations:\n  - automations/${id}.yaml\n`,
-  [`plugins/${label}/automations/${id}.yaml`]: `rules:\n  - id: ${id}\n    on: { menu: "${label}" }\n    do:\n      - log: "${log}"\n`,
-});
-
-describe('the plugins that come with the app', () => {
-  it('installs them as packages into the app config folder, once', async () => {
-    const shipped = shippedWith({ ...pkg('a', 'Alpha'), ...pkg('b', 'Beta') });
-    const target = path.join(tmp(), 'app-config', '.cave-notes');
-    const r = await syncBuiltins(shipped, target);
-    expect(r.installed.sort()).toEqual(['a', 'b']);
-    expect((await syncBuiltins(shipped, target)).installed).toEqual([]);
-    expect((await listInstalled(target)).map((i) => i.record.plugin)).toEqual(['a', 'b']);
-    const files = await appRuleFiles(target);
-    expect([...files.keys()]).toEqual(['a', 'b']);
-    expect(files.get('b')).toBe('plugins/Beta/automations/b.yaml');
-  });
-
-  it('updates the files nobody changed when the app brings a newer version, and never touches one the person changed', async () => {
-    const shipped = shippedWith({ ...pkg('a', 'Alpha'), ...pkg('b', 'Beta') });
-    const target = path.join(tmp(), 'app-config', '.cave-notes');
-    await syncBuiltins(shipped, target);
-    fs.appendFileSync(path.join(target, 'plugins/Beta/automations/b.yaml'), '# mine\n');
-    for (const [rel, text] of Object.entries({ ...pkg('a', 'Alpha', '1.1.0', 'new a'), ...pkg('b', 'Beta', '1.1.0', 'new b') })) fs.writeFileSync(path.join(shipped, rel), text);
-    const r = await syncBuiltins(shipped, target);
-    expect(r.updated.sort()).toEqual(['a', 'b']);
-    expect(fs.readFileSync(path.join(target, 'plugins/Alpha/automations/a.yaml'), 'utf8')).toContain('new a');
-    const mine = fs.readFileSync(path.join(target, 'plugins/Beta/automations/b.yaml'), 'utf8');
-    expect(mine).toContain('# mine');
-    expect(mine).not.toContain('new b');
-    // the same version again changes nothing
-    expect((await syncBuiltins(shipped, target)).updated).toEqual([]);
-  });
-
-  it('keeps a removed one gone until it is restored', async () => {
-    const shipped = shippedWith({ ...pkg('a', 'Alpha'), ...pkg('b', 'Beta') });
-    const target = path.join(tmp(), 'app-config', '.cave-notes');
-    await syncBuiltins(shipped, target);
-    fs.rmSync(path.join(target, 'plugins/Alpha'), { recursive: true });
-    await markBuiltinRemoved(target, 'a');
-    expect((await syncBuiltins(shipped, target)).installed).toEqual([]);
-    expect(await removedBuiltins(target)).toEqual(['a']);
-    expect(await restoreBuiltins(shipped, target)).toBe(1);
-    expect((await listInstalled(target)).map((i) => i.record.plugin)).toEqual(['a', 'b']);
-  });
-
-  it('moves from the old single files: an unchanged copy gives way, an edited one stays and is not installed twice, a deleted one stays removed', async () => {
-    const shipped = shippedWith({ ...pkg('a', 'Alpha'), ...pkg('b', 'Beta'), ...pkg('c', 'Gamma') });
-    const root = tmp();
-    const target = path.join(root, 'app-config', '.cave-notes');
-    fs.mkdirSync(path.join(target, 'plugins'), { recursive: true });
-    const old = (id: string): string => plugin(id, id);
-    const sha = (t: string): string => crypto.createHash('sha1').update(t).digest('hex');
-    fs.writeFileSync(path.join(target, 'plugins/a.yaml'), old('a'));
-    fs.writeFileSync(path.join(target, 'plugins/b.yaml'), `${old('b')}# edited\n`);
-    fs.writeFileSync(path.join(root, 'app-config', 'seeded.json'), JSON.stringify({ 'plugins/a.yaml': sha(old('a')), 'plugins/b.yaml': sha(old('b')), 'plugins/c.yaml': sha(old('c')) }));
-    const r = await syncBuiltins(shipped, target);
-    expect(r.installed).toEqual(['a']);
-    expect(fs.existsSync(path.join(target, 'plugins/a.yaml'))).toBe(false);
-    expect(fs.readFileSync(path.join(target, 'plugins/b.yaml'), 'utf8')).toContain('# edited');
-    expect(await removedBuiltins(target)).toEqual(['b', 'c']);
-    expect(fs.existsSync(path.join(root, 'app-config', 'seeded.json'))).toBe(false);
-    expect([...(await appRuleFiles(target)).keys()].sort()).toEqual(['a', 'b']);
-  });
-
+describe('the plugins of the app config folder', () => {
   it('removes one rule of a file with several and keeps the rest', async () => {
     const target = path.join(tmp(), 'app-config', '.cave-notes');
     fs.mkdirSync(path.join(target, 'plugins'), { recursive: true });
@@ -115,7 +38,7 @@ describe('the plugins that come with the app', () => {
   });
 });
 
-describe('a workspace and the plugins that come with the app', () => {
+describe('a workspace and the plugins of the app', () => {
   const app = (): string => {
     const dir = tmp();
     fs.mkdirSync(path.join(dir, 'plugins'), { recursive: true });

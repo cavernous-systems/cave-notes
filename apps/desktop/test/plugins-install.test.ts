@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WorkspaceService } from '@cave-notes/service/service';
+import { readFolderPackage } from '@cave-notes/service/plugins';
 
 const enc = new TextEncoder();
 const pack = (files: Record<string, string>): Record<string, Uint8Array> => Object.fromEntries(Object.entries(files).map(([k, v]) => [k, enc.encode(v)]));
@@ -150,30 +151,35 @@ describe('installing a plugin package', () => {
   });
 });
 
-describe('the plugins that come with the app', () => {
-  const shipped = path.resolve(__dirname, '../defaults');
+describe('the plugins of the whole app', () => {
+  const fixture = (name: string): string => path.resolve(__dirname, 'fixtures/plugins', name);
   const open = async (): Promise<WorkspaceService> => {
     await svc.closeWorkspace();
     events = [];
     svc = new WorkspaceService((event, payload) => events.push({ event, payload }), { workers: 0, watchDebounceMs: 60, moveGraceMs: 200 });
-    await svc.openWorkspace(root, { appConfigDir: appCfg, shippedDefaultsDir: shipped } as never);
+    await svc.openWorkspace(root, { appConfigDir: appCfg } as never);
     return svc;
   };
+  /** As an earlier version of Cave Notes left them: installed in the app config folder. */
+  const install = async (): Promise<void> => {
+    for (const n of ['Estimate page count', 'Join wrapped lines', 'Presentation themes']) expect((await svc.pluginInstall({ files: await readFolderPackage(fixture(n)), scope: 'app', answers: {} })).ok).toBe(true);
+  };
 
-  it('are installed as packages, listed as the app’s, removed one at a time and brought back', async () => {
+  it('are none in a new installation', async () => {
     await open();
-    const labels = (await svc.automationPlugins()).map((p) => p.label).sort();
-    expect(labels).toEqual(['Estimate page count', 'Join wrapped lines', 'Number headings at this level', 'Numbered list to headings', 'Remove trailing spaces']);
-    expect((await fs.readdir(path.join(appCfg, 'plugins'))).sort()).toContain('Join wrapped lines');
-    expect((await svc.pluginsInstalled()).filter((i) => i.where === 'app').map((i) => i.name)).toEqual(['Estimate page count', 'Join wrapped lines', 'Number headings at this level', 'Numbered list to headings', 'Presentation themes', 'Remove trailing spaces']); // each once
-    const gone = await svc.uninstallPlugin('remove-trailing-spaces');
-    expect(gone.ok).toBe(true);
-    expect((await svc.automationPlugins()).map((p) => p.label)).not.toContain('Remove trailing spaces');
-    // it stays gone when the app starts again
+    expect(await svc.automationPlugins()).toEqual([]);
+    expect(await svc.pluginsInstalled()).toEqual([]);
+  });
+
+  it('that an earlier version brought stay when the app starts again, and a removed one stays removed', async () => {
     await open();
-    expect((await svc.automationPlugins()).map((p) => p.label)).not.toContain('Remove trailing spaces');
-    expect(await svc.restoreDefaultPlugins()).toBe(1);
-    expect((await svc.automationPlugins()).map((p) => p.label)).toContain('Remove trailing spaces');
+    await install();
+    await open();
+    expect((await svc.automationPlugins()).map((p) => p.label).sort()).toEqual(['Estimate page count', 'Join wrapped lines']);
+    expect((await svc.pluginsInstalled()).filter((i) => i.where === 'app').map((i) => i.name)).toEqual(['Estimate page count', 'Join wrapped lines', 'Presentation themes']);
+    expect((await svc.uninstallPlugin('join-wrapped-lines')).ok).toBe(true);
+    await open();
+    expect((await svc.automationPlugins()).map((p) => p.label)).toEqual(['Estimate page count']);
   });
 
   it('leave a workspace’s own YAML alone: settings files, loose plugin files and folders without a manifest still work', async () => {
@@ -182,6 +188,7 @@ describe('the plugins that come with the app', () => {
     await fs.writeFile(path.join(root, '.cave-notes/plugins/loose.yaml'), 'rules:\n  - id: loose\n    name: Loose\n    on: { menu: Loose }\n    do: [ { log: hi } ]\n');
     await fs.writeFile(path.join(root, '.cave-notes/plugins/Mine/rules.yaml'), 'rules:\n  - id: folder\n    name: Folder\n    on: { plugin: Folder }\n    do: [ { log: hi } ]\n');
     await open();
+    await install();
     const labels = (await svc.automationPlugins()).map((p) => p.label);
     expect(labels).toEqual(expect.arrayContaining(['Own', 'Loose', 'Folder', 'Join wrapped lines']));
   });

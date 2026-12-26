@@ -1,8 +1,8 @@
 /**
- * The app's own settings folder: the plugins that come with Cave Notes and what is installed for the whole app, kept where the
+ * The app's own settings folder: the plugins, styles and templates of the whole app, kept where the
  * person can see and edit it. It is a settings folder like a workspace's `.cave-notes` (`<app data>/app-config/.cave-notes/`,
- * the name makes it open as one) and is read by the same code, as the layer under every workspace's own settings. What ships
- * with the app is installed into it as plugin packages and kept up to date (see builtins.ts).
+ * the name makes it open as one) and is read by the same code, as the layer under every workspace's own settings.
+ * Cave Notes comes with no plugins of its own: they are installed from the plugin store or a file.
  */
 import YAML from 'yaml';
 import { fs, path } from '@cave-notes/platform';

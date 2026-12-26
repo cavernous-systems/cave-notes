@@ -544,8 +544,6 @@ export interface WorkerApi {
   automationPlugins(): Promise<PluginInfo[]>;
   /** Take a plugin out: a workspace plugin is removed from its settings file, a default one from the app config folder. */
   uninstallPlugin(id: string): Promise<UninstallResult>;
-  /** Bring back the default plugins (and templates) that were uninstalled. */
-  restoreDefaultPlugins(): Promise<number>;
   /** What installing a plugin package would do. Writes nothing. */
   pluginPreview(req: PluginRequest): Promise<PluginPreview>;
   /** Install a plugin package: one folder with a record, and its starter pages. */
@@ -960,7 +958,7 @@ export interface MainApi {
   /** No tab uses this workspace any more: stop its worker. */
   detachWorkspace(root: string): Promise<void>;
   openPath(absPath: string): Promise<string>;
-  /** The app's own config folder (its plugins and templates, copied from what ships with the app), made when missing. */
+  /** The app's own config folder (its plugins and templates), made when missing. */
   appConfigFolder(): Promise<string>;
   /** Show a file (one just exported, say) selected in the system file manager. */
   showInFolder(absPath: string): Promise<string>;
@@ -1274,7 +1272,7 @@ export const WORKER_METHODS = [
   'planMove', 'applyPlan', 'undoLast', 'lastMove', 'deleteInfo', 'afterDelete', 'pageInfo', 'links', 'backlinks',
   'resolveLink', 'suggestPages', 'findPagePaths', 'getInheritedExportStyles', 'search', 'replaceFind', 'replaceApply', 'attributeKeys', 'attributeValues', 'queryView', 'queryData', 'listDataFiles', 'setDataCell', 'addDataRecord', 'deleteDataRecord', 'restoreData', 'evaluateData', 'readDataText', 'savedQueries', 'saveQuery', 'setAttribute', 'setFileAttributes', 'moveFile', 'mergeTemplateInto', 'templateAttributes', 'editRelation', 'relationCandidates', 'setPageTitle', 'stats', 'getState', 'setState',
   'absolutePath', 'importFile', 'saveImage', 'saveDataFile', 'fileInPage', 'importExternal', 'setSyncOptions', 'mergeConflictCopies', 'historyList', 'historyRead', 'snapshot', 'historyTexts',
-  'automationStatus', 'automationSetOff', 'automationRulesFor', 'automationLog', 'automationRun', 'automationButton', 'automationButtonAsk', 'automationRulesResult', 'automationPlugins', 'uninstallPlugin', 'restoreDefaultPlugins', 'pluginPreview', 'pluginInstall', 'pluginsInstalled', 'pluginSettings', 'setPluginSettings', 'pluginRemove', 'automationPluginAsk', 'automationPlugin', 'automationReload',
+  'automationStatus', 'automationSetOff', 'automationRulesFor', 'automationLog', 'automationRun', 'automationButton', 'automationButtonAsk', 'automationRulesResult', 'automationPlugins', 'uninstallPlugin', 'pluginPreview', 'pluginInstall', 'pluginsInstalled', 'pluginSettings', 'setPluginSettings', 'pluginRemove', 'automationPluginAsk', 'automationPlugin', 'automationReload',
 ] as const satisfies ReadonlyArray<keyof WorkerApi>;
 
 /** One question of a plugin (`ask:` of a rule). */
@@ -1301,7 +1299,7 @@ export interface PluginInfo {
   description?: string;
   /** a plugin another workspace offers to all that this one has not accepted: choosing it asks first */
   pending?: { source: string; name: string };
-  /** `workspace`: written in this workspace's settings (or accepted from another); `default`: comes with the app (see the app config folder) */
+  /** `workspace`: written in this workspace's settings (or accepted from another); `default`: installed for the whole app (see the app config folder) */
   origin?: 'workspace' | 'default';
   /** for a default plugin: its file in the app config folder, such as `plugins/number-headings.yaml` */
   file?: string;

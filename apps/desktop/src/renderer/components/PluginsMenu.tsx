@@ -66,7 +66,7 @@ export function PluginsMenu({ ctl, close }: { ctl: Controller; close: () => void
         {mine.map(item)}
         {mine.length > 0 && shipped.length > 0 && <div class="menu-separator" />}
         {shipped.map(item)}
-        {shown.length === 0 && <div class="plugin-none">{all.length === 0 ? 'No plugins yet.' : 'No plugin matches.'}</div>}
+        {shown.length === 0 && <div class="plugin-none">{all.length === 0 ? (ctl.caps.windows ? 'No plugins yet. The plugin store has some to start with.' : 'No plugins yet.') : 'No plugin matches.'}</div>}
       </div>
       <div class="menu-separator" />
       {ctl.caps.windows && <MenuItem icon="puzzle" label="Plugin store…" onClick={() => { close(); ctl.openStore(); }} />}

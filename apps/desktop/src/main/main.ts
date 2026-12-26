@@ -15,7 +15,6 @@ import { CONFIG_NOTES, isConfigRoot } from '@cave-notes/service/config-folder';
 import { WorkerClient } from './worker-client';
 import { integrate, removeIntegration } from './appimage-integration';
 import { appConfigFolder } from '@cave-notes/service/app-config';
-import { syncBuiltins } from '@cave-notes/service/builtins';
 import { UpdateManager } from './update-manager';
 import { canRestoreTrash, restoreFromTrash } from './trash';
 import { listPrevious, variantOf } from './updater';
@@ -551,7 +550,6 @@ const otherStyleFiles = (): string => {
   }
   return out.filter((t) => t.trim() !== '').join('\n');
 };
-const shippedDefaultsDir = (): string => (app.isPackaged ? path.join(process.resourcesPath, 'defaults') : path.join(app.getAppPath(), 'defaults'));
 
 const noteTypesNow = (): { exts: string[]; create: string } => ({ exts: settings.get().noteExts, create: settings.get().noteCreate });
 
@@ -965,7 +963,7 @@ async function openForAutomations(root: string): Promise<void> {
   if (!readConfigSync(path.join(root, '.cave-notes')).present.has('rules')) return;
   const a = attach(root, BACKGROUND);
   try {
-    a.opened ??= (workerFor(root).call('openWorkspace', [root, { dataDir: dataDirFor(root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), shippedDefaultsDir: shippedDefaultsDir(), safeMode: SAFE_MODE }]) as Promise<WorkspaceInfo>).catch((err) => {
+    a.opened ??= (workerFor(root).call('openWorkspace', [root, { dataDir: dataDirFor(root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]) as Promise<WorkspaceInfo>).catch((err) => {
       a.opened = null;
       throw err;
     });
@@ -1112,7 +1110,6 @@ async function customCssFileFor(scope: 'app' | 'workspace', root: string | null 
   let dir: string;
   if (scope === 'app') {
     dir = appConfigDir();
-    await syncBuiltins(shippedDefaultsDir(), dir);
   } else {
     const abs = typeof root === 'string' && root ? path.resolve(root) : '';
     if (!attached.has(abs)) throw Object.assign(new Error('That workspace is not open'), { code: 'NO_WORKSPACE' });
@@ -1315,7 +1312,7 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
       return v;
     },
     async attachWorkspace(rootArg) {
-      const refused = typeof rootArg === 'string' && path.isAbsolute(rootArg) ? workspaceRefusal(isMarkdownFile(path.resolve(rootArg)) ? path.dirname(path.resolve(rootArg)) : rootArg, { allowed: [appConfigDir(), docsRoot(), shippedDefaultsDir()] }) : 'Not a folder on this computer.';
+      const refused = typeof rootArg === 'string' && path.isAbsolute(rootArg) ? workspaceRefusal(isMarkdownFile(path.resolve(rootArg)) ? path.dirname(path.resolve(rootArg)) : rootArg, { allowed: [appConfigDir(), docsRoot()] }) : 'Not a folder on this computer.';
       if (refused) throw Object.assign(new Error(refused), { code: 'REFUSED' });
       const a = attach(rootArg, w?.id ?? -1);
       if (!a.file && !a.config && !a.docs) settings.remember(a.root);
@@ -1413,7 +1410,7 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
     },
     async appConfigFolder() {
       const dir = appConfigDir();
-      await syncBuiltins(shippedDefaultsDir(), dir);
+      fs.mkdirSync(dir, { recursive: true });
       return dir;
     },
     async updateStatus() {
@@ -1925,12 +1922,12 @@ function registerIpc(): void {
           // a single file is opened as its folder with just that file in it; the answer names the file as the root again
           const given = Array.isArray(args) ? args : [];
           const callArgs = a.file
-            ? [a.scope, { file: a.file, dataDir: dataDirFor(a.root), notes: noteTypesNow(), appConfigDir: appConfigDir(), shippedDefaultsDir: shippedDefaultsDir(), safeMode: SAFE_MODE }]
+            ? [a.scope, { file: a.file, dataDir: dataDirFor(a.root), notes: noteTypesNow(), appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]
             : a.docs
             ? [a.root, { docs: true, dataDir: dataDirFor(a.root), notes: DOCS_NOTES, firstDay: settings.get().firstDayOfWeek }]
             : a.config
-            ? [a.root, { config: true, dataDir: dataDirFor(a.root), notes: CONFIG_NOTES, firstDay: settings.get().firstDayOfWeek, appConfigDir: appConfigDir(), shippedDefaultsDir: shippedDefaultsDir(), safeMode: SAFE_MODE }]
-            : [given[0], { dataDir: dataDirFor(a.root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), shippedDefaultsDir: shippedDefaultsDir(), safeMode: SAFE_MODE }];
+            ? [a.root, { config: true, dataDir: dataDirFor(a.root), notes: CONFIG_NOTES, firstDay: settings.get().firstDayOfWeek, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]
+            : [given[0], { dataDir: dataDirFor(a.root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }];
           a.opened = (worker.call('openWorkspace', callArgs) as Promise<WorkspaceInfo>).then((r) => (a.file ? { ...r, root: a.root } : r)).catch((err) => {
             a.opened = null;
             throw err;

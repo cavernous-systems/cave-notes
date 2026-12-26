@@ -2750,7 +2750,7 @@ function PlaceField({ ctl, label, value, onChange }: { ctl: Controller; label: s
   );
 }
 
-/** Every plugin in one place: switch each on or off (on this computer), uninstall, restore the ones that come with the app. */
+/** Every plugin in one place: switch each on or off (on this computer), uninstall, add more. */
 const IMPORT_HINT: Record<'plugin' | 'style' | 'template', string> = {
   plugin: 'A plugin (a .cnplugin, or a folder with a plugin.yaml), a YAML file of automations or definitions, notes that are templates, or a zip of any of these.',
   style: 'A YAML file of export styles (the styles themselves, or an export-style: section), a plugin that has some, or a zip of them.',
@@ -2774,6 +2774,7 @@ function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 
   const [files, setFiles] = useState<Record<string, Uint8Array> | null>(store?.files ?? null);
   const [under, setUnder] = useState('');
   const [scope, setScope] = useState<'workspace' | 'app' | 'shared'>(hasWs ? 'workspace' : 'app');
+  const placed = useRef(false);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [review, setReview] = useState<Review | null>(null);
   const [over, setOver] = useState(false);
@@ -2804,7 +2805,12 @@ function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 
         if (gone) return;
         setReview(r);
         // a plugin that cannot go where it was put is moved to the first place it can
-        if (r.ok && !r.scopes.includes(scope)) setScope(r.scopes[0]!);
+        if (!r.ok) return;
+        // the place the plugin names first is the one offered, until the person chooses
+        const best = r.scopes.find((s) => hasWs || s === 'app');
+        if (!placed.current && best) setScope(best);
+        else if (!r.scopes.includes(scope)) setScope(r.scopes[0]!);
+        placed.current = true;
       });
     }, 150);
     return () => {
@@ -3162,7 +3168,7 @@ function PluginsDialog({ ctl }: { ctl: Controller }): JSX.Element {
         {group('Yours', own, 'Written in this workspace’s settings (a rules: list in .cave-notes).')}
         {group('Offered by other workspaces', offered)}
         {group('Installed for the whole app', shipped, 'In every workspace on this computer. Kept in the app config folder, where you can edit them.')}
-        {own.length + offered.length + shipped.length === 0 && <p class="pref-hint">{all.length === 0 ? 'There are no plugins.' : 'No plugin matches.'}</p>}
+        {own.length + offered.length + shipped.length === 0 && <p class="pref-hint">{all.length === 0 ? 'There are no plugins for the Plugins menu yet.' : 'No plugin matches.'}</p>}
       </div>
       {installed.length > 0 && (
         <section class="plugin-group">
@@ -3202,7 +3208,6 @@ function PluginsDialog({ ctl }: { ctl: Controller }): JSX.Element {
       <div class="dialog-actions">
         {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openStore()}>Plugin store…</button>}
         {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>}
-        <button type="button" class="pill-button" onClick={() => void ctl.restoreDefaultPlugins()}>Restore default plugins</button>
         {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => { ctl.dialog.value = null; void ctl.openAppConfigFolder(); }}>Open app config folder</button>}
         <button type="button" class="pill-button suggested" onClick={() => { ctl.dialog.value = null; }}>Close</button>
       </div>

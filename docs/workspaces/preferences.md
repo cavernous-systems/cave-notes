@@ -22,7 +22,7 @@ Open **Preferences** from the main menu (the button at the right of the title ba
 | Developer | developer mode (an *Inspect* item in right-click menus and the developer tools) and the custom CSS files; see [Themes and developer mode](../the-app/developer-mode.md) |
 | Import and export | export styles, and saving your preferences to a file or loading them from one |
 
-Plugins that have settings are listed below these, each with [a page of its own](../automation/plugins/making.md#a-page-in-preferences). The *Estimate page count* plugin, for one, asks how many words you count to a page.
+Plugins that have settings are listed below these, each with [a page of its own](../automation/plugins/making.md#a-page-in-preferences). The *Estimate page count* plugin of the [plugin store](../automation/plugins/menu.md#the-plugin-store), for one, asks how many words you count to a page.
 
 ## Help
 

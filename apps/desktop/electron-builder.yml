@@ -30,9 +30,6 @@ extraResources:
     # the child pages too (docs/automation.md has its pages in docs/automation/)
     filter:
       - "**/*.md"
-  # the plugins and templates that come with the app: copied into the app config folder on first start (see service/src/app-config.ts)
-  - from: defaults
-    to: defaults
 linux:
   target: dir
   category: Office

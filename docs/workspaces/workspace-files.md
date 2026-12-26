@@ -126,7 +126,7 @@ Any section can be tagged `!global`, in whichever file it is (see [Settings shar
 
 ## The app config folder
 
-Besides each workspace's `.cave-notes` folder, the app has one of its own, for what is the same in every workspace: the **plugins and templates that come with Cave Notes**, and what you install for the whole app. **It is read exactly like a workspace's folder**, with the same layout and the same file formats, and lies under the workspace's own settings: a workspace's own entry with the same `id` or name wins, and an empty `rules:` in a workspace does not switch off the app's. It opens in a tab: in the page tree's toolbar, the arrow beside *Show unlisted files and templates* has **Open App Config Folder**. It lives in the app's data folder (`app-config/.cave-notes/`).
+Besides each workspace's `.cave-notes` folder, the app has one of its own, for what is the same in every workspace: the **plugins, export styles and templates you want in all of them**. **It is read exactly like a workspace's folder**, with the same layout and the same file formats, and lies under the workspace's own settings: a workspace's own entry with the same `id` or name wins, and an empty `rules:` in a workspace does not switch off the app's. It opens in a tab: in the page tree's toolbar, the arrow beside *Show unlisted files and templates* has **Open App Config Folder**. It lives in the app's data folder (`app-config/.cave-notes/`).
 
 | Folder | What it holds |
 |---|---|
@@ -134,10 +134,6 @@ Besides each workspace's `.cave-notes` folder, the app has one of its own, for w
 | `styles/` | Export styles, under `export-style:` as in a workspace. (A file of the styles themselves, written the old way for this folder, is still read.) |
 | `templates/` | Pages that every workspace offers as templates, after the workspace's own (see [Templates](../organizing/templates.md)). |
 
-What ships with the app is installed there as [plugin packages](../automation/plugins/making.md) (the app's own copy is read-only, inside the AppImage), so you can edit it, and it is kept up to date the way any plugin is:
-
-- a file you have **changed** is never touched when the app updates;
-- a file you have **not** changed is replaced by the newer version when the app brings one;
-- a plugin you **remove** stays removed (**Plugins → All plugins… → Installed packages → Remove**, or *Uninstall* on it in the list). **Restore default plugins** brings back what was removed.
+Plugins from the [plugin store](../automation/plugins/menu.md#the-plugin-store) or a file are installed there when you choose **the whole app**. You can edit their files: an update replaces the ones you have not changed and never touches the ones you have.
 
 A workspace's own plugin, style or template with the same `id` or name wins over the app's.

@@ -34,7 +34,7 @@ plugin:
   author: Your Name          # optional
   homepage: https://example.com   # optional
   minAppVersion: 0.20.0      # optional: refused on an older app
-  scopes: [workspace, app, shared]   # optional: where it may go (default: all)
+  scopes: [workspace, app, shared]   # optional: where it may go, the one to suggest first (default: all)
   icon: assets/icon.svg      # optional
 
 setup:                       # optional: questions asked when it is added
@@ -112,7 +112,7 @@ The plugin's rules read the values where they are used, so a change counts from 
 | [JavaScript](../javascript.md) | `settings.words_per_page` |
 | a [shell command](../shell.md) | `"$CAVE_SETTING_WORDS_PER_PAGE"` |
 
-They can be read in a question's `label` and `default` too. *Estimate page count*, which comes with the app, works this way.
+They can be read in a question's `label` and `default` too. *Estimate page count*, from the plugin store, works this way.
 
 What is chosen is kept in `settings.yaml` in the plugin's folder, and only what differs from the defaults. For a plugin in a workspace it syncs with the notes; for one of the whole app it stays on this computer. An update keeps it, except a choice the new version no longer has, which goes back to the default. **Reset to Defaults** removes it all, and so does removing the plugin.
 
@@ -141,7 +141,7 @@ For each file of the plugin:
 
 Your setup answers are kept (and shown again, so you can change them), and so are the names a plugin was given when something else had its own. Starter pages are not made again, and pages made from the plugin's templates are not changed. If anything goes wrong while writing, the old version is put back exactly as it was.
 
-A `styles/` file may also hold `presentation-themes:` (and `presentation-rules:`) instead of export styles; it is kept as written. The plugins that come with Cave Notes are packages like these and are updated the same way when the app brings a newer version of one. One you removed stays removed until you use **Restore default plugins**.
+A `styles/` file may also hold `presentation-themes:` (and `presentation-rules:`) instead of export styles; it is kept as written.
 
 ## Not yet
 
