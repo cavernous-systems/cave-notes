@@ -9,7 +9,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-if [ ! -d node_modules ]; then npm ci --no-audit --no-fund; fi
+# install the packages the first time, and again whenever the list of them has changed
+if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then npm ci --no-audit --no-fund; fi
 node build.mjs
 
 [ "${1:-}" = "--no-push" ] && exit 0

@@ -1,20 +1,19 @@
 /*
  * The Cave Notes website. It borrows the app's own look (apps/desktop/src/renderer/styles/adwaita.css): the Adwaita
- * colours, Cantarell, rounded "pill" tabs in an accent-coloured title bar, a page sidebar, the page, and an outline
+ * colours and fonts, rounded "pill" tabs in an accent-coloured title bar, a page sidebar, the page, and an outline
  * sidebar. The accent is the app's Blue family; the title bar takes its darkest shade in dark mode and its lightest
  * in light mode, and the shown tab the shade one darker than the middle, as a workspace's accent does in the app.
  */
 
-@font-face { font-family: 'Cantarell'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/cantarell-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Cantarell'; font-weight: 400; font-style: normal; font-display: swap; src: url('fonts/cantarell-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Cantarell'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/cantarell-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Cantarell'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/cantarell-latin-ext-700-normal.woff2') format('woff2'); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Cantarell'; font-weight: 400; font-style: italic; font-display: swap; src: url('fonts/cantarell-latin-400-italic.woff2') format('woff2'); }
+/* The app's own font order (--ui-font): a visitor who has one of these fonts sees what the app shows. The copy that comes with
+   the site has a name of its own, so it never takes the place of an installed font, and is used only when none is there. */
+@font-face { font-family: 'Cave Notes Sans'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('fonts/adwaita-sans-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cave Notes Sans'; font-weight: 100 900; font-style: italic; font-display: swap; src: url('fonts/adwaita-sans-latin-wght-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Source Code Pro'; font-weight: 400; font-display: swap; src: url('fonts/source-code-pro-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Source Code Pro'; font-weight: 600; font-display: swap; src: url('fonts/source-code-pro-latin-600-normal.woff2') format('woff2'); }
 
 :root {
-  --ui-font: Cantarell, 'Adwaita Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ui-font: Cantarell, 'Adwaita Sans', 'Inter', 'Cave Notes Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono-font: 'Adwaita Mono', 'Source Code Pro', 'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
   --radius: 6px;
   --radius-lg: 12px;

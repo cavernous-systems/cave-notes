@@ -8,7 +8,7 @@
     "serve": "node serve.mjs"
   },
   "dependencies": {
-    "@fontsource/cantarell": "^5.0.0",
+    "@fontsource-variable/adwaita-sans": "^6.0.0",
     "@fontsource/source-code-pro": "^5.0.0",
     "highlight.js": "^11.10.0",
     "markdown-it": "^14.1.0",

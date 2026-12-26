@@ -22,7 +22,7 @@ Once, on GitHub: **Settings → Pages → Build and deployment → Deploy from a
 
 - Each page keeps its place in the tree: `organizing.md` becomes `/docs/organizing/` and `organizing/views.md` becomes `/docs/organizing/views/`. Pages are ordered by their `order:` property, as in the app.
 - Headings get the same ids the app gives them, so a link like `views.md#view-settings` works in both places. A link to a page or heading that does not exist stops the build, and a test (`apps/desktop/test/docs-links.test.ts`) checks the same while the app is tested, together with every page and heading the app's own code opens.
-- The home page is `site/home.mjs`. The look (`site/assets/site.css`) follows the app's own: its colours, fonts, icons and accent shades.
+- The words of the home page are in `site/home.md`, with notes on what goes where; `site/home.mjs` lays them out. The look (`site/assets/site.css`) follows the app's own: its colours, fonts, icons and accent shades.
 
 ## Moving or renaming a documentation page
 

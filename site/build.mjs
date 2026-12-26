@@ -381,7 +381,19 @@ for (const p of pages.values()) {
 write('docs/index.html', `<!DOCTYPE html><meta charset="utf-8"><title>Cave Notes documentation</title><meta http-equiv="refresh" content="0; url=introduction/"><link rel="canonical" href="introduction/"><a href="introduction/">Cave Notes documentation</a>`);
 
 const { homePage } = await import('./home.mjs');
-write('index.html', homePage({ head, headerBar, footer, searchDialog, icon, esc, REPO, VERSION, top, relUrl }));
+const homeText = fs.readFileSync(path.join(HERE, 'home.md'), 'utf8');
+/** A link written in home.md: a page of the documentation ("writing/editing.md#x") becomes its address on the site. */
+const homeLink = (href) => {
+  if (/^([a-z]+:|#)/i.test(href)) return href;
+  const [file, frag] = href.split('#');
+  const p = pages.get(file.replace(/^(\.\.\/)?docs\//, ''));
+  if (!p) {
+    broken.push(`site/home.md: ${href}`);
+    return href;
+  }
+  return frag ? `${p.url}#${frag}` : p.url;
+};
+write('index.html', homePage({ head, headerBar, footer, searchDialog, icon, esc, REPO, VERSION, text: homeText, link: homeLink }));
 write('404.html', `${head({ title: 'Not found · Cave Notes', description: 'This page does not exist.', depth: 0, extra: `<base href="${process.env.SITE_BASE ?? '/cave-notes/'}">` })}
 <body class="notfound">${headerBar({ depth: 0, active: '' })}<main class="view"><div class="empty-state">${icon('search-x', 48)}<h1>There is no such page</h1><p>It may have moved when the documentation was reorganized.</p><p><a class="pill-button suggested" href="docs/introduction/">Go to the documentation</a> <button class="pill-button" type="button" data-toggle="search">Search</button></p></div></main>${searchDialog(0)}<script src="assets/site.js" defer></script></body></html>`);
 
@@ -393,8 +405,8 @@ fs.copyFileSync(path.join(ROOT, 'cave-notes.svg'), path.join(OUT, 'assets/cave-n
 fs.copyFileSync(path.join(HERE, 'node_modules/minisearch/dist/umd/index.js'), path.join(OUT, 'assets/minisearch.js'));
 const fonts = path.join(OUT, 'assets/fonts');
 fs.mkdirSync(fonts, { recursive: true });
-for (const [pkg, files] of [['cantarell', ['cantarell-latin-400-normal.woff2', 'cantarell-latin-700-normal.woff2', 'cantarell-latin-400-italic.woff2', 'cantarell-latin-ext-400-normal.woff2', 'cantarell-latin-ext-700-normal.woff2']], ['source-code-pro', ['source-code-pro-latin-400-normal.woff2', 'source-code-pro-latin-600-normal.woff2']]]) {
-  for (const f of files) fs.copyFileSync(path.join(HERE, 'node_modules/@fontsource', pkg, 'files', f), path.join(fonts, f));
+for (const [pkg, files] of [['@fontsource-variable/adwaita-sans', ['adwaita-sans-latin-wght-normal.woff2', 'adwaita-sans-latin-wght-italic.woff2']], ['@fontsource/source-code-pro', ['source-code-pro-latin-400-normal.woff2', 'source-code-pro-latin-600-normal.woff2']]]) {
+  for (const f of files) fs.copyFileSync(path.join(HERE, 'node_modules', pkg, 'files', f), path.join(fonts, f));
 }
 // GitHub Pages: serve the files as they are (no Jekyll)
 write('.nojekyll', '');

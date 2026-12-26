@@ -31,6 +31,10 @@ git symbolic-ref -q HEAD >/dev/null || die "not on a branch. Make one first: git
 command -v gh >/dev/null || die "the GitHub CLI (gh) is not installed."
 gh auth status >/dev/null 2>&1 || die "gh is not signed in. Run: gh auth login"
 
+if [ -z "${CAVE_KEYSTORE_B64:-}${CAVE_KEYSTORE_FILE:-}" ] && [ ! -s apps/mobile/android/keystore.properties ]; then
+  die "the Android signing key is not on this computer, so the APK could not update the app on anyone's phone. See docs/developers/android-build.md."
+fi
+
 # 3. The version: suggest the next one of this kind
 CURRENT_VERSION=$(node -p "require('./package.json').version")
 SUGGESTED=$(node -e '

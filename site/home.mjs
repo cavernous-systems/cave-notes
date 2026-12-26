@@ -1,13 +1,83 @@
-// The home page of the website. build.mjs passes in its helpers, so the header, footer and icons match the docs pages.
+// The home page of the website: its layout, and the picture of the app. The words are in home.md; this file has none to edit.
+// build.mjs passes in its helpers, so the header, footer and icons match the docs pages.
+import MarkdownIt from 'markdown-it';
 
-export function homePage({ head, headerBar, footer, searchDialog, icon, esc, REPO, VERSION }) {
-  const doc = (stem) => `docs/${stem}/`;
-  const feature = (ic, title, text, link, label) => `<a class="feature card" href="${link}">
-      <span class="feature-icon">${icon(ic, 22)}</span>
-      <h3>${title}</h3>
-      <p>${text}</p>
-      <span class="more">${label} ${icon('arrow-right', 14)}</span>
-    </a>`;
+/** home.md -> "Section/Part" -> its text. Comments are notes to the writer and are left out. */
+function readText(raw) {
+  const parts = new Map();
+  let section = '';
+  let key = null;
+  for (const line of raw.replace(/<!--[\s\S]*?-->/g, '').split(/\r?\n/)) {
+    const h = /^(#{1,2}) (.+?)\s*$/.exec(line);
+    if (h && h[1] === '#') {
+      section = h[2];
+      key = null;
+    } else if (h) {
+      key = `${section}/${h[2]}`;
+      if (parts.has(key)) throw new Error(`site/home.md: "${h[2]}" is there twice under "${section}"`);
+      parts.set(key, []);
+    } else if (key) parts.get(key).push(line);
+  }
+  return new Map([...parts].map(([k, v]) => [k, v.join('\n').trim()]));
+}
+
+/** `### Title` cards: an optional `icon: name` line, then paragraphs. */
+function readCards(text) {
+  return text.split(/^### /m).slice(1).map((c) => {
+    const [title, ...rest] = c.split('\n');
+    let icon = null;
+    const body = rest.filter((l) => {
+      const m = /^icon:\s*([\w-]+)\s*$/.exec(l);
+      if (m) icon = m[1];
+      return !m;
+    });
+    return { title: title.trim(), icon, paragraphs: body.join('\n').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) };
+  });
+}
+
+/** A paragraph that is only a link: [label](address) */
+const onlyLink = (p) => /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(p);
+
+export function homePage({ head, headerBar, footer, searchDialog, icon, esc, REPO, VERSION, text, link }) {
+  const parts = readText(text.replaceAll('{version}', VERSION).replaceAll('{github}', REPO));
+  const t = (key) => parts.get(key) ?? '';
+  const md = new MarkdownIt({ html: true, linkify: false, typographer: false });
+  md.core.ruler.push('site_links', (state) => {
+    for (const b of state.tokens) for (const c of b.children ?? []) if (c.type === 'link_open') c.attrSet('href', link(c.attrGet('href')));
+  });
+  // ==words== are shown in the accent colour
+  const accent = (html) => html.replace(/==(.+?)==/g, '<span class="accent">$1</span>');
+  const inline = (s) => accent(md.renderInline(s));
+  const noLinks = (html) => html.replace(/<\/?a\b[^>]*>/g, ''); // a card that is a link itself cannot hold others
+  const plain = (s) => md.renderInline(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const paragraphs = (s) => s.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const heading = (s) => (s ? `<h2>${inline(s)}</h2>` : '');
+  const buttonIcon = (href) => (href === '#download' || /\/releases/.test(href) ? 'download' : href.startsWith(REPO) ? 'git-branch' : /^https?:/.test(href) ? 'link-2' : 'book-open');
+  const button = ([, label, href], main) => `<a class="pill-button${main ? ' suggested' : ''}" href="${esc(link(href))}">${icon(buttonIcon(href), 16)} ${inline(label)}</a>`;
+  const cardIcon = (c) => (c.icon ? `<span class="feature-icon">${icon(c.icon, 22)}</span>` : '');
+
+  const feature = (c) => {
+    const more = c.paragraphs.map(onlyLink).filter(Boolean).at(-1);
+    const body = c.paragraphs.filter((p) => !onlyLink(p)).map((p) => `<p>${noLinks(inline(p))}</p>`).join('');
+    const inside = `${cardIcon(c)}<h3>${noLinks(inline(c.title))}</h3>${body}`;
+    return more ? `<a class="feature card" href="${esc(link(more[2]))}">${inside}<span class="more">${inline(more[1])} ${icon('arrow-right', 14)}</span></a>` : `<div class="feature card">${inside}</div>`;
+  };
+  const download = (c, i) => `<div class="card download">${cardIcon(c)}<h3>${inline(c.title)}</h3>${c.paragraphs.map((p) => {
+    const b = onlyLink(p);
+    if (b) return `<p>${button(b, i === 0)}</p>`;
+    return /^small:/i.test(p) ? `<p class="fine">${inline(p.replace(/^small:\s*/i, ''))}</p>` : `<p>${inline(p)}</p>`;
+  }).join('')}</div>`;
+  const step = (c) => {
+    const to = c.paragraphs.map(onlyLink).find(Boolean);
+    const body = c.paragraphs.filter((p) => !onlyLink(p)).map((p) => `<span>${noLinks(inline(p))}</span>`).join('');
+    if (!to) throw new Error(`site/home.md: the step "${c.title}" needs a line that is only a link: [any words](the-page.md)`);
+    return `<li><a href="${esc(link(to[2]))}"><strong>${noLinks(inline(c.title))}</strong>${body}</a></li>`;
+  };
+
+  const buttons = t('Top of the page/Buttons').split('\n').map((l) => onlyLink(l.replace(/^\s*-\s*/, '').trim())).filter(Boolean);
+  const features = readCards(t('Features/Cards'));
+  const downloads = readCards(t('Download/Cards'));
+  const steps = readCards(t('First steps/Cards'));
 
   // A drawing of the app's window, made of the same parts as the real one (HTML, not a screenshot)
   const row = (depth, ic, name, opts = {}) => `<div class="m-row${opts.current ? ' current' : ''}" style="--d:${depth}">${opts.kids === undefined ? '<span class="m-chev-space"></span>' : `<span class="m-chev${opts.kids ? ' open' : ''}">${icon('chevron-right', 12)}</span>`}${icon(ic, 14)}<span>${name}</span>${opts.dot ? '<span class="m-dot" title="Indicator"></span>' : ''}</div>`;
@@ -34,7 +104,7 @@ export function homePage({ head, headerBar, footer, searchDialog, icon, esc, REP
     <div class="m-page">
       <div class="m-props"><span class="k">children:</span> <span class="v">status: planned</span> <span class="more">+1 more</span></div>
       <div class="m-h1">Garden</div>
-      <p>Plans and notes for the vegetable beds. The table below lists every plant under this page, and keeps itself up to date.</p>
+      ${t('Picture of the app/First text') ? `<p>${inline(t('Picture of the app/First text'))}</p>` : ''}
       <div class="m-view">
         <div class="m-view-bar"><span class="m-vtab on">${icon('table-2', 13)}Plants</span><span class="m-vtab">${icon('kanban', 13)}Board</span><span class="m-new-btn">${icon('plus', 13)}New</span></div>
         <table>
@@ -48,7 +118,7 @@ export function homePage({ head, headerBar, footer, searchDialog, icon, esc, REP
         </table>
       </div>
       <div class="m-h2">Beds</div>
-      <p>Beans go in the <span class="m-wiki">north bed</span> again this year, after the ${'<span class="m-mark">'}tomatoes${'</span>'}.</p>
+      ${t('Picture of the app/Second text') ? `<p>${inline(t('Picture of the app/Second text'))}</p>` : ''}
       <div class="m-subbar">${icon('folder-tree', 13)}<span>Tomatoes</span><span>Beans</span><span>Herbs</span><span>Squash</span><span class="dim">bed-plan.png</span></div>
     </div>
     <div class="m-outline">
@@ -62,26 +132,23 @@ export function homePage({ head, headerBar, footer, searchDialog, icon, esc, REP
   </div>
 </div>`;
 
-  return `${head({ title: 'Cave Notes: notes in place', description: 'Cave Notes is a notes app for Linux that keeps your notes as plain Markdown files in your own folders, arranged as a tree, with properties, live views and automations on top.', depth: 0 })}
+  return `${head({ title: plain(t('Search engines/Page title')) || 'Cave Notes', description: plain(t('Search engines/Description')), depth: 0 })}
 <body class="home">
 ${headerBar({ depth: 0, active: 'home' })}
 <main class="view home-view" id="main">
   <section class="hero">
     <div class="hero-text">
-      <p class="eyebrow">${icon('folder-open', 14)} Notes in place</p>
-      <h1>Your notes, in your folders, <span class="accent">as a tree of pages.</span></h1>
-      <p class="lead">Cave Notes is a notes app for Linux that keeps every page as a plain Markdown file in a folder you choose. Pages nest inside pages, links stay correct when you move things, and properties, live views and automations sit on top, without ever locking your notes away.</p>
-      <div class="cta">
-        <a class="pill-button suggested" href="#download">${icon('download', 16)} Download for Linux</a>
-        <a class="pill-button" href="${doc('introduction/first-workspace')}">${icon('book-open', 16)} Your first workspace</a>
-      </div>
-      <p class="fine">Free and open source · Version ${esc(VERSION)} · Android app in progress</p>
+      ${t('Top of the page/Small label') ? `<p class="eyebrow">${icon('folder-open', 14)} ${inline(t('Top of the page/Small label'))}</p>` : ''}
+      <h1>${inline(t('Top of the page/Main heading')) || 'Cave Notes'}</h1>
+      ${paragraphs(t('Top of the page/Introduction')).map((p) => `<p class="lead">${inline(p)}</p>`).join('')}
+      <div class="cta">${buttons.map((b, i) => button(b, i === 0)).join('\n        ')}</div>
+      ${t('Top of the page/Small print') ? `<p class="fine">${inline(t('Top of the page/Small print'))}</p>` : ''}
     </div>
     ${mock}
   </section>
-
+${t('Your folders/Heading') || t('Your folders/Text') ? `
   <section class="band">
-    <h2>A folder you already own</h2>
+    ${heading(t('Your folders/Heading'))}
     <div class="how">
       <div class="how-files card">
         <div class="how-title">${icon('folder', 16)} ~/Notes</div>
@@ -94,61 +161,25 @@ ${headerBar({ depth: 0, active: 'home' })}
 <span class="d">.cave-notes/</span>   <span class="c"># settings only</span></code></pre>
       </div>
       <div class="how-text">
-        <p><strong>A page with sub-pages is a file and a folder of the same name.</strong> That is the whole idea. The page tree in Cave Notes is your folder tree, so the notes make sense in a file manager, a sync program or another editor, and they would still make sense if Cave Notes disappeared tomorrow.</p>
-        <p>The search index, version history and undo journals live in the app's own data folder, never among your notes. Sync with Syncthing, a network folder or a cloud drive; when two computers change the same page, the versions are merged word by word, and nothing you typed is thrown away.</p>
-        <p><a href="${doc('workspaces/sync-and-conflicts')}">How Cave Notes handles plain files ${icon('arrow-right', 14)}</a></p>
+        ${paragraphs(t('Your folders/Text')).map((p) => `<p>${onlyLink(p) ? inline(p).replace('</a>', ` ${icon('arrow-right', 14)}</a>`) : inline(p)}</p>`).join('\n        ')}
       </div>
     </div>
-  </section>
-
+  </section>` : ''}
+${features.length ? `
   <section class="band">
-    <h2>Everything a page can do</h2>
-    <div class="features">
-      ${feature('pen-line', 'Write in Markdown, see it formatted', 'The editor shows the page formatted and reveals the marks only where you type. Lists renumber themselves, quotes curl, and the formatting menu is a right-click away.', doc('writing/editing'), 'Editing a page')}
-      ${feature('link-2', 'Links that survive moves', 'Link pages with <code>[[wikilinks]]</code> or ordinary Markdown links. Rename or move a page and every link to it is rewritten, with a preview and an undo.', doc('writing/linking'), 'Links and embeds')}
-      ${feature('table-2', 'Properties and live views', 'Give pages properties like <code>status</code> and <code>due</code>, hand them down to sub-pages, and show any set of pages as a table, board, gallery or calendar.', doc('organizing/views'), 'Views')}
-      ${feature('sigma', 'Formulas over your pages', 'Totals, counts, averages and dates worked out from the pages a query finds, right in a sentence or as a property.', doc('organizing/formulas'), 'Formulas')}
-      ${feature('zap', 'Automations', 'Rules in plain YAML: archive finished tasks, repeat chores, roll over the day, remind you of due dates, and run your own scripts, safely.', doc('automation'), 'Automations')}
-      ${feature('presentation', 'Export and present', 'Word, OpenDocument and PDF with styles you design, headers, footers and footnotes; and any page as slides with a presenter view.', doc('exporting'), 'Exporting and presenting')}
-      ${feature('search', 'Fast search with filters', 'Full-text search with property filters, dates like <code>due:&lt;$now.day</code>, and AND, OR and NOT, across a whole workspace.', doc('organizing/queries'), 'Queries')}
-      ${feature('shield-check', 'Careful with your computer', 'Pages from anywhere are drawn safely; scripts run sandboxed and only after you allow them; shell commands are off until you switch them on.', doc('the-app/security'), 'What protects your computer')}
-    </div>
-  </section>
-
+    ${heading(t('Features/Heading'))}
+    <div class="features">${features.map(feature).join('\n      ')}</div>
+  </section>` : ''}
+${downloads.length ? `
   <section class="band" id="download">
-    <h2>Download</h2>
-    <div class="downloads">
-      <div class="card download">
-        <span class="feature-icon">${icon('monitor', 22)}</span>
-        <h3>Linux (AppImage)</h3>
-        <p>One file: download it, make it executable and run it. It adds itself to your app menu and updates itself (keeping the previous version, in case).</p>
-        <p><a class="pill-button suggested" href="${REPO}/releases/latest">${icon('download', 16)} Latest release</a></p>
-        <p class="fine">Two builds: <code>Cave_Notes-…-x86_64.AppImage</code> needs <code>libfuse2</code>; the <code>-uruntime</code> one needs nothing extra.</p>
-        <p class="fine">Want new features sooner? Choose the <a href="${doc('the-app/updates')}#stable-and-testing-releases">Testing channel</a> in Preferences.</p>
-      </div>
-      <div class="card download">
-        <span class="feature-icon">${icon('smartphone', 22)}</span>
-        <h3>Android</h3>
-        <p>The same notes on your phone, in a folder you choose and sync yourself. The Android app is in progress; you can build it from the source today.</p>
-        <p><a class="pill-button" href="${doc('the-app/android')}">${icon('book-open', 16)} The Android app</a></p>
-      </div>
-      <div class="card download">
-        <span class="feature-icon">${icon('code', 22)}</span>
-        <h3>From the source</h3>
-        <p>Node.js, Electron and SQLite. Clone the repository and <code>npm install</code>, then <code>npm start</code> in <code>apps/desktop</code>.</p>
-        <p><a class="pill-button" href="${REPO}#building">${icon('git-branch', 16)} Build it yourself</a></p>
-      </div>
-    </div>
-  </section>
-
+    ${heading(t('Download/Heading'))}
+    <div class="downloads">${downloads.map(download).join('\n      ')}</div>
+  </section>` : ''}
+${steps.length ? `
   <section class="band start">
-    <h2>Start here</h2>
-    <ol class="steps">
-      <li><a href="${doc('introduction/first-workspace')}"><strong>Your first workspace</strong><span>Ten minutes from an empty folder to a tree of pages with a live table.</span></a></li>
-      <li><a href="${doc('introduction/the-window')}"><strong>The window</strong><span>The parts of the screen, and what each is for.</span></a></li>
-      <li><a href="${doc('organizing')}"><strong>Organizing your notes</strong><span>Properties, views, queries and formulas.</span></a></li>
-    </ol>
-  </section>
+    ${heading(t('First steps/Heading'))}
+    <ol class="steps">${steps.map(step).join('\n      ')}</ol>
+  </section>` : ''}
   ${footer(0)}
 </main>
 ${searchDialog(0)}
