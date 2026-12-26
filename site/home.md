@@ -21,11 +21,15 @@ Notes in place
 
 ## Main heading
 
-Your notes, in your folders, ==as a tree of pages.==
+Your notes, in your folders, ==in one hierarchy of pages.==
 
 ## Introduction
 
-Cave Notes is a notes app for Linux that keeps every page as a plain Markdown file in a folder you choose. Pages nest inside pages, links stay correct when you move things, and properties, live views and automations sit on top, without ever locking your notes away.
+Cave Notes is a notes app for Linux that stores notes as local Markdown files wherever you choose. 
+- It’s built for syncing through whatever sync method you use.
+- Everything can be edited in plain text for power users, and the core functionality can be done graphically as well.
+- Pages can have properties, database-like views, visual canvases, slides for presentations, and automations.
+- You can always open your notes in a markdown or text editor—or export them or present them as slides
 
 ## Buttons
 <!-- One link per line. The first is the blue one. -->
@@ -35,7 +39,7 @@ Cave Notes is a notes app for Linux that keeps every page as a plain Markdown fi
 
 ## Small print
 
-Free and open source · Version {version} · Android app in progress
+Free and open source · Version {version} · Android app in testing
 
 
 # Picture of the app
@@ -56,13 +60,15 @@ Beans go in the north bed again this year, after the tomatoes.
 
 ## Heading
 
-A folder you already own
+Your pages go in existing folders, or new folders just for notes
 
 ## Text
 
-**A page with sub-pages is a file and a folder of the same name.** That is the whole idea. The page tree in Cave Notes is your folder tree, so the notes make sense in a file manager, a sync program or another editor, and they would still make sense if Cave Notes disappeared tomorrow.
+**Pages can have sub-pages, stored in a folder of the same name as the page.** 
 
-The search index, version history and undo journals live in the app's own data folder, never among your notes. Sync with Syncthing, a network folder or a cloud drive; when two computers change the same page, the versions are merged word by word, and nothing you typed is thrown away.
+The page tree in Cave Notes is just your folder tree, so the note hierarchy makes sense in a file manager, a sync program, or another editor. ==They’d be organized and usable even if Cave Notes disappeared tomorrow, or if you had to open them on a computer that doesn’t have Cave Notes installed.==
+
+The search index, version history, and undo/redo list live in the app's data folder, not among your notes. ==Sync your notes folders with Syncthing, a network folder, or a cloud drive.== When two computers change the same page, the versions are merged and nothing you typed is thrown away.
 
 [How Cave Notes handles plain files](workspaces/sync-and-conflicts.md)
 
@@ -76,59 +82,69 @@ Everything a page can do
 ## Cards
 <!-- Each card: a title, an icon (names: https://lucide.dev/icons), the text, and the page it opens. They look best in fours. -->
 
-### Write in Markdown, see it formatted
+### Write in Markdown or visually. View it visually or in Markdown
 icon: pen-line
 
-The editor shows the page formatted and reveals the marks only where you type. Lists renumber themselves, quotes curl, and the formatting menu is a right-click away.
+The editor shows the page formatted and reveals the underlying Markdown only where your cursor is. 
+
+Lists renumber themselves, and curly quotes and dashes are automatic. Right-clicking brings up a formatting menu.
 
 [Editing a page](writing/editing.md)
 
-### Links that survive moves
+### Links survive moves
 icon: link-2
 
-Link pages with `[[wikilinks]]` or ordinary Markdown links. Rename or move a page and every link to it is rewritten, with a preview and an undo.
+Link pages with `[[wikilinks]]` or ordinary Markdown links. 
+
+When you rename or move a page, every link to it is rewritten.
 
 [Links and embeds](writing/linking.md)
 
 ### Properties and live views
 icon: table-2
 
-Give pages properties like `status` and `due`, hand them down to sub-pages, and show any set of pages as a table, board, gallery or calendar.
+Give pages properties like `status` and `due`, make sub-pages inherit properties, and show any set of pages as a table, board, gallery, or calendar.
 
 [Views](organizing/views.md)
 
-### Formulas over your pages
+### Formulas within pages
 icon: sigma
 
-Totals, counts, averages and dates worked out from the pages a query finds, right in a sentence or as a property.
+Embed a query that provides totals, counts, averages, and dates directly from the pages it finds. 
+
+Put these formulas right in a sentence or in a property.
 
 [Formulas](organizing/formulas.md)
 
 ### Automations
 icon: zap
 
-Rules in plain YAML: archive finished tasks, repeat chores, roll over the day, remind you of due dates, and run your own scripts, safely.
+Create automation rules (or have an LLM create rules) in YAML. You can archive finished tasks, repeat chores, get reminded you of due dates, and even run your own scripts.
 
 [Automations](automation.md)
 
-### Export and present
+### Export a page or give a presentation
 icon: presentation
 
-Word, OpenDocument and PDF with styles you design, headers, footers and footnotes; and any page as slides with a presenter view.
+Export to Word, OpenDocument, and PDF files. Use preset styles that you can design yourself. Include headers, footers, and footnotes. 
+
+You can embed slides into any page and present them right from Cave Notes.
 
 [Exporting and presenting](exporting.md)
 
 ### Fast search with filters
 icon: search
 
-Full-text search with property filters, dates like `due:<$now.day`, and AND, OR and NOT, across a whole workspace.
+Search the full text of notes across a whole workspace. 
+
+Filter by properties, including dates like `due:<$now.day`. Put filters together with AND, OR and NOT.
 
 [Queries](organizing/queries.md)
 
-### Careful with your computer
+### Security under your control
 icon: shield-check
 
-Pages from anywhere are drawn safely; scripts run sandboxed and only after you allow them; shell commands are off until you switch them on.
+The most risky functionality is turned off by default, and also sandboxed where it makes sense.
 
 [What protects your computer](the-app/security.md)
 
@@ -145,7 +161,9 @@ Download
 ### Linux (AppImage)
 icon: monitor
 
-One file: download it, make it executable and run it. It adds itself to your app menu and updates itself (keeping the previous version, in case).
+Download the file, make it executable, and run it. 
+
+It adds itself to your app menu and updates itself (also keeping the previous version, just in case).
 
 [Latest release]({github}/releases/latest)
 
@@ -154,14 +172,18 @@ small: Want new features sooner? Choose the [Testing channel](the-app/updates.md
 ### Android
 icon: smartphone
 
-The same notes on your phone, in a folder you choose and sync yourself. The Android app is in progress; you can build it from the source today.
+If you can sync your files to your Android phone, you can view and edit them in the Cave Notes Android app. 
+
+The Android app is in testing, so it’s still a bit clunky.
 
 [The Android app](the-app/android.md)
 
 ### From the source
 icon: code
 
-Node.js, Electron and SQLite. Clone the repository and `npm install`, then `npm start` in `apps/desktop`.
+Built from Node.js, Electron and SQLite. 
+
+Build it yourself by cloning the repository and running `npm install`, then `npm start` in `apps/desktop`.
 
 [Build it yourself]({github}#building)
 
@@ -203,4 +225,4 @@ Cave Notes: notes in place
 
 ## Description
 
-Cave Notes is a notes app for Linux that keeps your notes as plain Markdown files in your own folders, arranged as a tree, with properties, live views and automations on top.
+Cave Notes is a notes app for Linux that keeps your notes as plain Markdown files in your own folders, arranged as a tree, with properties, live views, canvases, slides, and automations.
