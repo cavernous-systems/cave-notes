@@ -30,9 +30,9 @@ module.exports = async ({ win, app }) => {
     await shot('c-plugins-search');
     win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'}); win.webContents.sendInputEvent({type:'keyUp',keyCode:'Escape'}); await sleep(300);
     // 3. all plugins window
-    await js(`window.__cave.openPluginsDialog()`); await sleep(700);
+    await js(`window.__cave.openPlugins('installed')`); await sleep(700);
     await shot('d-all-plugins');
-    console.log('[e2e] plugin rows:', await js(`[...document.querySelectorAll('.plugin-row .pref-label')].map(x=>x.textContent).join(' | ')`));
+    console.log('[e2e] plugin rows:', await js(`[...document.querySelectorAll('.plugin-card .pref-label')].map(x=>x.textContent).join(' | ')`));
     await js(`window.__cave.dialog.value = null`);
     // 4. help
     await js(`window.__cave.openHelp('docs')`); await sleep(600); await shot('e-help-docs');

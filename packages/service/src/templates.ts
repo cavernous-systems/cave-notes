@@ -34,7 +34,7 @@ export async function pluginTemplateDirs(settingsDir: string): Promise<Array<{ p
   const out: Array<{ plugin: string; dir: string }> = [];
   const base = path.join(settingsDir, 'plugins');
   for (const n of (await entries(base)).filter((x) => !x.startsWith('.')).sort()) {
-    if (await isFile(path.join(base, n, PLUGIN_RECORD_FILE))) out.push({ plugin: n, dir: path.join(base, n, 'templates') });
+    if ((await isFile(path.join(base, n, PLUGIN_RECORD_FILE))) && !(await isFile(path.join(base, n, '.off')))) out.push({ plugin: n, dir: path.join(base, n, 'templates') });
   }
   return out;
 }

@@ -8,6 +8,8 @@ A Cave Notes AppImage can look for a newer version of itself and put it in its o
 
 ## What happens
 
+On a new installation, the first screen asks whether Cave Notes may update itself (on, unless you turn it off) and whether plugins may (off, unless you turn it on). It also asks what plugins and automations may do. **Skip** it, or just open a folder, and everything but updates of the app stays off. All of it can be changed in Preferences.
+
 About once a day (and shortly after the app starts, if a day has passed), Cave Notes asks where its releases are kept whether there is a newer version than the one that runs. Nothing about you, your notes or your computer is sent: it is an ordinary request for a public page.
 
 When there is a newer version, what happens next depends on **Preferences → Updates**:

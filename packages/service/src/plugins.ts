@@ -724,6 +724,8 @@ export interface InstallRecord {
   setup: Record<string, unknown>;
   items: Array<{ kind: string; path: string; fingerprint?: string; name?: string; names?: string[]; managed?: boolean; hidden?: boolean }>;
   pages: Array<{ pageId: string; template: string; path: string }>;
+  /** the person's own copy of a plugin: the id of that plugin (see copyPlugin) */
+  copyOf?: string;
   /** names the plugin's own were given when something else had them (a template, an export style, a saved search): kept for updates */
   renames?: { templates: Record<string, string>; styles: Record<string, string>; queries: Record<string, string> };
 }
@@ -826,7 +828,7 @@ export function planInstall(
   let folder = opts.update ? opts.update.folder : safeStem(m.name);
   const there = opts.update ? undefined : ex.folders.get(folder);
   if (there !== undefined) {
-    if (there === m.id) throw new Error(`“${m.name}” is already installed. Remove it first (updating comes later).`);
+    if (there === m.id) throw new Error(`“${m.name}” is already installed. Remove it first.`);
     const becomes = uniqueName(folder, (n) => ex.folders.has(n));
     conflicts.push({ kind: 'folder', name: folder, resolution: 'make-as', becomes, text: `A folder called “${folder}” is in plugins already; this one is made as “${becomes}”.` });
     folder = becomes;
@@ -1108,25 +1110,24 @@ export async function listInstalled(settingsDir: string): Promise<InstalledPlugi
 // ---------------------------------------------------------------- updating
 
 export interface UpdatePlan {
-  /** the plan of the new version, written over the installed folder */
+  /** the plan of the new version */
   plan: InstallPlan;
   from: string;
   to: string;
-  /** `upgrade`, `same` (added again) or `older` (going back) */
+  /** `upgrade`, `same` (added again) or `older` */
   direction: 'upgrade' | 'same' | 'older';
-  /** items the person had not touched: now the new version's */
+  /** items that differ in the new version, that it adds, and that it no longer has */
   replaced: string[];
-  /** items the person changed: theirs stay, the new version is kept in base/ to compare */
-  kept: string[];
   added: string[];
-  /** items the new version no longer has and the person had not touched */
   removed: string[];
-  /** items the new version no longer has that the person changed or that are gone already: left alone */
-  left: string[];
-  /** what to write (relative to the plugin folder) and what to delete */
-  writes: PlannedFile[];
-  deletes: string[];
+  /** items the person changed or deleted. The new version replaces them, so their version is first kept as a copy (see copyPlugin). */
+  edited: string[];
 }
+
+/** In an installed plugin's folder: the plugin is switched off. Its files stay, and nothing reads them. */
+export const PLUGIN_OFF = '.off';
+/** In `plugins/`: the version each plugin had before its last update. */
+const PREVIOUS = '.previous';
 
 const readOrNull = async (file: string): Promise<Uint8Array | null> => {
   try {
@@ -1136,12 +1137,24 @@ const readOrNull = async (file: string): Promise<Uint8Array | null> => {
   }
 };
 
+const isEdited = async (dir: string, item: { path: string; fingerprint?: string }): Promise<boolean> => {
+  const cur = await readOrNull(path.join(dir, ...item.path.split('/')));
+  return cur === null || (item.fingerprint !== undefined && fingerprint(cur) !== item.fingerprint);
+};
+
+/** The items of an installed plugin that are not as it brought them (changed or deleted). */
+export async function editedItems(settingsDir: string, i: InstalledPlugin): Promise<string[]> {
+  const dir = path.join(settingsDir, 'plugins', i.folder);
+  const out: string[] = [];
+  for (const it of i.record.items) if (await isEdited(dir, it)) out.push(it.path);
+  return out;
+}
+
 /**
- * What putting a new version of an installed plugin over it would do. Per item: one the person has not edited (its fingerprint
- * is still the one the app wrote) is replaced; one they edited keeps their version and the new one goes to `base/`; one the new
- * version adds is added; one it drops is removed if untouched. The setup answers are the ones the person gave, plus
- * `answers`; the names the plugin was given before (when something else had its own) stay. Starter pages are not made again and
- * pages made from templates are not changed. Writes nothing.
+ * What putting another version of an installed plugin in its place would do. A plugin is always one version as a whole: every
+ * item becomes the new version's, also one the person changed (those are listed in `edited`). The setup answers are the ones
+ * the person gave, plus `answers`; the names the plugin was given before (when something else had its own) stay. Starter pages
+ * are not made again and pages made from templates are not changed. Writes nothing.
  */
 export async function planUpdate(
   pkg: PluginPackage,
@@ -1149,101 +1162,359 @@ export async function planUpdate(
   opts: { answers?: Record<string, unknown>; existing: ExistingNames; now?: Date; jsAllowed?: boolean },
 ): Promise<UpdatePlan> {
   const rec = installed.record;
-  const dir = path.join(installed.settingsDir, 'plugins', installed.folder);
   const answers = { ...rec.setup, ...(opts.answers ?? {}) };
   const plan = planInstall(pkg, {
     scope: rec.scope, answers, existing: opts.existing, ...(opts.now ? { now: opts.now } : {}), ...(opts.jsAllowed !== undefined ? { jsAllowed: opts.jsAllowed } : {}),
     update: { folder: installed.folder, renames: rec.renames ?? { templates: {}, styles: {}, queries: {} } },
   });
   const cmp = compareVersions(pkg.manifest.version, rec.version);
-  const up: UpdatePlan = { plan, from: rec.version, to: pkg.manifest.version, direction: cmp > 0 ? 'upgrade' : cmp === 0 ? 'same' : 'older', replaced: [], kept: [], added: [], removed: [], left: [], writes: [], deletes: [] };
-  const oldItems = new Map(rec.items.map((i) => [i.path, i]));
-  const newItems = new Map(plan.record.items.map((i) => [i.path, i]));
-  const byRel = new Map(plan.files.map((f) => [f.rel, f]));
-  const edited = async (path_: string, fp: string | undefined): Promise<'edited' | 'same' | 'gone'> => {
-    const cur = await readOrNull(path.join(dir, ...path_.split('/')));
-    if (cur === null) return 'gone';
-    return fp !== undefined && fingerprint(cur) === fp ? 'same' : 'edited';
+  const old = new Map(rec.items.map((i) => [i.path, i]));
+  const next = new Map(plan.record.items.map((i) => [i.path, i]));
+  // no time of the update in the record: two computers that update a synced workspace write the same files
+  plan.record.installed = rec.installed;
+  plan.record.updated = rec.updated;
+  plan.record.pages = rec.pages;
+  plan.record.setup = answers;
+  if (rec.copyOf) plan.record.copyOf = rec.copyOf;
+  return {
+    plan, from: rec.version, to: pkg.manifest.version, direction: cmp > 0 ? 'upgrade' : cmp === 0 ? 'same' : 'older',
+    replaced: [...next.values()].filter((i) => old.has(i.path) && old.get(i.path)!.fingerprint !== i.fingerprint).map((i) => i.path),
+    added: [...next.keys()].filter((p) => !old.has(p)),
+    removed: [...old.keys()].filter((p) => !next.has(p)),
+    edited: await editedItems(installed.settingsDir, installed),
   };
+}
+
+/** Every file below a folder, as paths relative to it with `/`. */
+async function filesBelow(dir: string, sub = ''): Promise<string[]> {
+  const out: string[] = [];
+  let ents: Array<{ name: string; isDirectory(): boolean; isFile(): boolean }> = [];
+  try {
+    ents = (await fs.readdir(path.join(dir, ...sub.split('/').filter(Boolean)), { withFileTypes: true })) as typeof ents;
+  } catch {
+    return out;
+  }
+  for (const e of ents) {
+    const rel = sub ? `${sub}/${e.name}` : e.name;
+    if (e.isDirectory()) out.push(...(await filesBelow(dir, rel)));
+    else if (e.isFile()) out.push(rel);
+  }
+  return out;
+}
+
+async function copyFiles(from: string, to: string, rels: string[]): Promise<void> {
+  for (const rel of rels) {
+    const target = path.join(to, ...rel.split('/'));
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, await fs.readFile(path.join(from, ...rel.split('/'))));
+  }
+}
+
+const ageOf = async (p: string): Promise<number> => {
+  const st = (await fs.stat(p).catch(() => null)) as { ctimeMs?: number; mtimeMs?: number } | null;
+  return st ? Date.now() - Math.max(st.ctimeMs ?? 0, st.mtimeMs ?? 0) : Infinity;
+};
+const STALE_MS = 60_000;
+
+/** Do one thing to a plugin at a time, also when two windows would (each workspace has a process of its own). */
+async function withLock<T>(settingsDir: string, folder: string, run: () => Promise<T>): Promise<T> {
+  const plugins = path.join(settingsDir, 'plugins');
+  const lock = path.join(plugins, `.lock-${folder}`);
+  try {
+    await fs.mkdir(lock);
+  } catch {
+    if ((await exists(lock)) && (await ageOf(lock)) < STALE_MS) throw new Error('It is being changed in another window. Try again in a moment.');
+    await fs.rm(lock, { recursive: true, force: true });
+    await fs.mkdir(lock);
+  }
+  try {
+    return await run();
+  } finally {
+    await fs.rm(lock, { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
+/** Put a finished folder in the place of an installed plugin; the one that was there becomes the previous version. */
+async function swapIn(plugins: string, folder: string, ready: string): Promise<void> {
+  const target = path.join(plugins, folder);
+  const old = path.join(plugins, `.old-${folder}`);
+  await fs.rm(old, { recursive: true, force: true });
+  await fs.rename(target, old);
+  try {
+    await fs.rename(ready, target);
+  } catch (e) {
+    await fs.rename(old, target);
+    throw e;
+  }
+  await keepAsPrevious(plugins, folder).catch(() => undefined); // it is in place: the way back is a bonus
+}
+
+async function keepAsPrevious(plugins: string, folder: string): Promise<void> {
+  const prev = path.join(plugins, PREVIOUS, folder);
+  await fs.rm(prev, { recursive: true, force: true });
+  await fs.mkdir(path.join(plugins, PREVIOUS), { recursive: true });
+  await fs.rename(path.join(plugins, `.old-${folder}`), prev);
+}
+
+/** Finish or undo what a crash (or a power cut) interrupted: a plugin is the old version or the new one, never missing or half of each. */
+export async function recoverPlugins(settingsDir: string): Promise<void> {
+  const plugins = path.join(settingsDir, 'plugins');
+  let names: string[] = [];
+  try {
+    names = await fs.readdir(plugins);
+  } catch {
+    return;
+  }
+  for (const n of names) {
+    const m = /^\.(old|new|lock|installing)-(.+)$/.exec(n);
+    if (!m || (await ageOf(path.join(plugins, n))) < STALE_MS) continue;
+    if (m[1] === 'old' && !(await exists(path.join(plugins, m[2]!)))) await fs.rename(path.join(plugins, n), path.join(plugins, m[2]!)).catch(() => undefined);
+    else if (m[1] === 'old') await keepAsPrevious(plugins, m[2]!).catch(() => undefined);
+    else await fs.rm(path.join(plugins, n), { recursive: true, force: true }).catch(() => undefined);
+  }
+}
+
+/** The YAML of a prepared plugin is read once more from the disk before it takes the place of the one that works. */
+async function checkPrepared(dir: string, plan: InstallPlan): Promise<void> {
   for (const f of plan.files) {
-    const item = newItems.get(f.rel);
-    if (!item) {
-      // the manifest, the README and the icon belong to the plugin: always the new version
-      up.writes.push(f);
-      continue;
+    const data = await readOrNull(path.join(dir, ...f.rel.split('/')));
+    if (data === null || data.length !== f.data.length) throw new Error(`${f.rel} was not written completely.`);
+    if (/\.ya?ml$/i.test(f.rel) && f.kind !== 'asset') {
+      const doc = YAML.parseDocument(text(data), { customTags: [{ tag: '!global', collection: 'map' }, { tag: '!global', collection: 'seq' }] });
+      if (doc.errors.length > 0) throw new Error(`${f.rel} cannot be read: ${doc.errors[0]!.message.split('\n')[0]}`);
     }
-    const old = oldItems.get(f.rel);
-    if (!old) {
-      if ((await readOrNull(path.join(dir, ...f.rel.split('/')))) === null) {
-        up.added.push(f.rel);
-        up.writes.push(f);
-      } else up.kept.push(f.rel); // something of the person's is already there
-      continue;
-    }
-    const state = await edited(f.rel, old.fingerprint);
-    if (state === 'same') {
-      if (old.fingerprint !== item.fingerprint) up.replaced.push(f.rel);
-      up.writes.push(f);
-    } else if (state === 'edited') {
-      if (old.fingerprint !== item.fingerprint) up.kept.push(f.rel);
-    } else up.left.push(f.rel); // the person deleted it: it stays deleted
   }
-  for (const [rel, old] of oldItems) {
-    if (newItems.has(rel) || byRel.has(rel)) continue;
-    const state = await edited(rel, old.fingerprint);
-    if (state === 'same') {
-      up.removed.push(rel);
-      up.deletes.push(rel);
-    } else up.left.push(rel);
-  }
-  // a kept item is not in `writes`; its entry in the new record says what the new version had, as base/ does
-  up.plan.record.installed = rec.installed;
-  up.plan.record.pages = rec.pages;
-  up.plan.record.setup = answers;
-  return up;
 }
 
 /**
- * Write an update into the installed folder. All or nothing: what is overwritten or deleted is read first, and if anything fails
- * those files are put back and the new ones removed. The record is written last, so a cut-short update leaves the old one.
+ * Update an installed plugin. The new version is written beside the old one and checked, and then takes its place in one step;
+ * until then nothing that is installed is touched. The person's settings, the switch and files of their own go along. The old
+ * version is kept, so there is a way back (`goBack`).
  */
 export async function writeUpdate(settingsDir: string, installedFolder: string, up: UpdatePlan, opts: { failAfter?: number } = {}): Promise<void> {
-  const dir = path.join(settingsDir, 'plugins', installedFolder);
-  const undo: Array<() => Promise<void>> = [];
-  let n = 0;
-  const put = async (rel: string, data: Uint8Array): Promise<void> => {
-    const to = path.join(dir, ...rel.split('/'));
-    if (!isInside(dir, to)) throw new Error(`The plugin would write outside its folder: ${rel}`);
-    const before = await readOrNull(to);
-    await fs.mkdir(path.dirname(to), { recursive: true });
-    await fs.writeFile(to, data);
-    undo.push(async () => {
-      if (before === null) await fs.rm(to, { force: true });
-      else await fs.writeFile(to, before);
-    });
-    if (opts.failAfter !== undefined && ++n >= opts.failAfter) throw new Error('simulated write error');
-  };
-  const del = async (rel: string): Promise<void> => {
-    const to = path.join(dir, ...rel.split('/'));
-    if (!isInside(dir, to)) return;
-    const before = await readOrNull(to);
-    await fs.rm(to, { force: true });
-    if (before !== null) undo.push(async () => fs.writeFile(to, before));
-  };
-  try {
-    for (const f of up.writes) await put(f.rel, f.data);
-    // base/ always holds the new version, also of what was kept
-    for (const f of up.plan.files) if (f.kind !== 'asset' && f.kind !== 'icon' && f.kind !== 'readme' && f.kind !== 'base') await put(`base/${f.rel}`, f.data);
-    for (const rel of up.deletes) {
-      await del(rel);
-      await del(`base/${rel}`);
+  const plugins = path.join(settingsDir, 'plugins');
+  const dir = path.join(plugins, installedFolder);
+  const ready = path.join(plugins, `.new-${installedFolder}`);
+  await withLock(settingsDir, installedFolder, async () => {
+    const now = (await listInstalled(settingsDir)).find((i) => i.folder === installedFolder);
+    if (!now || now.record.version !== up.from) throw new Error('It was changed in the meantime. Try again.');
+    try {
+      await fs.rm(ready, { recursive: true, force: true });
+      let n = 0;
+      const put = async (rel: string, data: Uint8Array): Promise<void> => {
+        const to = path.join(ready, ...rel.split('/'));
+        if (!isInside(ready, to)) throw new Error(`The plugin would write outside its folder: ${rel}`);
+        await fs.mkdir(path.dirname(to), { recursive: true });
+        await fs.writeFile(to, data);
+        if (opts.failAfter !== undefined && ++n >= opts.failAfter) throw new Error('simulated write error');
+      };
+      for (const f of up.plan.files) {
+        await put(f.rel, f.data);
+        if (f.kind !== 'asset' && f.kind !== 'icon' && f.kind !== 'readme' && f.kind !== 'base') await put(`base/${f.rel}`, f.data);
+      }
+      const theirs = new Set([...now.record.items.map((i) => i.path), ...up.plan.files.map((f) => f.rel), PLUGIN_RECORD, PLUGIN_MANIFEST, 'README.md']);
+      await copyFiles(dir, ready, (await filesBelow(dir)).filter((r) => !theirs.has(r) && !r.startsWith('base/')));
+      await put(PLUGIN_RECORD, enc.encode(`${JSON.stringify(up.plan.record, null, 2)}\n`));
+      await checkPrepared(ready, up.plan);
+      await swapIn(plugins, installedFolder, ready);
+    } catch (e) {
+      await fs.rm(ready, { recursive: true, force: true }).catch(() => undefined);
+      throw e;
     }
-    up.plan.record.updated = new Date().toISOString();
-    await put(PLUGIN_RECORD, enc.encode(`${JSON.stringify(up.plan.record, null, 2)}\n`));
+  });
+}
+
+/** The version an installed plugin can go back to, or null. */
+export async function previousVersion(settingsDir: string, folder: string): Promise<string | null> {
+  try {
+    const rec = JSON.parse(await fs.readFile(path.join(settingsDir, 'plugins', PREVIOUS, folder, PLUGIN_RECORD), 'utf8')) as InstallRecord;
+    return typeof rec.version === 'string' ? rec.version : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Put the version from before the last update back, with the settings and the switch as they are now. The one it replaces is kept in its turn. */
+export async function goBack(settingsDir: string, folder: string): Promise<{ from: string; to: string }> {
+  const plugins = path.join(settingsDir, 'plugins');
+  return withLock(settingsDir, folder, async () => {
+    const now = (await listInstalled(settingsDir)).find((i) => i.folder === folder);
+    const to = await previousVersion(settingsDir, folder);
+    if (!now || to === null) throw new Error('There is no earlier version to go back to.');
+    const ready = path.join(plugins, `.new-${folder}`);
+    await fs.rm(ready, { recursive: true, force: true });
+    try {
+      const prev = path.join(plugins, PREVIOUS, folder);
+      await copyFiles(prev, ready, (await filesBelow(prev)).filter((r) => r !== PLUGIN_OFF && r !== PLUGIN_SETTINGS));
+      const dir = path.join(plugins, folder);
+      await copyFiles(dir, ready, (await filesBelow(dir)).filter((r) => r === PLUGIN_OFF || r === PLUGIN_SETTINGS));
+      await swapIn(plugins, folder, ready);
+    } catch (e) {
+      await fs.rm(ready, { recursive: true, force: true }).catch(() => undefined);
+      throw e;
+    }
+    return { from: now.record.version, to };
+  });
+}
+
+// ---------------------------------------------------------------- on, off, a copy of one's own, moving
+
+export const isPluginOff = (settingsDir: string, folder: string): Promise<boolean> => exists(path.join(settingsDir, 'plugins', folder, PLUGIN_OFF));
+
+/** Is one of these a copy of the other (or are both copies of one)? They have the same names in them, so only one can be on. */
+const sameOrigin = (a: InstallRecord, b: InstallRecord): boolean => (a.copyOf ?? a.plugin) === (b.copyOf ?? b.plugin) && a.plugin !== b.plugin;
+
+/** Switch an installed plugin on or off. Switching one on switches off what it is a copy of, and copies of it; their names. */
+export async function switchPlugin(settingsDir: string, folder: string, on: boolean): Promise<string[]> {
+  const all = await listInstalled(settingsDir);
+  const me = all.find((i) => i.folder === folder);
+  if (!me) throw new Error('That plugin is not installed.');
+  const mark = (f: string): string => path.join(settingsDir, 'plugins', f, PLUGIN_OFF);
+  const offText = 'This plugin is switched off (Plugins > Installed). Its files are not read while this file is here.\n';
+  if (!on) {
+    await fs.writeFile(mark(folder), offText);
+    return [];
+  }
+  const others: string[] = [];
+  for (const o of all) if (sameOrigin(o.record, me.record) && !(await isPluginOff(settingsDir, o.folder))) {
+    await fs.writeFile(mark(o.folder), offText);
+    others.push(o.record.name);
+  }
+  await fs.rm(mark(folder), { force: true });
+  return others;
+}
+
+/**
+ * The person's own copy of an installed plugin, as a package: its files as they are now, under a name and an id of its own,
+ * with nothing left to ask. Updates of the plugin do not concern it.
+ */
+async function copyAsPackage(settingsDir: string, i: InstalledPlugin, all: InstalledPlugin[]): Promise<Record<string, Uint8Array>> {
+  const dir = path.join(settingsDir, 'plugins', i.folder);
+  const doc = YAML.parseDocument(text(await fs.readFile(path.join(dir, PLUGIN_MANIFEST))));
+  if (doc.errors.length > 0 || !YAML.isMap(doc.contents)) throw new Error('Its plugin.yaml cannot be read.');
+  const ids = new Set(all.map((x) => x.record.plugin));
+  const names = new Set(all.map((x) => lc(x.record.name)));
+  const origin = i.record.copyOf ?? i.record.plugin;
+  let n = 1;
+  const id = (): string => `${origin}-copy${n > 1 ? `-${n}` : ''}`;
+  const plain = i.record.name.replace(/ \(my copy(?: \d+)?\)$/, '');
+  const name = (): string => `${plain} (my copy${n > 1 ? ` ${n}` : ''})`;
+  while (ids.has(id()) || names.has(lc(name()))) n++;
+  doc.setIn(['plugin', 'id'], id());
+  doc.setIn(['plugin', 'name'], name());
+  for (const k of ['setup', 'pages', 'renamed', 'automations', 'definitions', 'export-styles', 'templates', 'assets']) doc.delete(k);
+  const files: Record<string, Uint8Array> = {};
+  const lists: Record<string, unknown[]> = {};
+  const add = (key: string, entry: unknown): void => void (lists[key] ??= []).push(entry);
+  const KEY: Record<string, string> = { automations: 'automations', definitions: 'definitions', 'export-style': 'export-styles', template: 'templates', asset: 'assets' };
+  const take = async (rel: string, key: string, entry: unknown = rel): Promise<void> => {
+    const data = await readOrNull(path.join(dir, ...rel.split('/')));
+    if (data === null || files[rel]) return; // (one the person deleted is not in the copy)
+    files[rel] = key === 'automations' ? enc.encode(text(data).replace(/^# installed by "plugin:[^\n]*\n/, '')) : data;
+    add(key, entry);
+  };
+  for (const it of i.record.items) await take(it.path, KEY[it.kind] ?? 'assets', it.kind === 'template' ? { path: it.path, ...(it.managed ? { managed: true } : {}), ...(it.hidden ? { hidden: true } : {}) } : it.path);
+  // files the person put next to the plugin's own are read as part of it, so they go along
+  for (const rel of await filesBelow(dir)) {
+    const m = /^(automations|definitions|styles)\/[^/]+\.ya?ml$/i.exec(rel);
+    if (m) await take(rel, m[1] === 'styles' ? 'export-styles' : m[1]!);
+  }
+  for (const [k, v] of Object.entries(lists)) doc.set(k, v);
+  for (const rel of ['README.md', String(doc.getIn(['plugin', 'icon']) ?? '')]) {
+    const data = rel ? await readOrNull(path.join(dir, ...rel.split('/'))) : null;
+    if (data) files[rel] = data;
+  }
+  files[PLUGIN_MANIFEST] = enc.encode(doc.toString({ lineWidth: 0 }));
+  return files;
+}
+
+/**
+ * Give the person a copy of an installed plugin that is theirs to change. It takes the plugin's place: the copy is on when the
+ * plugin was, and the plugin is switched off (both have the same names in them).
+ */
+export async function copyPlugin(settingsDir: string, folder: string, existing: () => Promise<ExistingNames>): Promise<{ folder: string; name: string }> {
+  const all = await listInstalled(settingsDir);
+  const me = all.find((i) => i.folder === folder);
+  if (!me) throw new Error('That plugin is not installed.');
+  const parsed = parsePackage(await copyAsPackage(settingsDir, me, all));
+  if (!parsed.ok) throw new Error(parsed.errors.join(' '));
+  const wasOff = await isPluginOff(settingsDir, folder);
+  await switchPlugin(settingsDir, folder, false); // first, so its names are free for the copy
+  try {
+    const plan = planInstall(parsed.plugin, { scope: me.record.scope, existing: await existing() });
+    plan.record.copyOf = me.record.copyOf ?? me.record.plugin;
+    await writeInstall(settingsDir, plan);
+    const settings = await readOrNull(path.join(settingsDir, 'plugins', folder, PLUGIN_SETTINGS));
+    if (settings) await fs.writeFile(path.join(settingsDir, 'plugins', plan.folder, PLUGIN_SETTINGS), settings);
+    if (wasOff) await switchPlugin(settingsDir, plan.folder, false);
+    return { folder: plan.folder, name: plan.manifest.name };
   } catch (e) {
-    for (const u of undo.reverse()) await u().catch(() => undefined);
+    if (!wasOff) await switchPlugin(settingsDir, folder, true).catch(() => undefined);
     throw e;
   }
+}
+
+/** Move an installed plugin between a workspace and the whole app, with its settings and switch. Its former version does not go along. */
+export async function movePlugin(fromDir: string, folder: string, toDir: string, scope: PluginScope): Promise<void> {
+  const all = await listInstalled(fromDir);
+  const me = all.find((i) => i.folder === folder);
+  if (!me) throw new Error('That plugin is not installed.');
+  if ((await listInstalled(toDir)).some((i) => i.record.plugin === me.record.plugin)) throw new Error('It is installed there already.');
+  const plugins = path.join(toDir, 'plugins');
+  const target = path.join(plugins, folder);
+  if (await exists(target)) throw new Error(`There is already something called “${folder}” there.`);
+  const ready = path.join(plugins, `.new-${folder}`);
+  await fs.mkdir(plugins, { recursive: true });
+  await withLock(toDir, folder, async () => {
+    try {
+      const src = path.join(fromDir, 'plugins', folder);
+      await fs.rm(ready, { recursive: true, force: true });
+      await copyFiles(src, ready, await filesBelow(src));
+      await fs.writeFile(path.join(ready, PLUGIN_RECORD), `${JSON.stringify({ ...me.record, scope }, null, 2)}\n`);
+      await fs.rename(ready, target);
+    } catch (e) {
+      await fs.rm(ready, { recursive: true, force: true }).catch(() => undefined);
+      throw e;
+    }
+  });
+  await removeInstalled(fromDir, folder);
+}
+
+/** What an installed plugin says about itself and what is in it, for the Plugins window. */
+export async function describeInstalled(settingsDir: string, i: InstalledPlugin): Promise<{ description: string; author: string | null; scopes: PluginScope[]; readme: string | null; rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }>; can: Capability[] }> {
+  const dir = path.join(settingsDir, 'plugins', i.folder);
+  const m = await readYaml(path.join(dir, PLUGIN_MANIFEST));
+  const p = isMap(m) && isMap(m.plugin) ? m.plugin : {};
+  const scopes = (list(p.scopes) as string[]).filter((s): s is PluginScope => PLUGIN_SCOPES.includes(s as PluginScope));
+  const rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }> = [];
+  const files = new Map<string, Uint8Array>();
+  const automations: string[] = [];
+  for (const it of i.record.items) {
+    if (it.kind !== 'automations') continue;
+    const data = await readOrNull(path.join(dir, ...it.path.split('/')));
+    if (!data) continue;
+    files.set(it.path, data);
+    automations.push(it.path);
+    let doc: unknown = null;
+    try {
+      doc = YAML.parse(text(data).replace(/!global\b/g, ''));
+    } catch {
+      continue;
+    }
+    for (const r of isMap(doc) && Array.isArray(doc.rules) ? doc.rules : []) {
+      if (!isMap(r)) continue;
+      const triggers = (list(r.on ?? r.trigger) as Array<Record<string, unknown> | string>).map((t) => (typeof t === 'string' ? [t, null] : Object.entries(t)[0] ?? ['', null]) as [string, unknown]);
+      const inMenu = triggers.find(([k]) => k === 'menu' || k === 'plugin');
+      const v = inMenu?.[1];
+      rules.push({
+        id: String(r.id ?? ''), label: typeof v === 'string' ? v : isMap(v) && typeof v.label === 'string' ? v.label : String(r.name ?? r.id ?? ''), icon: typeof r.icon === 'string' ? r.icon : null,
+        menu: inMenu !== undefined, auto: triggers.some(([k]) => k !== '' && k !== 'menu' && k !== 'plugin' && k !== 'button'),
+      });
+    }
+  }
+  const can = capabilitiesOf({ manifest: { automations, definitions: i.record.items.filter((x) => x.kind === 'definitions').map((x) => x.path) }, files } as unknown as PluginPackage, i.record.scope, {});
+  const readme = await readOrNull(path.join(dir, 'README.md'));
+  return { description: typeof p.description === 'string' ? p.description : '', author: typeof p.author === 'string' ? p.author : null, scopes: scopes.length > 0 ? scopes : [...PLUGIN_SCOPES], readme: readme ? text(readme).slice(0, 40_000) : null, rules, can };
 }
 
 /** Change the record of an installed plugin (for example the real paths of its starter pages). */
@@ -1260,6 +1531,7 @@ export async function removeInstalled(settingsDir: string, folder: string): Prom
   const target = path.join(settingsDir, 'plugins', folder);
   if (!isInside(path.join(settingsDir, 'plugins'), target)) throw new Error('That is not a plugin folder.');
   await fs.rm(target, { recursive: true, force: true });
+  await fs.rm(path.join(settingsDir, 'plugins', PREVIOUS, folder), { recursive: true, force: true });
 }
 
 /**

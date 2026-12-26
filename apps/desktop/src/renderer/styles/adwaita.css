@@ -1707,3 +1707,47 @@ span.store-icon { background: var(--accent-bg); color: var(--accent-fg, #fff); }
 .snippet-hint { color: var(--dim-fg); font-size: 12px; text-align: left; margin: 8px 0 0; }
 .snippet-text { width: 100%; box-sizing: border-box; border: 0; border-radius: var(--radius); padding: 9px 11px; background: var(--entry-bg); color: inherit; font-family: var(--mono-font, monospace); font-size: 13px; resize: vertical; user-select: text; }
 .snippet-actions { flex-wrap: wrap; }
+
+/* the Plugins window: tabs on top, one card for each plugin */
+.window-tabs { display: flex; align-self: center; flex: none; gap: 2px; padding: 3px; margin: 0 0 12px; border-radius: var(--radius-lg); background: var(--card-bg); }
+.window-tabs button { position: relative; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: 6px 20px; border-radius: 9px; cursor: pointer; }
+.window-tabs button:hover { background: var(--hover-bg); }
+.window-tabs button.on { background: var(--active-bg); font-weight: 700; }
+.window-tabs button:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-bg); }
+.icon-button:has(> .dot) { position: relative; }
+.plugins-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; text-align: left; }
+.plugins-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex: none; }
+.plugins-top .plugin-search { flex: 1; min-width: 0; margin: 0; }
+.plugins-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 6px; margin-right: -6px; }
+.plugins-foot { flex: none; margin: 8px 0 0; padding-top: 6px; border-top: 1px solid var(--border); }
+.plugin-list.cards { display: flex; flex-direction: column; gap: 4px; }
+.plugin-card { display: flex; align-items: center; gap: 8px; padding-right: 12px; border-radius: var(--radius-lg); background: var(--card-bg); }
+.plugin-card:hover { background: var(--hover-bg); }
+.plugin-card-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 10px 4px 10px 12px; border: 0; border-radius: var(--radius-lg); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.plugin-card-main:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.plugin-card.off .pref-text { opacity: 0.6; }
+.plugin-card .pill-button { flex: none; }
+.store-icon.off { filter: grayscale(1); opacity: 0.6; }
+.store-badge.good { background: color-mix(in srgb, #2ec27e 24%, transparent); color: var(--window-fg); }
+.plugin-ask { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 0 0 10px; border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent-bg) 16%, transparent); }
+.plugin-ask .pref-text { flex: 1; min-width: 0; }
+.plugin-ask .pill-button { flex: none; }
+.plugin-title { font-size: 17px; font-weight: 800; }
+.store-head .pref-text { flex: 1; min-width: 0; }
+.plugins-body .store-body { max-height: none; }
+.plugins-body > .dialog-actions { flex: none; }
+.plugin-options .pref-row { margin: 0; }
+.plugin-options .pill-button { flex: none; }
+.plugin-options select { background: var(--card-bg); color: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font: inherit; }
+.plugins-empty { margin: auto; text-align: center; }
+.plugins-empty h3 { margin: 8px 0 2px; font-size: 17px; }
+
+/* the setup screen of a new installation */
+.welcome .status-page.setup { flex: none; width: 100%; max-width: 36rem; height: auto; padding: 24px 18px; box-sizing: border-box; }
+.setup section { width: 100%; text-align: left; margin-top: 16px; }
+.setup .dialog-actions { width: 100%; margin-top: 22px; }
+@media (max-width: 560px) {
+  .plugin-card { flex-wrap: wrap; }
+  .window-tabs button { padding: 6px 12px; }
+}

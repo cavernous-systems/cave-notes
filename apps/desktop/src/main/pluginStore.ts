@@ -12,6 +12,7 @@ export const STORE_URL = 'https://raw.githubusercontent.com/cavernous-systems/ca
 const INDEX_LIMIT = 5 * 1024 * 1024;
 const PACKAGE_LIMIT = 25 * 1024 * 1024;
 const KEEP_MS = 5 * 60_000;
+const DAY_MS = 24 * 60 * 60_000;
 
 type Fetch = (url: string) => Promise<{ ok: boolean; status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
 type Entry = StorePlugin & { file: string; sha256: string };
@@ -69,9 +70,9 @@ export class PluginStore {
     return data;
   }
 
-  private async entries(): Promise<Entry[]> {
+  private async entries(keep = KEEP_MS): Promise<Entry[]> {
     const now = (this.d.now ?? Date.now)();
-    if (this.last && now - this.last.at < KEEP_MS) return this.last.entries;
+    if (this.last && now - this.last.at < keep) return this.last.entries;
     let doc: unknown;
     const data = await this.get('index.json', INDEX_LIMIT);
     try {
@@ -86,9 +87,10 @@ export class PluginStore {
     return entries;
   }
 
-  async list(): Promise<{ ok: true; plugins: StorePlugin[] } | { ok: false; error: string }> {
+  /** `daily`: a list from the last 24 hours will do (for updates that come by themselves). */
+  async list(daily = false): Promise<{ ok: true; plugins: StorePlugin[] } | { ok: false; error: string }> {
     try {
-      return { ok: true, plugins: (await this.entries()).map(({ file: _f, sha256: _s, ...p }) => p) };
+      return { ok: true, plugins: (await this.entries(daily ? DAY_MS : KEEP_MS)).map(({ file: _f, sha256: _s, ...p }) => p) };
     } catch (e) {
       return { ok: false, error: (e as Error).message };
     }

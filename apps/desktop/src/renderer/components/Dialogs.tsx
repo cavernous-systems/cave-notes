@@ -6,13 +6,14 @@ import { PAGE_CM, SLIDE_PT, paginate, cropFractions, formatLen, parseDoc, pxToLe
 import { logLinesOfDay } from '../logText';
 import { latestOnly } from '../latestOnly';
 import { exportDiagrams } from '../diagrams/exportImages';
-import type { ConflictMerge, ExternalOpen, FontKind, PluginAsk, StorePlugin, FontSizes, FontStyle, HistoryEntry, IgnoreFileInfo, IgnoreSuggestion, InstalledPluginInfo, LogSource, PluginSettingsPage, PermissionPrompt, PermissionStatus, WindowDefaults, TreeItem, YamlSection } from '../../shared/api';
+import type { ConflictMerge, ExternalOpen, FontKind, PluginAsk, FontSizes, FontStyle, HistoryEntry, IgnoreFileInfo, IgnoreSuggestion, InstalledPluginInfo, LogSource, PluginSettingsPage, PermissionPrompt, PermissionStatus, WindowDefaults, TreeItem, YamlSection } from '../../shared/api';
 import { AUTO_FONT_SIZE, type Controller, type DialogSpec, type HelpPage, type NewPageMode } from '../controller';
 import { HELP_TOPICS } from '../helpTopics';
 import { ACCENT_FAMILIES, familyColor, familyOf } from '../color';
 import { tabVars } from '../color';
 import { renderMini } from '../views/embedHost';
 import { MenuItem, Popover } from './Overlays';
+import { PluginsWindow } from './PluginsWindow';
 import { ALL_WORKSPACE_ICONS, Icon, WorkspaceIcon, isIconName, searchIcons } from './icons';
 
 const ALL_COUNT = ALL_WORKSPACE_ICONS.length;
@@ -415,7 +416,7 @@ function ListStyleField({ label, hint, value, onCommit }: { label: string; hint:
   );
 }
 
-function Switch({ checked, onChange, label, hint, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }): JSX.Element {
+export function Switch({ checked, onChange, label, hint, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }): JSX.Element {
   return (
     <label class={`pref-row ${disabled ? 'disabled' : ''}`}>
       <span class="pref-text">
@@ -1158,7 +1159,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
               <span class="pref-label">Turn rules on or off</span>
               <span class="pref-hint">Every rule of the workspace in front, with a switch for this computer.</span>
             </span>
-            <button type="button" class="pill-button" onClick={() => void ctl.openAutomationsDialog()}>All automations…</button>
+            <button type="button" class="pill-button" onClick={() => void ctl.openPlugins('automations')}>Automations…</button>
           </div>
           {ctl.caps.shell && <ProgramsSwitch ctl={ctl} />}
           {ctl.caps.scriptRules && <Switch label="Let automations run JavaScript" hint="Off by default. Scripts run in a sandbox: they change the page they work on, and nothing else." checked={s.automationJs} onChange={(v) => ctl.setPreferences({ automationJs: v })} />}
@@ -1196,6 +1197,8 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
                     ))}
                   </div>
                   <ChannelChoice ctl={ctl} />
+                  <h3>Updating plugins</h3>
+                  <Switch label="Update plugins automatically" hint="Looks in the plugin store once a day. An update that wants to do something new asks you first." checked={s.pluginUpdates} onChange={(v) => { ctl.setPreferences({ pluginUpdates: v }); if (v) void ctl.pluginTick(); }} />
                   <label class="pref-row pref-col">
                     <span class="pref-text">
                       <span class="pref-label">Update address</span>
@@ -2550,13 +2553,9 @@ export function DialogHost({ ctl }: { ctl: Controller }): JSX.Element | null {
     case 'help':
       return <HelpDialog key={d.page ?? 'docs'} ctl={ctl} page={d.page ?? 'docs'} />;
     case 'plugins':
-      return <PluginsDialog ctl={ctl} />;
-    case 'automations':
-      return <AutomationsDialog ctl={ctl} />;
+      return <PluginsWindow ctl={ctl} tab={d.tab} show={d.show} />;
     case 'import':
       return <ImportDialog ctl={ctl} what={d.what} store={d.store} />;
-    case 'store':
-      return <StoreDialog ctl={ctl} />;
     case 'exported':
       return <ExportedDialog ctl={ctl} file={d.path} />;
     case 'view-rows':
@@ -2767,13 +2766,13 @@ type Review = Awaited<ReturnType<Controller['pluginPreview']>>;
  * Add a plugin: choose or drop what to add, then see what it is and what it would do, answer its setup questions, say where it
  * goes, and install. Everything that can be added (automations, definitions, templates, export styles) comes through here.
  */
-function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 'style' | 'template'; store?: { files: Record<string, Uint8Array> } | undefined }): JSX.Element {
+function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 'style' | 'template'; store?: { files: Record<string, Uint8Array>; where?: 'workspace' | 'app' } | undefined }): JSX.Element {
   const hasWs = ctl.hasOwnWorkspace();
   const canAdd = !!ctl.workspace.value && !ctl.workspace.value.docs;
   const [sources, setSources] = useState<string[]>([]);
   const [files, setFiles] = useState<Record<string, Uint8Array> | null>(store?.files ?? null);
   const [under, setUnder] = useState('');
-  const [scope, setScope] = useState<'workspace' | 'app' | 'shared'>(hasWs ? 'workspace' : 'app');
+  const [scope, setScope] = useState<'workspace' | 'app' | 'shared'>(store?.where ?? (hasWs ? 'workspace' : 'app'));
   const placed = useRef(false);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [review, setReview] = useState<Review | null>(null);
@@ -2869,7 +2868,7 @@ function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 
   }
 
   const back = (): void => {
-    if (store) return ctl.openStore();
+    if (store) return void ctl.openPlugins(store.where ? 'installed' : 'browse');
     setUnder('');
     setFiles(null);
     setReview(null);
@@ -2904,18 +2903,8 @@ function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 
       <p>{r.description}</p>
       {r.update && (
         <>
-          <p class="pref-hint">
-            {r.update.direction === 'upgrade' ? `This is a new version of a plugin that is installed (${r.update.installedVersion} → ${r.version}).` : r.update.direction === 'same' ? `This version (${r.version}) is installed already; adding it again puts back what you have not changed.` : `This is an older version (${r.version}) than the one installed (${r.update.installedVersion}).`}{' '}
-            Files you changed stay as you made them; the plugin’s new version of them is kept in its base/ folder to compare.{' '}
-            It is installed for {r.update.where === 'app' ? 'the whole app' : 'this workspace'}; to move it, remove it under Plugins → All plugins… first, then add it again.
-          </p>
-          <ul class="import-list">
-            {r.update.replaced.map((f) => <li key={`r${f}`}><span class="import-path">{f}: replaced by the new version</span></li>)}
-            {r.update.added.map((f) => <li key={`a${f}`}><span class="import-path">{f}: new</span></li>)}
-            {r.update.removed.map((f) => <li key={`d${f}`}><span class="import-path">{f}: no longer part of the plugin, removed</span></li>)}
-            {r.update.kept.map((f) => <li key={`k${f}`}><span class="import-path">{f}: you changed it, so yours stays</span></li>)}
-            {r.update.left.map((f) => <li key={`l${f}`}><span class="import-path">{f}: left as it is (you removed or changed it)</span></li>)}
-          </ul>
+          <p>{r.update.direction === 'upgrade' ? `You have version ${r.update.installedVersion}. This is ${r.version}.` : r.update.direction === 'same' ? `You have this version (${r.version}). Installing it again puts it back as its maker made it.` : `You have version ${r.update.installedVersion}, which is newer than this one (${r.version}).`} Your settings stay.</p>
+          {r.update.edited.length > 0 && <p class="pref-hint">You changed this plugin. Your version is kept as a copy of your own and stays the one in use; the updated plugin is there too, switched off.</p>}
         </>
       )}
       <p class="pref-hint">Version {r.version}{r.author ? ` · ${r.author}` : ''}{r.homepage ? ` · ${r.homepage}` : ''}</p>
@@ -2999,299 +2988,6 @@ function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 
         <button type="button" class="pill-button" onClick={back}>Back</button>
         <button type="button" class="pill-button" onClick={() => ctl.closeDialog()}>Cancel</button>
         <button type="button" class={`pill-button ${r.update && r.update.gains.length > 0 ? 'destructive' : 'suggested'}`} disabled={busy || r.problem !== null} onClick={() => void install()}>{r.update ? (r.update.gains.length > 0 ? 'Update and allow' : 'Update') : 'Install'}</button>
-      </div>
-    </Modal>
-  );
-}
-
-/** The store: plugins the makers of Cave Notes have checked. Find one, read what it does, and go on to the same review a file gets. */
-function StoreDialog({ ctl }: { ctl: Controller }): JSX.Element {
-  const [list, setList] = useState<StorePlugin[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [q, setQ] = useState('');
-  const [shown, setShown] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const load = async (): Promise<void> => {
-    setError(null);
-    setList(null);
-    const r = await ctl.storePlugins();
-    if (r.ok) setList(r.plugins);
-    else setError(r.error);
-  };
-  useEffect(() => void load(), []);
-  const installed = new Map(ctl.installedPlugins.value.map((p) => [p.id, p.version]));
-  const state = (p: StorePlugin): 'new' | 'installed' | 'update' => {
-    const v = installed.get(p.id);
-    return v === undefined ? 'new' : v === p.version ? 'installed' : 'update';
-  };
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = (list ?? []).filter((p) => { const hay = `${p.name} ${p.description} ${p.author ?? ''} ${p.readme ?? ''}`.toLowerCase(); return words.every((w) => hay.includes(w)); });
-  const icon = (p: StorePlugin, size: number): JSX.Element => (p.icon ? <img class="store-icon" src={p.icon} alt="" width={size} height={size} /> : <span class="store-icon" style={{ width: `${size}px`, height: `${size}px` }}><Icon name="zap" size={Math.round(size * 0.6)} /></span>);
-  const badge = (p: StorePlugin): JSX.Element | null => (p.tooNew ? <span class="store-badge">Needs {p.minAppVersion}</span> : state(p) === 'installed' ? <span class="store-badge">Installed</span> : state(p) === 'update' ? <span class="store-badge new">Update</span> : null);
-  const p = shown ? (list ?? []).find((x) => x.id === shown) : undefined;
-  const get = async (id: string): Promise<void> => {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    const err = await ctl.addFromStore(id);
-    if (err) {
-      setError(err);
-      setBusy(false);
-    }
-  };
-  if (p) {
-    const st = state(p);
-    return (
-      <Modal title={p.name} wide onClose={() => ctl.closeDialog()}>
-        <div class="store-head">
-          {icon(p, 48)}
-          <span class="pref-text">
-            <span>{p.description}</span>
-            <span class="pref-hint">Version {p.version}{p.author ? ` · by ${p.author}` : ''}{p.updated ? ` · added ${p.updated}` : ''}{st === 'update' ? ` · you have ${installed.get(p.id)}` : ''}</span>
-          </span>
-        </div>
-        <div class="store-body">
-          {p.abilities.length > 0 && (
-            <>
-              <h3 class="look-h">What it can do</h3>
-              <ul class="import-list">{p.abilities.map((a, i) => <li key={i}><span class={`import-path ${a.warn ? 'pref-error' : ''}`}>{a.text}</span></li>)}</ul>
-            </>
-          )}
-          {p.readme && (
-            <>
-              <h3 class="look-h">About it</h3>
-              <div class="store-readme" ref={(el) => el?.replaceChildren(renderMini(p.readme!.replace(/^\s*# .*\n+/, '')))} />
-            </>
-          )}
-        </div>
-        {p.tooNew && <p class="pref-error" role="alert">It needs Cave Notes {p.minAppVersion} or newer.</p>}
-        {error && <p class="pref-error" role="alert">{error}</p>}
-        <div class="dialog-actions">
-          <button type="button" class="pill-button" onClick={() => { setShown(null); setError(null); }}>Back</button>
-          {p.homepage && <button type="button" class="pill-button" onClick={() => ctl.openUrl(p.homepage!)}>Web page</button>}
-          <button type="button" class="pill-button suggested" disabled={busy || p.tooNew === true || !ctl.workspace.value || ctl.workspace.value.docs === true} onClick={() => void get(p.id)}>{busy ? 'Getting it…' : st === 'update' ? 'Update…' : st === 'installed' ? 'Install again…' : 'Install…'}</button>
-        </div>
-      </Modal>
-    );
-  }
-  return (
-    <Modal title="Plugin Store" wide onClose={() => ctl.closeDialog()}>
-      <p class="pref-hint">Each of these was looked at by the makers of Cave Notes before it was listed. You see what a plugin does, and choose where it goes, before it is installed.</p>
-      <input class="plugin-search" type="search" placeholder="Search the store" aria-label="Search the store" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} autoFocus />
-      <div class="store-list" aria-busy={list === null && !error}>
-        {error && <p class="pref-error" role="alert">{error}</p>}
-        {!error && list === null && <p class="pref-hint">Getting the list…</p>}
-        {list !== null && hits.length === 0 && <p class="pref-hint">{list.length === 0 ? 'There are no plugins in the store yet.' : 'No plugin matches.'}</p>}
-        {hits.map((x) => (
-          <button key={x.id} type="button" class="store-row" onClick={() => { setShown(x.id); setError(null); }}>
-            {icon(x, 36)}
-            <span class="pref-text">
-              <span class="pref-label">{x.name} {badge(x)}</span>
-              <span class="pref-hint">{x.description}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <div class="dialog-actions">
-        {error && <button type="button" class="pill-button" onClick={() => void load()}>Try again</button>}
-        <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>
-        <button type="button" class="pill-button suggested" onClick={() => ctl.closeDialog()}>Close</button>
-      </div>
-    </Modal>
-  );
-}
-
-/** A plugin's own text: the first lines, and Read more for the rest. */
-function PluginDescription({ text }: { text: string }): JSX.Element {
-  const [more, setMore] = useState(false);
-  const lines = text.split('\n');
-  const long = lines.length > 3 || text.length > 240;
-  const short = lines.slice(0, 3).join('\n').slice(0, 240);
-  return (
-    <span class="plugin-desc">
-      <span class="plugin-desc-text">{more || !long ? text : `${short}${short.length < text.length ? '…' : ''}`}</span>
-      {long && (
-        <button type="button" class="about-link plugin-desc-more" aria-expanded={more} onClick={() => setMore(!more)}>
-          {more ? 'Show less' : 'Read more'}
-        </button>
-      )}
-    </span>
-  );
-}
-
-function PluginsDialog({ ctl }: { ctl: Controller }): JSX.Element {
-  const [q, setQ] = useState('');
-  const all = ctl.plugins.value;
-  const hit = (p: { label: string; id: string }): boolean => q.trim() === '' || `${p.label} ${p.id}`.toLowerCase().includes(q.trim().toLowerCase());
-  const own = all.filter((p) => p.origin !== 'default' && !p.pending && hit(p));
-  const offered = all.filter((p) => p.pending && hit(p));
-  const shipped = all.filter((p) => p.origin === 'default' && hit(p));
-  const muted = ctl.mutedToastsHere();
-  const installed = ctl.installedPlugins.value;
-  useEffect(() => {
-    void ctl.refreshInstalledPlugins();
-  }, []);
-  const row = (p: (typeof all)[number]): JSX.Element => (
-    <li key={p.id} class="plugin-row">
-      {p.pending ? (
-        <span class="pref-text">
-          <span class="pref-label">{p.label}</span>
-          <span class="pref-hint">Offered by “{p.pending.name}”. Not used in this workspace.</span>
-        </span>
-      ) : (
-        <span class="plugin-main">
-          {isIconName(p.icon) && <WorkspaceIcon name={p.icon} size={20} class="plugin-icon" />}
-          <span class="plugin-body">
-            <Switch label={p.label} hint={p.origin === 'default' ? `${p.file ?? ''}` : p.id} checked={!ctl.isPluginOff(p)} onChange={(on) => ctl.setPluginOff(p, !on)} />
-            {p.description && <PluginDescription text={p.description} />}
-          </span>
-        </span>
-      )}
-      {p.pending
-        ? <button type="button" class="pill-button" onClick={() => void ctl.runPlugin(p)}>Use here…</button>
-        : <button type="button" class="pill-button" onClick={() => void ctl.uninstallPlugin(p)}>Uninstall</button>}
-    </li>
-  );
-  const group = (title: string, list: typeof all, note?: string): JSX.Element | null =>
-    list.length === 0 ? null : (
-      <section class="plugin-group">
-        <h3 class="look-h">{title}</h3>
-        {note && <p class="pref-hint">{note}</p>}
-        <ul class="plugin-list">{list.map(row)}</ul>
-      </section>
-    );
-  return (
-    <Modal title="All plugins" wide onClose={() => { ctl.dialog.value = null; }}>
-      <p class="pref-hint">A plugin works on the selected text, or the whole page. Turning one off is for this computer and this workspace; the plugin itself stays where it is. Uninstalling removes it.</p>
-      <input class="plugin-search" type="search" placeholder="Search plugins" aria-label="Search plugins" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} autoFocus />
-      <div class="plugin-groups">
-        {group('Yours', own, 'Written in this workspace’s settings (a rules: list in .cave-notes).')}
-        {group('Offered by other workspaces', offered)}
-        {group('Installed for the whole app', shipped, 'In every workspace on this computer. Kept in the app config folder, where you can edit them.')}
-        {own.length + offered.length + shipped.length === 0 && <p class="pref-hint">{all.length === 0 ? 'There are no plugins for the Plugins menu yet.' : 'No plugin matches.'}</p>}
-      </div>
-      {installed.length > 0 && (
-        <section class="plugin-group">
-          <h3 class="look-h">Installed packages</h3>
-          <ul class="plugin-list">
-            {installed.map((i) => (
-              <li key={`${i.where}/${i.folder}`} class="plugin-row">
-                <span class="pref-text">
-                  <span class="pref-label">{i.name}</span>
-                  <span class="pref-hint">Version {i.version} · {i.scope === 'app' ? 'the whole app' : i.scope === 'shared' ? 'this workspace, shared' : 'this workspace'}</span>
-                </span>
-                {i.hasSettings && <button type="button" class="pill-button" onClick={() => ctl.openPreferences(pluginPrefsPage(i.folder), i.where)}>Settings…</button>}
-                <button type="button" class="pill-button" onClick={() => void ctl.removePlugin(i.folder, i.where)}>Remove</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {muted.length > 0 && (
-        <section class="plugin-group">
-          <h3 class="look-h">Hidden messages</h3>
-          <p class="pref-hint">Plugin messages you chose to hide in this workspace. Remove one to see those messages again.</p>
-          <ul class="plugin-list">
-            {muted.map((m) => (
-              <li key={m.key} class="plugin-row">
-                <span class="pref-text">
-                  <span class="pref-label">{m.rule}</span>
-                  <span class="pref-hint">{m.status === 'failed' ? 'Messages that it failed' : 'Messages that it ran'}</span>
-                </span>
-                <button type="button" class="pill-button" onClick={() => ctl.unmuteToasts([m.key])}>Show again</button>
-              </li>
-            ))}
-          </ul>
-          {muted.length > 1 && <button type="button" class="pill-button" onClick={() => ctl.unmuteToasts(muted.map((m) => m.key))}>Show all again</button>}
-        </section>
-      )}
-      <div class="dialog-actions">
-        {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openStore()}>Plugin store…</button>}
-        {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>}
-        {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => { ctl.dialog.value = null; void ctl.openAppConfigFolder(); }}>Open app config folder</button>}
-        <button type="button" class="pill-button suggested" onClick={() => { ctl.dialog.value = null; }}>Close</button>
-      </div>
-    </Modal>
-  );
-}
-
-/** What starts a rule, in words, for the All automations window (trigger kinds as the engine names them). */
-const TRIGGER_WORDS: Record<string, string> = {
-  schedule: 'on a schedule',
-  at: 'at a date or time',
-  change: 'when a property changes',
-  created: 'when a page is created',
-  deleted: 'when a page is deleted',
-  match: 'when a page starts to match',
-  page: 'when a page is changed',
-  query: 'when a search’s results change',
-  plugin: 'from the Plugins menu',
-  button: 'from a button in a page',
-  manual: 'only when run by hand',
-};
-
-/** The groups of the All automations window, in order; a rule goes in the first group one of its triggers belongs to. */
-const RULE_GROUPS: Array<{ title: string; kinds: string[] }> = [
-  { title: 'On a schedule or at a time', kinds: ['schedule', 'at'] },
-  { title: 'When pages change', kinds: ['change', 'created', 'deleted', 'match', 'page', 'query'] },
-  { title: 'From a button', kinds: ['button'] },
-  { title: 'Plugins', kinds: ['plugin'] },
-  { title: 'Other', kinds: [] },
-];
-
-function AutomationsDialog({ ctl }: { ctl: Controller }): JSX.Element {
-  const [q, setQ] = useState('');
-  const st = ctl.automationRules.value;
-  const rules = st?.rules ?? [];
-  const here = st?.device.name ?? '';
-  const hit = (r: { id: string; name: string }): boolean => q.trim() === '' || `${r.name} ${r.id}`.toLowerCase().includes(q.trim().toLowerCase());
-  const shown = rules.filter(hit);
-  const groupOf = (r: (typeof rules)[number]): number => {
-    const i = RULE_GROUPS.findIndex((g) => r.triggers.some((t) => g.kinds.includes(t)));
-    return i < 0 ? RULE_GROUPS.length - 1 : i;
-  };
-  const hintOf = (r: (typeof rules)[number]): string => {
-    const parts: string[] = [];
-    const when = [...new Set(r.triggers.map((t) => TRIGGER_WORDS[t] ?? t))];
-    parts.push(when.length > 0 ? `Runs ${when.join(', ')}` : 'Has no trigger');
-    if (r.usesShell) parts.push('runs programs');
-    if (r.device && r.device.toLowerCase() !== here.toLowerCase()) parts.push(`only on “${r.device}”`);
-    if (!r.enabled) parts.push('switched off in its settings file (enabled: false)');
-    return `${r.id} · ${parts.join(' · ')}`;
-  };
-  return (
-    <Modal title="All automations" wide onClose={() => { ctl.dialog.value = null; }}>
-      <p class="pref-hint">Every rule of this workspace, whatever starts it. Turning one off is for this computer and this workspace: the rule stays in its file, and your other computers keep running it. To switch a rule off everywhere, write <code>enabled: false</code> in it.</p>
-      {st === null || !st.enabled ? (
-        <p class="pref-hint">{st === null ? 'Open a workspace to see its automations.' : 'This workspace has no automations.'}</p>
-      ) : (
-        <>
-          <input class="plugin-search" type="search" placeholder="Search automations" aria-label="Search automations" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} autoFocus />
-          <div class="plugin-groups">
-            {RULE_GROUPS.map((g, i) => {
-              const list = shown.filter((r) => groupOf(r) === i);
-              if (list.length === 0) return null;
-              return (
-                <section key={g.title} class="plugin-group">
-                  <h3 class="look-h">{g.title}</h3>
-                  <ul class="plugin-list">
-                    {list.map((r) => (
-                      <li key={r.id} class="plugin-row">
-                        <span class="plugin-body">
-                          <Switch label={r.name || r.id} hint={hintOf(r)} checked={r.enabled && !ctl.isRuleOff(r)} disabled={!r.enabled} onChange={(on) => void ctl.setRuleOff(r, !on)} />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-            {shown.length === 0 && <p class="pref-hint">No automation matches.</p>}
-          </div>
-        </>
-      )}
-      <div class="dialog-actions">
-        <button type="button" class="pill-button suggested" onClick={() => { ctl.dialog.value = null; }}>Close</button>
       </div>
     </Modal>
   );

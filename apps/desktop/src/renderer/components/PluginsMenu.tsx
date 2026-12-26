@@ -18,13 +18,14 @@ export function pluginMatches(p: PluginInfo, q: string): boolean {
 
 /**
  * The inside of the Plugins menu: a search box, the plugins of this workspace, a line, then the ones
- * installed for the whole app by name, and buttons to add one and for the window that lists them all.
+ * installed for the whole app by name, and the ways into the Plugins window.
  */
 export function PluginsMenu({ ctl, close }: { ctl: Controller; close: () => void }): JSX.Element {
-  const [q, setQ] = useState('');
+  // opened from “Try it”: with the plugin's name in the search box
+  const [q, setQ] = useState(ctl.pluginsMenu.peek() ?? '');
   const box = useRef<HTMLInputElement>(null);
   useEffect(() => box.current?.focus(), []);
-  // what another workspace offers is not installed here: it is in All plugins, not in this menu
+  // what another workspace offers is not installed here: it is in the Plugins window (Automations), not in this menu
   const all = ctl.plugins.value.filter((p) => !p.pending);
   const shown = all.filter((p) => pluginMatches(p, q));
   const mine = shown.filter((p) => p.origin !== 'default');
@@ -66,13 +67,13 @@ export function PluginsMenu({ ctl, close }: { ctl: Controller; close: () => void
         {mine.map(item)}
         {mine.length > 0 && shipped.length > 0 && <div class="menu-separator" />}
         {shipped.map(item)}
-        {shown.length === 0 && <div class="plugin-none">{all.length === 0 ? (ctl.caps.windows ? 'No plugins yet. The plugin store has some to start with.' : 'No plugins yet.') : 'No plugin matches.'}</div>}
+        {shown.length === 0 && <div class="plugin-none">{all.length === 0 ? (ctl.caps.windows ? 'No plugins yet. Browse has some to start with.' : 'No plugins yet.') : 'No plugin matches.'}</div>}
       </div>
       <div class="menu-separator" />
-      {ctl.caps.windows && <MenuItem icon="puzzle" label="Plugin store…" onClick={() => { close(); ctl.openStore(); }} />}
-      {ctl.caps.windows && <MenuItem icon="plus" label="Add from file…" onClick={() => { close(); ctl.openImport('plugin'); }} />}
-      <MenuItem icon="list" label="All plugins…" onClick={() => { close(); void ctl.openPluginsDialog(); }} />
-      {ctl.hasOwnWorkspace() && <MenuItem icon="zap" label="All automations…" onClick={() => { close(); void ctl.openAutomationsDialog(); }} />}
+      {ctl.updatesWaiting.value.size > 0 && <MenuItem icon="info" label="A plugin update needs your OK…" onClick={() => { close(); void ctl.openPlugins('installed'); }} />}
+      {ctl.caps.windows && <MenuItem icon="search" label="Browse plugins…" onClick={() => { close(); void ctl.openPlugins('browse'); }} />}
+      <MenuItem icon="puzzle" label="Installed plugins…" onClick={() => { close(); void ctl.openPlugins('installed'); }} />
+      {ctl.hasOwnWorkspace() && <MenuItem icon="zap" label="Automations…" onClick={() => { close(); void ctl.openPlugins('automations'); }} />}
     </div>
   );
 }

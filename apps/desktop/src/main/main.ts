@@ -540,8 +540,8 @@ const otherStyleFiles = (): string => {
   const plugins = path.join(appConfigDir(), 'plugins');
   try {
     for (const p of fs.readdirSync(plugins).filter((n) => !n.startsWith('.')).sort((a, b) => a.localeCompare(b))) {
-      // only an installed plugin (one with its record) is read
-      if (!fs.existsSync(path.join(plugins, p, '.installed.json'))) continue;
+      // only an installed plugin (one with its record) that is on is read
+      if (!fs.existsSync(path.join(plugins, p, '.installed.json')) || fs.existsSync(path.join(plugins, p, '.off'))) continue;
       const sd = path.join(plugins, p, 'styles');
       for (const n of yaml(sd)) out.push(read(path.join(sd, n)));
     }
@@ -1663,8 +1663,8 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
     async readPluginSource(sources) {
       return readPluginSources(sources);
     },
-    async pluginStore() {
-      return pluginStoreNow().list();
+    async pluginStore(daily) {
+      return pluginStoreNow().list(daily === true);
     },
     async pluginStorePackage(id) {
       return pluginStoreNow().package(String(id));
@@ -2409,7 +2409,8 @@ app.whenReady().then(() => {
         log.warn(`could not write the failsafe notes: ${(e as Error).message}`);
       }
     },
-    settings: () => settings.get(),
+    // on a new installation nothing is looked for before the setup screen was answered or left
+    settings: () => (settings.get().setupDone ? settings.get() : { ...settings.get(), updateMode: 'off' as const }),
     remember: (patch) => settings.set(patch),
     fetch: (url, init) => net.fetch(url, init) as never,
     emit: (st) => {

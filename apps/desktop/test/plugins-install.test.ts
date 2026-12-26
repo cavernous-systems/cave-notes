@@ -116,7 +116,7 @@ describe('installing a plugin package', () => {
     expect(bad.message).toMatch(/name.*missing/);
   });
 
-  it('a new version of an installed plugin updates it: yours kept, the rest replaced, the starter page not made again', async () => {
+  it('a new version of an installed plugin updates it as a whole; what was changed goes on as a copy; the starter page is not made again', async () => {
     await svc.pluginInstall({ files: FILES, scope: 'workspace', answers: { folder: 'Tills' } });
     const mine = path.join(root, '.cave-notes/plugins/Tills/automations/tills.yaml');
     await fs.appendFile(mine, '# mine\n');
@@ -127,14 +127,22 @@ describe('installing a plugin package', () => {
       'templates/Till Count.md': new TextDecoder().decode(FILES['templates/Till Count.md']),
     });
     const p = await svc.pluginPreview({ files: v2, scope: 'workspace' });
-    expect(p.ok && p.update).toMatchObject({ installedVersion: '1.0.0', direction: 'upgrade', kept: ['automations/tills.yaml'], replaced: ['definitions/tills.yaml'] });
+    expect(p.ok && p.update).toMatchObject({ installedVersion: '1.0.0', direction: 'upgrade', edited: ['automations/tills.yaml'] });
     expect(p.ok && p.answers.folder).toBe('Tills');
     const r = await svc.pluginInstall({ files: v2, scope: 'workspace' });
     expect(r).toMatchObject({ ok: true, open: null });
-    expect(r.message).toMatch(/updated from 1\.0\.0 to 1\.1\.0.*1 replaced.*1 of yours kept/);
-    expect(await fs.readFile(mine, 'utf8')).toContain('# mine');
+    expect(r.message).toMatch(/updated to 1\.1\.0\. You had changed it, so your version was kept as “Tills \(my copy\)”/);
+    expect(await fs.readFile(mine, 'utf8')).toContain('v2');
+    expect(await fs.readFile(mine.replace('/Tills/', '/Tills (my copy)/'), 'utf8')).toContain('# mine');
     expect(await fs.readFile(path.join(root, '.cave-notes/plugins/Tills/definitions/tills.yaml'), 'utf8')).toContain('drawer');
-    expect((await svc.pluginsInstalled()).map((i) => [i.name, i.version])).toEqual([['Tills', '1.1.0']]);
+    expect((await svc.pluginsInstalled()).map((i) => [i.name, i.version])).toEqual([['Tills', '1.1.0'], ['Tills (my copy)', '1.0.0']]);
+    expect((await svc.pluginsInstalled()).map((i) => [i.off, i.edited, i.previous])).toEqual([[true, false, '1.0.0'], [false, false, null]]);
+    // the rule is in the menu once, from the copy
+    expect((await svc.automationPlugins()).filter((x) => x.label === 'Tills note')).toHaveLength(1);
+    expect((await svc.pluginGoBack('Tills', 'workspace')).message).toBe('“Tills” is version 1.0.0 again.');
+    // taking the copy out switches the plugin itself on again
+    expect((await svc.pluginRemove('Tills (my copy)', 'workspace')).message).toBe('“Tills (my copy)” was removed. “Tills” is on again.');
+    expect((await svc.pluginsInstalled()).map((i) => [i.name, i.off])).toEqual([['Tills', false]]);
     // the starter page was made once
     expect((await fs.readdir(path.join(root, 'Tills'))).sort()).toEqual(['Till Count.md']);
   });

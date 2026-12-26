@@ -31,7 +31,7 @@ import { CONFIG_NOTES, configCreateExt, ensureConfigFolder, isConfigRoot } from 
 import { INFO_DIR, STATE_FILE, editSection, editYaml, infoPath, readSections, readSettings, rulesText, setKey } from './workspace-file';
 import { effectiveSections, homeFor, readConfig } from '@cave-notes/core-index/config';
 import { appRuleFiles, removeAppRule, removeRuleFromFile } from './app-config';
-import { abilitiesGained, listInstalled, canPlacePages, parsePackage, planInstall, planUpdate, readPluginSettings, writePluginSettings, removeInstalled, updateRecord, writeInstall, writeUpdate, type ExistingNames, type InstallPlan, type InstalledPlugin, type PluginScope, type UpdatePlan } from './plugins';
+import { abilitiesGained, copyPlugin, describeInstalled, editedItems, goBack, isPluginOff, listInstalled, movePlugin, previousVersion, recoverPlugins, switchPlugin, canPlacePages, parsePackage, planInstall, planUpdate, readPluginSettings, writePluginSettings, removeInstalled, updateRecord, writeInstall, writeUpdate, type ExistingNames, type InstallPlan, type InstalledPlugin, type PluginScope, type UpdatePlan } from './plugins';
 
 const sha1 = (data: Uint8Array | string): string => sha1Of(data);
 
@@ -269,6 +269,8 @@ export class WorkspaceService implements WorkerApi {
     // the `.caveignore` for the whole computer lives in the app's config folder; it is read before the folder is looked at
     this.globalIgnoreFile = lite ? null : opts.appConfigDir ? path.join(opts.appConfigDir, '.caveignore') : null;
     this.globalIgnoreText = await this.readGlobalIgnore();
+    // a plugin update that was cut short is finished or undone before anything is read
+    if (!config) for (const d of [opts.file ? null : infoPath(root), opts.appConfigDir ?? null]) if (d) await recoverPlugins(d).catch((e) => log.warn(`plugins: ${(e as Error).message}`));
     const index = await openIndex(root, {
       ignore: ['node_modules'],
       // the app config folder: its plugins (their definitions too) lie under the workspace's own settings
@@ -963,7 +965,7 @@ export class WorkspaceService implements WorkerApi {
       const label = (rel: string): string => rel;
       return {
         ...base, scopes: update ? [update.plan.scope] : base.scopes, adds: update ? [] : plan.adds, can: plan.can, conflicts: plan.conflicts, pages: update ? [] : plan.pages.map((g) => ({ path: g.path, open: g.open })), problem: null, answers,
-        update: update ? { installedVersion: update.from, direction: update.direction, where: update.where, replaced: update.replaced.map(label), kept: update.kept.map(label), added: update.added.map(label), removed: update.removed.map(label), left: update.left.map(label), gains: await abilitiesGained(plan.can, path.join(update.settingsDir, 'plugins', update.folder, 'automations')) } : null,
+        update: update ? { installedVersion: update.from, direction: update.direction, where: update.where, replaced: update.replaced.map(label), added: update.added.map(label), removed: update.removed.map(label), edited: update.edited.map(label), gains: await abilitiesGained(plan.can, path.join(update.settingsDir, 'plugins', update.folder, 'automations')) } : null,
       };
     } catch (e) {
       return { ...base, adds: [], can: [], conflicts: [], pages: [], problem: (e as Error).message, answers: {}, update: null };
@@ -979,16 +981,19 @@ export class WorkspaceService implements WorkerApi {
     }
     const { plan, update } = planned;
     if (update) {
+      let copy: string | null = null;
       try {
+        // what the person changed is theirs: it goes on as a plugin of their own, and the plugin itself becomes the new version as a whole
+        if (update.edited.length > 0) copy = (await copyPlugin(update.settingsDir, update.folder, () => this.pluginExisting(update.where))).name;
         await writeUpdate(update.settingsDir, update.folder, update);
       } catch (e) {
         log.warn(`plugin update failed: ${(e as Error).message}`);
-        return { ok: false, message: `“${plan.manifest.name}” could not be updated, and nothing was changed: ${(e as Error).message}`, open: null, folder: null };
+        if (copy) await this.onFilesChanged(new Set(), new Set(), true, false, true);
+        return { ok: false, message: `“${plan.manifest.name}” could not be updated and is still version ${update.from}: ${(e as Error).message}`, open: null, folder: null };
       }
       await this.onFilesChanged(new Set(), new Set(), true, false, true);
-      const parts = [update.replaced.length > 0 ? `${update.replaced.length} replaced` : '', update.added.length > 0 ? `${update.added.length} added` : '', update.removed.length > 0 ? `${update.removed.length} removed` : '', update.kept.length > 0 ? `${update.kept.length} of yours kept` : ''].filter(Boolean);
-      const what = update.direction === 'upgrade' ? `updated from ${update.from} to ${update.to}` : update.direction === 'same' ? `put in again (${update.to})` : `set back to ${update.to} (from ${update.from})`;
-      return { ok: true, message: `“${plan.manifest.name}” was ${what}${parts.length > 0 ? `: ${parts.join(', ')}` : ''}.`, open: null, folder: update.folder };
+      const what = update.direction === 'upgrade' ? `updated to ${update.to}` : update.direction === 'same' ? `put in again (${update.to})` : `set back to ${update.to}`;
+      return { ok: true, message: `“${plan.manifest.name}” was ${what}.${copy ? ` You had changed it, so your version was kept as “${copy}”, and that is the one in use.` : ''}`, open: null, folder: update.folder };
     }
     const o = this.open;
     const dir = this.pluginDir(req.scope);
@@ -1050,8 +1055,17 @@ export class WorkspaceService implements WorkerApi {
       } catch {
         continue;
       }
+      await recoverPlugins(dir);
+      const other = this.open.single || this.open.config || !this.pluginConfigDir ? null : where;
       for (const i of await listInstalled(dir)) {
-        out.push({ folder: i.folder, scope: i.record.scope, where, id: i.record.plugin, name: i.record.name, version: i.record.version, installed: i.record.installed, ...((await readPluginSettings(dir, i.folder)) ? { hasSettings: true } : {}) });
+        const d = await describeInstalled(dir, i);
+        out.push({
+          folder: i.folder, scope: i.record.scope, where, id: i.record.plugin, name: i.record.name, version: i.record.version, installed: i.record.installed,
+          ...((await readPluginSettings(dir, i.folder)) ? { hasSettings: true } : {}), ...(i.record.copyOf ? { copyOf: i.record.copyOf } : {}),
+          description: d.description, author: d.author, readme: d.readme, scopes: d.scopes, rules: d.rules, can: d.can,
+          off: await isPluginOff(dir, i.folder), edited: (await editedItems(dir, i)).length > 0, previous: await previousVersion(dir, i.folder),
+          movable: other !== null && i.record.scope !== 'shared' && i.record.pages.length === 0 && d.scopes.includes(where === 'app' ? 'workspace' : 'app'),
+        });
       }
     }
     return out;
@@ -1105,10 +1119,64 @@ export class WorkspaceService implements WorkerApi {
         /* the page is gone or was moved: nothing to untie */
       }
     }
+    const wasOn = !(await isPluginOff(dir, folder));
     await removeInstalled(dir, folder);
+    // the person's own copy was used in place of a plugin that is still here: that one takes over again
+    const original = found.record.copyOf && wasOn ? (await listInstalled(dir)).find((i) => i.record.plugin === found.record.copyOf) : undefined;
+    if (original) await switchPlugin(dir, original.folder, true);
     await this.onFilesChanged(new Set(), new Set(), true, false, true);
     void o;
-    return { ok: true, message: `“${found.record.name}” was removed. Its pages are still there.` };
+    return { ok: true, message: `“${found.record.name}” was removed.${original ? ` “${original.record.name}” is on again.` : ''}${found.record.pages.length > 0 ? ' Its pages are still there.' : ''}` };
+  }
+
+  /** One change to an installed plugin, and then everything that reads it is brought up to date. */
+  private async changePlugin<T extends object>(where: 'workspace' | 'app', change: (dir: string) => Promise<{ message: string } & T>, failed: T): Promise<UninstallResult & T> {
+    try {
+      const r = await change(this.pluginDir(where));
+      await this.onFilesChanged(new Set(), new Set(), true, false, true);
+      return { ok: true, ...r };
+    } catch (e) {
+      return { ok: false, message: (e as Error).message, ...failed };
+    }
+  }
+
+  private async installedIn(dir: string, folder: string): Promise<InstalledPlugin> {
+    const i = (await listInstalled(dir)).find((x) => x.folder === folder);
+    if (!i) throw new Error('That plugin is not installed.');
+    return i;
+  }
+
+  async pluginSwitch(folder: string, where: 'workspace' | 'app', on: boolean): Promise<UninstallResult> {
+    return this.changePlugin(where, async (dir) => {
+      const { name } = (await this.installedIn(dir, folder)).record;
+      const others = await switchPlugin(dir, folder, on);
+      return { message: `“${name}” is ${on ? 'on' : 'off'}.${others.length > 0 ? ` ${others.map((o) => `“${o}”`).join(' and ')} is off: only one of them can be on.` : ''}` };
+    }, {});
+  }
+
+  async pluginCopy(folder: string, where: 'workspace' | 'app'): Promise<UninstallResult & { folder: string | null }> {
+    return this.changePlugin<{ folder: string | null }>(where, async (dir) => {
+      const c = await copyPlugin(dir, folder, () => this.pluginExisting(where));
+      return { folder: c.folder, message: `“${c.name}” is yours to change. It is used in place of the original, which is off.` };
+    }, { folder: null });
+  }
+
+  async pluginMove(folder: string, where: 'workspace' | 'app'): Promise<UninstallResult> {
+    return this.changePlugin(where, async (dir) => {
+      const { record } = await this.installedIn(dir, folder);
+      const to = where === 'app' ? 'workspace' : 'app';
+      if (record.pages.length > 0) throw new Error('Its pages are in this workspace, so it stays here.');
+      await movePlugin(dir, folder, this.pluginDir(to), to);
+      return { message: to === 'app' ? `“${record.name}” is now in every workspace on this computer.` : `“${record.name}” is now only in this workspace.` };
+    }, {});
+  }
+
+  async pluginGoBack(folder: string, where: 'workspace' | 'app'): Promise<UninstallResult & { from: string | null }> {
+    return this.changePlugin<{ from: string | null }>(where, async (dir) => {
+      const { name } = (await this.installedIn(dir, folder)).record;
+      const r = await goBack(dir, folder);
+      return { from: r.from, message: `“${name}” is version ${r.to} again.` };
+    }, { from: null });
   }
 
   async automationPluginAsk(ruleId: string, p: string, text: string, selection: boolean, answers: Record<string, unknown> | null = null): Promise<PluginAsk[]> {

@@ -4,7 +4,7 @@ order: 2
 
 # Making a plugin
 
-A **plugin** is one folder (or one `.cnplugin` file, which is that folder as a zip) that adds several things at once: automations, definitions (properties, saved searches, relations), export styles, templates, a starter page, pictures. A person adds it through **Plugins → All plugins… → Add from file…**, sees what it does before it goes in, answers its setup questions, and can take it out again in one step.
+A **plugin** is one folder (or one `.cnplugin` file, which is that folder as a zip) that adds several things at once: automations, definitions (properties, saved searches, relations), export styles, templates, a starter page, pictures. A person adds it through **Plugins → Browse plugins… → Add from file…**, sees what it does before it goes in, answers its setup questions, and can take it out again in one step.
 
 Everything below is also what the app does for you when you add loose files: it makes a plugin of them.
 
@@ -92,7 +92,7 @@ When an answer is used both in a page's path and in another file, the person is 
 
 ## A page in Preferences
 
-`setup:` asks once, when the plugin is added. `settings:` is for what a person may want to change later: the plugin gets a page of its own in **Preferences**, under *Plugins*, and a **Settings…** button in **Plugins → All plugins…**.
+`setup:` asks once, when the plugin is added. `settings:` is for what a person may want to change later: the plugin gets a page of its own in **Preferences**, under *Plugins*, and a settings button in the Plugins window.
 
 ```yaml
 settings:
@@ -130,16 +130,11 @@ What is chosen is kept in `settings.yaml` in the plugin's folder, and only what 
 
 ## Updating
 
-To update a plugin, **add the new version the same way**: drop the new folder or `.cnplugin` on **Add a Plugin**. The window sees that a plugin with the same `id` is installed, shows what would change in each file, and says **Update**. The version number can be higher, the same or lower; the window says which.
+People who installed a plugin from the store get its updates there (see [Updating plugins](menu.md#updating-plugins)). For a plugin from a file, **add the new version the same way**: drop the new folder or `.cnplugin` on **Add a Plugin**. The window sees that a plugin with the same `id` is installed and says **Update**. The version number can be higher, the same or lower; the window says which.
 
-For each file of the plugin:
+A plugin is always one version as a whole. The new version takes the place of the old one in one step, with every file it has; a file of the plugin that a person changed goes on in a copy of their own. The version before is kept in `plugins/.previous/`, so they can go back.
 
-- one you **have not edited** is replaced by the new version;
-- one you **have edited** stays as you made it, and the new version of it is put in the plugin folder's `base/` so you can compare;
-- a file the new version **adds** is added, and one it **no longer has** is removed (if you had not edited it);
-- a file you **deleted** stays deleted.
-
-Your setup answers are kept (and shown again, so you can change them), and so are the names a plugin was given when something else had its own. Starter pages are not made again, and pages made from the plugin's templates are not changed. If anything goes wrong while writing, the old version is put back exactly as it was.
+Your setup answers are kept, and so are the names a plugin was given when something else had its own. Starter pages are not made again, and pages made from the plugin's templates are not changed.
 
 A `styles/` file may also hold `presentation-themes:` (and `presentation-rules:`) instead of export styles; it is kept as written.
 

@@ -113,6 +113,7 @@ export const folderKind = (name) => PLUGIN_PART.exec(name)?.[1] ?? folderOf(name
 /** The marks of an installed plugin's folder: what the package said (`plugin.yaml`) and what the app wrote when it was done (`.installed.json`). */
 export const PLUGIN_MANIFEST = 'plugin.yaml';
 export const PLUGIN_RECORD = '.installed.json';
+const PLUGIN_OFF = '.off';
 
 /** Files in the folder that are not settings. */
 const NOT_CONFIG = new Set(['state.yaml', 'state.yml']);
@@ -246,7 +247,7 @@ const byName = (a, b) => a.toLowerCase().localeCompare(b.toLowerCase());
 /**
  * The settings files of the `plugins/` and `styles/` folders of a settings folder, as paths relative to it, in reading order.
  * `list(rel)` gives the entries of a folder, `has(rel)` says whether a file is there. An installed plugin (a folder with a
- * `.installed.json`) is read from its `automations/`, `definitions/` and `styles/` folders only; a folder with a `plugin.yaml` but
+ * `.installed.json`) is read from its `automations/`, `definitions/` and `styles/` folders only, and not at all while it holds a `.off` file; a folder with a `plugin.yaml` but
  * no record was not finished (or was never installed) and is left alone; any other folder is read as before (YAML files, a few
  * levels down).
  */
@@ -260,6 +261,7 @@ function layerFiles(list, has) {
         const sub = `${rel}/${e.name}`;
         if (depth === 1 && has(`${sub}/${PLUGIN_MANIFEST}`) && !has(`${sub}/${PLUGIN_RECORD}`)) continue; // not installed (yet)
         if (depth === 1 && has(`${sub}/${PLUGIN_RECORD}`)) {
+          if (has(`${sub}/${PLUGIN_OFF}`)) continue; // switched off
           for (const part of ['automations', 'definitions', 'styles']) for (const f of sorted(`${sub}/${part}`)) if (f.isFile() && isYaml(f.name)) out.push(`${sub}/${part}/${f.name}`);
           continue;
         }
@@ -287,7 +289,7 @@ async function collectLayer(dir) {
   await need('plugins', 1);
   cache.set('styles', await ls('styles'));
   const marks = new Set();
-  for (const [rel, ents] of cache) for (const e of ents) if (e.isFile() && (e.name === PLUGIN_MANIFEST || e.name === PLUGIN_RECORD)) marks.add(`${rel}/${e.name}`);
+  for (const [rel, ents] of cache) for (const e of ents) if (e.isFile() && (e.name === PLUGIN_MANIFEST || e.name === PLUGIN_RECORD || e.name === PLUGIN_OFF)) marks.add(`${rel}/${e.name}`);
   for (const part of ['automations', 'definitions', 'styles']) {
     for (const [rel] of [...cache]) if (/^plugins\/[^/]+$/.test(rel) && marks.has(`${rel}/${PLUGIN_RECORD}`)) cache.set(`${rel}/${part}`, await ls(`${rel}/${part}`));
   }

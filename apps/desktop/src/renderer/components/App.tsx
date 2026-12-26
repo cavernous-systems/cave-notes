@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Controller } from '../controller';
-import { DialogHost, PermissionHost } from './Dialogs';
+import { DialogHost, PermissionHost, Switch } from './Dialogs';
 import { EditorPane } from './EditorPane';
 import { narrow, sidebarFit, viewportWidth } from '../layout';
 import { HeaderBar } from './HeaderBar';
@@ -55,6 +55,35 @@ function Resizer({ ctl, side }: { ctl: Controller; side: 'left' | 'right' }): JS
   );
 }
 
+/** The home screen of a new installation: what the app may do by itself. Nothing is changed until Done; leaving it keeps it all off, except updates of the app. */
+function Setup({ ctl }: { ctl: Controller }): JSX.Element {
+  const [a, setA] = useState({ appUpdates: true, pluginUpdates: false, js: false, programs: false });
+  const set = (k: keyof typeof a) => (v: boolean): void => setA({ ...a, [k]: v });
+  return (
+    <div class="welcome">
+      <div class="status-page setup">
+        <Icon name="cave" size={72} class="status-icon" />
+        <h1>Welcome to Cave Notes</h1>
+        <p>Choose what it may do by itself. You can change all of this later in Preferences.</p>
+        <section>
+          <h3 class="look-h">Updates</h3>
+          {ctl.caps.appUpdates && <Switch label="Update Cave Notes automatically" hint="Looks for a new version about once a day." checked={a.appUpdates} onChange={set('appUpdates')} />}
+          <Switch label="Update plugins automatically" hint="Looks in the plugin store once a day. An update that wants to do something new asks you first." checked={a.pluginUpdates} onChange={set('pluginUpdates')} />
+        </section>
+        <section>
+          <h3 class="look-h">Permissions for plugins and automations</h3>
+          {ctl.caps.scriptRules && <Switch label="Run JavaScript" hint="Some plugins need it. Scripts can change the page they work on, and nothing else." checked={a.js} onChange={set('js')} />}
+          {ctl.caps.shell && <Switch label="Run programs on this computer" hint="Few plugins need it. Each program still asks you first." checked={a.programs} onChange={set('programs')} />}
+        </section>
+        <div class="dialog-actions">
+          <button type="button" class="pill-button large" onClick={() => void ctl.finishSetup(null)}>Skip</button>
+          <button type="button" class="pill-button suggested large" onClick={() => void ctl.finishSetup(a)}>Done</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Welcome({ ctl }: { ctl: Controller }): JSX.Element {
   const recent = ctl.workspaceChoices();
   return (
@@ -101,6 +130,16 @@ export function App({ ctl }: { ctl: Controller }): JSX.Element {
   const showRight = isNarrow ? false : fit.right;
 
   useEffect(() => watchScrollShadows(), []);
+  // a workspace was opened instead of answering the setup screen: that is leaving it
+  useEffect(() => {
+    if (ws && !ws.docs && !s.setupDone) void ctl.finishSetup(null);
+  }, [ws?.root, s.setupDone]);
+  // plugin updates that come by themselves (when they are on): soon after a workspace opens, then hourly to see if a day has passed
+  useEffect(() => {
+    const first = setTimeout(() => void ctl.pluginTick(), 5000);
+    const every = setInterval(() => void ctl.pluginTick(), 60 * 60_000);
+    return () => { clearTimeout(first); clearInterval(every); };
+  }, [ws?.root]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       const mod = e.ctrlKey || e.metaKey;
@@ -180,7 +219,7 @@ export function App({ ctl }: { ctl: Controller }): JSX.Element {
           </main>
         </div>
       ) : !ws ? (
-        <Welcome ctl={ctl} />
+        ctl.caps.windows && !s.setupDone ? <Setup ctl={ctl} /> : <Welcome ctl={ctl} />
       ) : (
         <div class="panes">
           {isNarrow && s.showLeft && !ctl.activeSingle.value && <div class="scrim" onClick={() => ctl.toggleLeft()} />}

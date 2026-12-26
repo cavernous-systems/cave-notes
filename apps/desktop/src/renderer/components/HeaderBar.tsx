@@ -23,6 +23,9 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
   const [plug, setPlug] = useState(false);
   const [pres, setPres] = useState(false);
   const root = ws0(ctl);
+  const asked = ctl.pluginsMenu.value;
+  useEffect(() => { if (asked !== null) setPlug(true); }, [asked]);
+  const shut = (): void => { setPlug(false); ctl.pluginsMenu.value = null; };
   useEffect(() => {
     void ctl.refreshPlugins();
   }, [root]);
@@ -86,11 +89,12 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
             <Icon name="history" />
           </button>}
           <div class="menu-anchor">
-            <button class={`icon-button ${plug ? 'active' : ''}`} title="Plugins and automations" aria-label="Plugins" aria-haspopup="menu" aria-expanded={plug} onClick={() => { if (!plug) void ctl.refreshPlugins(); setPlug(!plug); }}>
+            <button class={`icon-button ${plug ? 'active' : ''}`} title="Plugins and automations" aria-label="Plugins" aria-haspopup="menu" aria-expanded={plug} onClick={() => { if (!plug) { void ctl.refreshPlugins(); setPlug(true); } else shut(); }}>
               <Icon name="zap" />
+              {ctl.updatesWaiting.value.size > 0 && <span class="dot" aria-hidden="true" />}
             </button>
-            <Popover open={plug} onClose={() => setPlug(false)}>
-              <PluginsMenu ctl={ctl} close={() => setPlug(false)} />
+            <Popover open={plug} onClose={shut}>
+              <PluginsMenu ctl={ctl} close={shut} />
             </Popover>
           </div>
           {narrow.value && <PhoneTabCount ctl={ctl} />}

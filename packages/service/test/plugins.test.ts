@@ -4,7 +4,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { describe, expect, it } from 'vitest';
 import { readConfig, effectiveSections } from '@cave-notes/core-index/config';
-import { fillPath, fillSetup, listInstalled, packageFromPlain, parsePackage, planInstall, planUpdate, writeUpdate, removeInstalled, writeInstall, type ExistingNames, type PluginPackage } from '../src/plugins';
+import { fillPath, fillSetup, listInstalled, packageFromPlain, parsePackage, planInstall, planUpdate, writeUpdate, removeInstalled, copyPlugin, goBack, isPluginOff, movePlugin, previousVersion, recoverPlugins, switchPlugin, writeInstall, type ExistingNames, type PluginPackage } from '../src/plugins';
 import { findTemplate, listTemplates } from '../src/templates';
 
 const tmp = (): string => fs.mkdtempSync(path.join(os.tmpdir(), 'cn-plugin-'));
@@ -271,8 +271,6 @@ describe('updating an installed plugin', () => {
     'templates/Cash Report.md': '# {{title}}\n',
   };
   delete (V2 as Record<string, string>)['styles/letterhead.yaml'];
-  const dec = (b: Uint8Array): string => new TextDecoder().decode(b);
-
   const install = async (existing: ExistingNames = none()): Promise<{ dir: string; folder: string }> => {
     const dir = path.join(tmp(), '.cave-notes');
     const plan = planInstall(read(FILES), { scope: 'workspace', answers: { folder: 'Tills' }, existing });
@@ -281,51 +279,125 @@ describe('updating an installed plugin', () => {
   };
   const inst = async (dir: string): Promise<Parameters<typeof planUpdate>[1]> => ({ ...(await listInstalled(dir))[0]!, settingsDir: dir });
 
-  it('replaces what was not edited, keeps what was, adds what is new and drops what the plugin dropped', async () => {
+  it('puts the whole new version in place, says what the person had changed, and keeps settings, switch and files of their own', async () => {
     const { dir, folder } = await install();
     const root = path.join(dir, 'plugins', folder);
-    // the person edits the automations file and deletes nothing else
     fs.appendFileSync(path.join(root, 'automations/cash.yaml'), '# my note\n');
+    fs.writeFileSync(path.join(root, 'settings.yaml'), 'a: 1\n');
+    fs.writeFileSync(path.join(root, 'mine.txt'), 'x');
+    await switchPlugin(dir, folder, false);
     const up = await planUpdate(read(V2), await inst(dir), { existing: none() });
     expect(up.direction).toBe('upgrade');
-    expect(up.kept).toEqual(['automations/cash.yaml']);
-    expect(up.replaced.sort()).toEqual(['definitions/cash.yaml']);
+    expect(up.edited).toEqual(['automations/cash.yaml']);
+    expect(up.replaced.sort()).toEqual(['automations/cash.yaml', 'definitions/cash.yaml']);
     expect(up.added).toEqual(['templates/Cash Report.md']);
     expect(up.removed).toEqual(['styles/letterhead.yaml']);
     await writeUpdate(dir, folder, up);
-    expect(fs.readFileSync(path.join(root, 'automations/cash.yaml'), 'utf8')).toContain('# my note');
-    expect(fs.readFileSync(path.join(root, 'automations/cash.yaml'), 'utf8')).not.toContain('id: extra');
-    expect(fs.readFileSync(path.join(root, 'base/automations/cash.yaml'), 'utf8')).toContain('id: extra');
-    expect(fs.readFileSync(path.join(root, 'definitions/cash.yaml'), 'utf8')).toContain('tendered');
+    const rules = fs.readFileSync(path.join(root, 'automations/cash.yaml'), 'utf8');
+    expect(rules).toContain('id: extra');
+    expect(rules).not.toContain('# my note');
     expect(fs.existsSync(path.join(root, 'styles/letterhead.yaml'))).toBe(false);
     expect(fs.existsSync(path.join(root, 'templates/Cash Report.md'))).toBe(true);
+    expect(fs.readFileSync(path.join(root, 'settings.yaml'), 'utf8')).toBe('a: 1\n');
+    expect(fs.existsSync(path.join(root, 'mine.txt'))).toBe(true);
+    expect(await isPluginOff(dir, folder)).toBe(true);
     const rec = (await listInstalled(dir))[0]!.record;
     expect(rec.version).toBe('1.1.0');
     expect(rec.setup.folder).toBe('Tills');
     expect(rec.pages).toHaveLength(1);
-    // the next update still sees the edit as an edit
-    const again = await planUpdate(read({ ...V2, 'plugin.yaml': V2['plugin.yaml'].replace('1.1.0', '1.2.0'), 'automations/cash.yaml': `${V2['automations/cash.yaml']}# v3\n` }), await inst(dir), { existing: none() });
-    expect(again.kept).toEqual(['automations/cash.yaml']);
-  });
-
-  it('replaces an automations file nobody edited (it is written with an owner line, which is part of its fingerprint)', async () => {
-    const { dir, folder } = await install();
-    const up = await planUpdate(read(V2), await inst(dir), { existing: none() });
-    expect(up.replaced).toContain('automations/cash.yaml');
-    expect(up.kept).toEqual([]);
-    await writeUpdate(dir, folder, up);
-    expect(fs.readFileSync(path.join(dir, 'plugins', folder, 'automations/cash.yaml'), 'utf8')).toContain('id: extra');
-  });
-
-  it('leaves what the person deleted deleted, and reports going back or adding the same version', async () => {
-    const { dir, folder } = await install();
-    fs.rmSync(path.join(dir, 'plugins', folder, 'definitions/cash.yaml'));
-    const up = await planUpdate(read(V2), await inst(dir), { existing: none() });
-    expect(up.left).toContain('definitions/cash.yaml');
-    expect(up.writes.some((w) => w.rel === 'definitions/cash.yaml')).toBe(false);
-    expect((await planUpdate(read(FILES), await inst(dir), { existing: none() })).direction).toBe('same');
-    await writeUpdate(dir, folder, up);
+    expect((await planUpdate(read(V2), await inst(dir), { existing: none() })).edited).toEqual([]);
     expect((await planUpdate(read(FILES), await inst(dir), { existing: none() })).direction).toBe('older');
+  });
+
+  it('can go back to the version before, and forward again', async () => {
+    const { dir, folder } = await install();
+    const root = path.join(dir, 'plugins', folder);
+    expect(await previousVersion(dir, folder)).toBeNull();
+    await expect(goBack(dir, folder)).rejects.toThrow('no earlier version');
+    await writeUpdate(dir, folder, await planUpdate(read(V2), await inst(dir), { existing: none() }));
+    fs.writeFileSync(path.join(root, 'settings.yaml'), 'a: 2\n');
+    expect(await goBack(dir, folder)).toEqual({ from: '1.1.0', to: '1.0.0' });
+    expect(fs.existsSync(path.join(root, 'styles/letterhead.yaml'))).toBe(true);
+    expect(fs.readFileSync(path.join(root, 'settings.yaml'), 'utf8')).toBe('a: 2\n');
+    expect(await previousVersion(dir, folder)).toBe('1.1.0');
+    await goBack(dir, folder);
+    expect((await listInstalled(dir)).map((i) => i.record.version)).toEqual(['1.1.0']);
+  });
+
+  it('writes the same files on two computers that update the same synced workspace', async () => {
+    const { dir, folder } = await install();
+    const other = path.join(tmp(), '.cave-notes');
+    fs.cpSync(dir, other, { recursive: true });
+    await writeUpdate(dir, folder, await planUpdate(read(V2), await inst(dir), { existing: none(), now: new Date(1) }));
+    await writeUpdate(other, folder, await planUpdate(read(V2), await inst(other), { existing: none(), now: new Date(2e12) }));
+    const all = (d: string): Record<string, string> => Object.fromEntries((fs.readdirSync(d, { recursive: true, withFileTypes: true }) as fs.Dirent[]).filter((e) => e.isFile()).map((e) => [path.relative(d, path.join(e.parentPath, e.name)), fs.readFileSync(path.join(e.parentPath, e.name), 'utf8')]));
+    expect(all(other)).toEqual(all(dir));
+  });
+
+  it('after a cut in the middle of the swap, brings back the version that worked', async () => {
+    const { dir, folder } = await install();
+    const plugins = path.join(dir, 'plugins');
+    fs.renameSync(path.join(plugins, folder), path.join(plugins, `.old-${folder}`)); // the power went here
+    fs.mkdirSync(path.join(plugins, `.new-${folder}`));
+    await recoverPlugins(dir); // just now: it may be another window at work
+    expect(await listInstalled(dir)).toEqual([]);
+    const real = Date.now;
+    Date.now = () => real() + 3600_000;
+    try {
+      await recoverPlugins(dir);
+    } finally {
+      Date.now = real;
+    }
+    expect((await listInstalled(dir)).map((i) => i.record.version)).toEqual(['1.0.0']);
+    expect(fs.readdirSync(plugins)).toEqual([folder]);
+  });
+
+  it('refuses to update what another window changed meanwhile, and one that is being changed', async () => {
+    const { dir, folder } = await install();
+    const up = await planUpdate(read(V2), await inst(dir), { existing: none() });
+    await writeUpdate(dir, folder, up);
+    await expect(writeUpdate(dir, folder, up)).rejects.toThrow('changed in the meantime');
+    fs.mkdirSync(path.join(dir, 'plugins', `.lock-${folder}`));
+    await expect(goBack(dir, folder)).rejects.toThrow('another window');
+  });
+
+  it('gives the person a copy with their changes, which takes the plugin’s place and keeps the names in it', async () => {
+    const { dir, folder } = await install();
+    const root = path.join(dir, 'plugins', folder);
+    fs.appendFileSync(path.join(root, 'automations/cash.yaml'), '# my note\n');
+    fs.rmSync(path.join(root, 'styles/letterhead.yaml'));
+    const c = await copyPlugin(dir, folder, async () => none({ folders: new Map([[folder, 'cash-collection']]) }));
+    expect(c.name).toBe('Cash Collection (my copy)');
+    expect(await isPluginOff(dir, folder)).toBe(true);
+    expect(await isPluginOff(dir, c.folder)).toBe(false);
+    const mine = fs.readFileSync(path.join(dir, 'plugins', c.folder, 'automations/cash.yaml'), 'utf8');
+    expect(mine).toContain('# my note');
+    expect(mine.match(/# installed by/g)).toHaveLength(1);
+    expect(fs.existsSync(path.join(dir, 'plugins', c.folder, 'styles'))).toBe(false);
+    const rec = (await listInstalled(dir)).find((i) => i.folder === c.folder)!.record;
+    expect([rec.plugin, rec.copyOf]).toEqual(['cash-collection-copy', 'cash-collection']);
+    // each rule is read once, from the copy
+    expect(effectiveSections(await readConfig(dir)).sections.rules.map((r: { id: string }) => r.id)).toEqual(['record-deposit', 'weekly']);
+    expect((await listTemplates(path.dirname(dir), null)).map((t) => t.plugin)).toEqual([c.folder]);
+    // only one of them can be on
+    expect(await switchPlugin(dir, folder, true)).toEqual(['Cash Collection (my copy)']);
+    expect(await isPluginOff(dir, c.folder)).toBe(true);
+    // a second copy gets another name
+    expect((await copyPlugin(dir, folder, async () => none())).name).toBe('Cash Collection (my copy 2)');
+  });
+
+  it('moves to another place with its settings', async () => {
+    const { dir, folder } = await install();
+    const app = path.join(tmp(), 'app', '.cave-notes');
+    fs.writeFileSync(path.join(dir, 'plugins', folder, 'settings.yaml'), 'a: 1\n');
+    await movePlugin(dir, folder, app, 'app');
+    expect(await listInstalled(dir)).toEqual([]);
+    expect((await listInstalled(app)).map((i) => i.record.scope)).toEqual(['app']);
+    expect(fs.existsSync(path.join(app, 'plugins', folder, 'settings.yaml'))).toBe(true);
+    await movePlugin(app, folder, dir, 'workspace');
+    fs.cpSync(path.join(dir, 'plugins'), path.join(app, 'plugins'), { recursive: true });
+    await expect(movePlugin(dir, folder, app, 'app')).rejects.toThrow('installed there already');
+    expect(await listInstalled(dir)).toHaveLength(1);
   });
 
   it('keeps the names it was given when something else had its own', async () => {
@@ -350,6 +422,6 @@ describe('updating an installed plugin', () => {
     await expect(writeUpdate(dir, folder, up, { failAfter: 4 })).rejects.toThrow('simulated');
     expect(snapshot()).toEqual(before);
     expect(fs.existsSync(path.join(root, 'templates/Cash Report.md'))).toBe(false);
-    void dec;
+    expect(fs.readdirSync(path.join(dir, 'plugins'))).toEqual([folder]);
   });
 });

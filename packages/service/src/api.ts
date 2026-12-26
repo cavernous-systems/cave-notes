@@ -556,6 +556,14 @@ export interface WorkerApi {
   /** Change some of its settings; null puts every one back to its default. */
   setPluginSettings(folder: string, where: 'workspace' | 'app', values: Record<string, string | number | boolean> | null): Promise<{ ok: true; page: PluginSettingsPage } | { ok: false; error: string }>;
   pluginRemove(folder: string, scope: 'workspace' | 'app'): Promise<UninstallResult>;
+  /** Switch an installed plugin on or off as a whole. */
+  pluginSwitch(folder: string, where: 'workspace' | 'app', on: boolean): Promise<UninstallResult>;
+  /** Make the person a copy of an installed plugin to change; it takes the plugin's place. */
+  pluginCopy(folder: string, where: 'workspace' | 'app'): Promise<UninstallResult & { folder: string | null }>;
+  /** Move an installed plugin to the other place (the workspace, or the whole app). */
+  pluginMove(folder: string, where: 'workspace' | 'app'): Promise<UninstallResult>;
+  /** Put back the version from before the last update. */
+  pluginGoBack(folder: string, where: 'workspace' | 'app'): Promise<UninstallResult & { from: string | null }>;
   /**
    * Run a plugin on `text` (the selection, or the whole page when `selection` is false) with the answers to its questions.
    * Nothing is written: the changed text comes back for the window to put into the editor.
@@ -872,6 +880,14 @@ export interface Settings {
   dictionary: string[];
   /** plugins turned off on this computer (from their dialogs), as `workspace folder|rule id`; they stay in the Plugins menu, dimmed, until turned on again */
   disabledPlugins: string[];
+  /** update the plugins of the store by themselves (off unless switched on; this computer only) */
+  pluginUpdates: boolean;
+  /** versions not to update to by itself, as `id@version`: the person went back from them */
+  pluginHold: string[];
+  /** the last plugin updates on this computer, newest first */
+  pluginNews: Array<{ id: string; name: string; from: string; to: string; at: number }>;
+  /** the setup screen was answered or left (a new installation starts with it) */
+  setupDone: boolean;
   /** plugin messages the person chose to hide (from the “⋯” menu on the message), as `workspace folder|rule id|ran` or `…|failed`; they can be shown again under Plugins */
   mutedToasts: string[];
   /** automation rules switched off on this computer (from the history window), as `workspace folder|rule id`; the rules file is not changed */
@@ -1034,7 +1050,8 @@ export interface MainApi {
   /** Read what was chosen (a `.cnplugin`, a zip, a folder, or loose files) as the files of a plugin package. Nothing is written. */
   readPluginSource(sources: string[]): Promise<{ ok: true; files: Record<string, Uint8Array>; label: string } | { ok: false; error: string }>;
   /** The plugins of the store: checked by the makers of Cave Notes and listed in their repository. Asks the network. */
-  pluginStore(): Promise<{ ok: true; plugins: StorePlugin[] } | { ok: false; error: string }>;
+  /** `daily`: a list read in the last 24 hours will do. */
+  pluginStore(daily?: boolean): Promise<{ ok: true; plugins: StorePlugin[] } | { ok: false; error: string }>;
   /** One plugin of the store, downloaded and checked against the list. Nothing is written. */
   pluginStorePackage(id: string): Promise<{ ok: true; files: Record<string, Uint8Array>; label: string } | { ok: false; error: string }>;
   /** The logs there are now (the application log, and the automation log of each open workspace) and the folder that holds the application log. */
@@ -1272,7 +1289,7 @@ export const WORKER_METHODS = [
   'planMove', 'applyPlan', 'undoLast', 'lastMove', 'deleteInfo', 'afterDelete', 'pageInfo', 'links', 'backlinks',
   'resolveLink', 'suggestPages', 'findPagePaths', 'getInheritedExportStyles', 'search', 'replaceFind', 'replaceApply', 'attributeKeys', 'attributeValues', 'queryView', 'queryData', 'listDataFiles', 'setDataCell', 'addDataRecord', 'deleteDataRecord', 'restoreData', 'evaluateData', 'readDataText', 'savedQueries', 'saveQuery', 'setAttribute', 'setFileAttributes', 'moveFile', 'mergeTemplateInto', 'templateAttributes', 'editRelation', 'relationCandidates', 'setPageTitle', 'stats', 'getState', 'setState',
   'absolutePath', 'importFile', 'saveImage', 'saveDataFile', 'fileInPage', 'importExternal', 'setSyncOptions', 'mergeConflictCopies', 'historyList', 'historyRead', 'snapshot', 'historyTexts',
-  'automationStatus', 'automationSetOff', 'automationRulesFor', 'automationLog', 'automationRun', 'automationButton', 'automationButtonAsk', 'automationRulesResult', 'automationPlugins', 'uninstallPlugin', 'pluginPreview', 'pluginInstall', 'pluginsInstalled', 'pluginSettings', 'setPluginSettings', 'pluginRemove', 'automationPluginAsk', 'automationPlugin', 'automationReload',
+  'automationStatus', 'automationSetOff', 'automationRulesFor', 'automationLog', 'automationRun', 'automationButton', 'automationButtonAsk', 'automationRulesResult', 'automationPlugins', 'uninstallPlugin', 'pluginPreview', 'pluginInstall', 'pluginsInstalled', 'pluginSettings', 'setPluginSettings', 'pluginRemove', 'pluginSwitch', 'pluginCopy', 'pluginMove', 'pluginGoBack', 'automationPluginAsk', 'automationPlugin', 'automationReload',
 ] as const satisfies ReadonlyArray<keyof WorkerApi>;
 
 /** One question of a plugin (`ask:` of a rule). */
@@ -1378,10 +1395,10 @@ export type PluginPreview =
         direction: 'upgrade' | 'same' | 'older';
         where: 'workspace' | 'app';
         replaced: string[];
-        kept: string[];
         added: string[];
         removed: string[];
-        left: string[];
+        /** what the person changed: their version is kept as a plugin of their own */
+        edited: string[];
         /** what the new version can do that the installed one cannot (running programs, JavaScript, adding automations) */
         gains: Array<{ kind: string; text: string }>;
       } | null;
@@ -1404,6 +1421,24 @@ export interface InstalledPluginInfo {
   installed: string;
   /** it has a page in Preferences */
   hasSettings?: boolean;
+  description: string;
+  author: string | null;
+  readme: string | null;
+  /** where its maker lets it go */
+  scopes: Array<'workspace' | 'app' | 'shared'>;
+  /** switched off as a whole: nothing of it is read */
+  off: boolean;
+  /** the person changed or deleted some of its files */
+  edited: boolean;
+  /** the person's own copy: the id of the plugin it was made from */
+  copyOf?: string;
+  /** the version before the last update, when there is a way back to it */
+  previous: string | null;
+  /** its automations: `menu` ones are in the Plugins menu, `auto` ones start by themselves */
+  rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }>;
+  can: Array<{ kind: string; text: string; warn?: boolean }>;
+  /** it can be moved between the workspace and the whole app */
+  movable: boolean;
 }
 
 /** A plugin's page in Preferences. */

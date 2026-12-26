@@ -98,3 +98,12 @@ describe('templates of the app', () => {
     expect((await listTemplates(root, null)).map((t) => t.name)).toEqual(['Meeting']);
   });
 });
+
+describe('the settings of a new installation', () => {
+  it('keep everything off until the setup screen is answered, except updates of the app; an older settings file is set up already', async () => {
+    const { DEFAULT_SETTINGS, normalizeSettings } = await import('../src/settings');
+    expect(DEFAULT_SETTINGS).toMatchObject({ setupDone: false, updateMode: 'install', pluginUpdates: false, automationJs: false, automationShell: false });
+    expect(normalizeSettings({ theme: 'dark' })).toMatchObject({ setupDone: true, pluginUpdates: false });
+    expect(normalizeSettings({ setupDone: false }).setupDone).toBe(false);
+  });
+});

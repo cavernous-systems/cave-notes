@@ -37,6 +37,11 @@ module.exports = async ({ win, app }) => {
     fs.writeFileSync(path.join(dir, 'plugin.yaml'), 'plugin:\n  id: marks\n  name: Margin marks\n  version: 1.0.0\n  description: Puts a mark before the text.\nautomations:\n  - automations/a.yaml\nsettings:\n  about: { type: info, label: "Used by Mark in the Plugins menu." }\n  mark: { type: text, label: Mark, default: "> " }\n  times: { type: number, label: "How many", hint: "One is usual.", default: 1, min: 1, max: 5 }\n  where: { type: select, label: Where, options: [before, after] }\n  loud: { type: boolean, label: "Say so when it is done", hint: "A short message." }\n');
     fs.writeFileSync(path.join(dir, 'automations/a.yaml'), 'rules:\n  - id: marks\n    on: { plugin: "Mark" }\n    ask:\n      m: { type: info, label: "${settings.mark}|${settings.times}|${settings.where}|${settings.loud}" }\n    do:\n      - log: x\n');
     fs.writeFileSync(path.join(dir, '.installed.json'), JSON.stringify({ plugin: 'marks', name: 'Margin marks', version: '1.0.0', scope: 'workspace', installed: '2026-12-15T00:00:00Z', updated: '2026-12-15T00:00:00Z', renamed: {}, answers: {}, items: [], pages: [] }));
+    // and one of the whole app
+    const app = path.join(await js(`window.__cave.main.appConfigFolder()`), 'plugins/Estimate page count');
+    fs.cpSync(path.join(__dirname, '../test/fixtures/plugins/Estimate page count'), app, { recursive: true });
+    fs.writeFileSync(path.join(app, '.installed.json'), JSON.stringify({ plugin: 'estimate-page-count', name: 'Estimate page count', version: '1.1.0', scope: 'app', installed: '2026-12-15T00:00:00Z', updated: '2026-12-15T00:00:00Z', setup: {}, items: [{ kind: 'automations', path: 'automations/estimate-page-count.yaml' }], pages: [] }));
+    await js(`window.__cave.refreshPlugins()`);
     await js(`window.__cave.ws.automationReload()`);
     const label = () => js(`window.__cave.ws.automationPluginAsk('marks', 'Home.md', '', false).then((a) => a[0].label)`);
     check((await label()) === '> |1|before|false', 'its rule reads the defaults');
@@ -54,10 +59,10 @@ module.exports = async ({ win, app }) => {
     check(/at 500 words per page/.test(await js(`window.__cave.ws.automationPluginAsk('estimate-page-count', 'Home.md', 'a b', false).then((a) => a[0].label)`)), 'the page count uses the number at once');
     await js(`window.__cave.closeDialog()`);
 
-    // the button in All plugins… leads to the page of a workspace's plugin
-    await js(`window.__cave.dialog.value = { kind: 'plugins' }`);
-    await waitFor(`[...document.querySelectorAll('.plugin-row')].some((r) => r.innerText.includes('Margin marks') && r.innerText.includes('Settings'))`, 'the Settings button');
-    await js(`[...[...document.querySelectorAll('.plugin-row')].find((r) => r.innerText.includes('Margin marks') && r.innerText.includes('Settings')).querySelectorAll('button')].find((b) => b.innerText === 'Settings…').click()`);
+    // the button in the Plugins window leads to the page of a workspace's plugin
+    await js(`window.__cave.openPlugins('installed')`);
+    await waitFor(`document.querySelector('[aria-label="Settings of Margin marks"]')`, 'the Settings button');
+    await js(`document.querySelector('[aria-label="Settings of Margin marks"]').click()`);
     await waitFor(`document.querySelector('.plugin-settings h3')?.textContent === 'Margin marks'`, 'the page of the workspace plugin');
     check((await js(`document.querySelector('.pref-tabs .on').innerText`)) === 'Workspace Preferences', 'it is under Workspace Preferences');
     await type('.plugin-settings input[type=number]', '9');
