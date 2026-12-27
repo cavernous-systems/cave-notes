@@ -110,4 +110,84 @@ describe('the shared window on the Android deps', () => {
       console.error = orig;
     }
   }, 60_000);
+
+  it('installs from the plugin store, updates, goes back, and says that scripts do not run here', async () => {
+    const { createHash, webcrypto } = await import('node:crypto');
+    const { zipFiles } = await import('../../desktop/src/main/zip');
+    const { DecompressionStream: Inflate } = await import('node:stream/web');
+    const { Blob: NodeBlob } = await import('node:buffer');
+    // (jsdom has none of these; the WebView does)
+    if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto);
+    vi.stubGlobal('DecompressionStream', Inflate);
+    vi.stubGlobal('Blob', NodeBlob);
+    const files: Record<string, Buffer> = {};
+    const entries: unknown[] = [];
+    const offer = (id: string, version: string, action: string, needs: string[] = []): void => {
+      const data = zipFiles([
+        { name: 'plugin.yaml', data: Buffer.from(`plugin:\n  id: ${id}\n  name: ${id}\n  version: ${version}\n  description: Does ${id}.\n  scopes: [app, workspace]\nautomations: [automations/a.yaml]\n`) },
+        { name: 'automations/a.yaml', data: Buffer.from(`rules:\n  - id: ${id}\n    on: { menu: "${id}" }\n    do:\n      - ${action}\n`) },
+      ]);
+      const file = `dist/${id}-${version}.cnplugin`;
+      files[file] = data;
+      const at = entries.findIndex((e) => (e as { id: string }).id === id);
+      if (at >= 0) entries.splice(at, 1);
+      entries.push({ id, name: id, version, description: 'x', file, sha256: createHash('sha256').update(data).digest('hex'), needs, changes: [{ version, text: `- New in ${version}.` }] });
+    };
+    const shout = (to: string): string => `transform_text: { steps: [ { regex: { find: "hello", replace: "${to}" } } ] }`;
+    offer('shout', '1.0.0', shout('HELLO'));
+    offer('script', '1.0.0', 'run_js: { code: "return text" }', ['javascript']);
+    const plain = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (!String(url).includes('cave-notes-plugins')) return plain(url);
+      const rel = String(url).split('/main/')[1]!;
+      const body = rel === 'index.json' ? Buffer.from(JSON.stringify({ format: 1, plugins: entries })) : files[rel];
+      return { ok: !!body, status: body ? 200 : 404, arrayBuffer: async () => new Uint8Array(body ?? []).buffer };
+    });
+    const { createAndroidDeps } = await import('../src/androidApp');
+    const { Controller } = await import('../../desktop/src/renderer/controller');
+    const { deps } = await createAndroidDeps();
+    const ctl = new Controller(deps);
+    await ctl.init();
+    await ctl.openFolder(ws);
+    await vi.waitFor(() => expect(ctl.workspace.value?.root).toBe(ws), { timeout: 15_000 });
+    const api = deps.wsFor(ws);
+    const say = async (id: string): Promise<{ text: string; status: string; detail: string }> => (await api.automationPlugin(id, 'Home.md', 'hello', false, {}, 0)) as never;
+    expect(ctl.settings.value.pluginUpdates).toBe(false);
+
+    await ctl.loadStore();
+    expect(ctl.storeError.value).toBeNull();
+    expect(ctl.storeList.value!.map((p) => [p.id, ctl.lacksFor(p)])).toEqual([['script', true], ['shout', false]]);
+    expect(await ctl.installFromStore('shout')).toBeNull();
+    expect(ctl.installedPlugins.value.map((p) => [p.id, p.where, p.version])).toEqual([['shout', 'app', '1.0.0']]);
+    expect((await say('shout')).text).toBe('HELLO');
+
+    // a new version comes by itself once that is switched on
+    offer('shout', '1.1.0', shout('HELLO!'));
+    ctl.setPreferences({ pluginUpdates: true });
+    const real = Date.now;
+    Date.now = () => real() + 25 * 3600_000;
+    try {
+      await ctl.pluginTick();
+    } finally {
+      Date.now = real;
+    }
+    expect(ctl.installedPlugins.value.map((p) => [p.version, p.previous])).toEqual([['1.1.0', '1.0.0']]);
+    expect(ctl.settings.value.pluginNews[0]).toMatchObject({ id: 'shout', from: '1.0.0', to: '1.1.0', changes: '**1.1.0**\n\n- New in 1.1.0.' });
+    expect((await say('shout')).text).toBe('HELLO!');
+    await ctl.goBackPlugin(ctl.installedPlugins.value[0]!);
+    expect((await say('shout')).text).toBe('HELLO');
+    expect(ctl.settings.value.pluginHold).toEqual(['shout@1.1.0']);
+    expect(await ctl.movePlugin(ctl.installedPlugins.value[0]!)).toBe('workspace/shout');
+    await ctl.switchPlugin(ctl.installedPlugins.value[0]!, false);
+    expect((await api.automationPlugins()).map((p) => p.id)).toEqual([]);
+
+    // one with a script, as it comes with a synced workspace: it says at once that it cannot run
+    const d = `${ws}/.cave-notes/plugins`;
+    await fsp.mkdir(d, { recursive: true });
+    await fsp.writeFile(`${d}/s.yaml`, 'rules:\n  - id: s\n    on: { menu: S }\n    do: [ { run_js: { code: "return text" } } ]\n');
+    await api.rescan();
+    await vi.waitFor(async () => expect((await api.automationPlugins()).map((p) => p.id)).toEqual(['s']), { timeout: 10_000 });
+    const r = await say('s');
+    expect([r.status, r.detail]).toEqual(['failed', expect.stringContaining('do not run on a phone')]);
+  }, 60_000);
 });

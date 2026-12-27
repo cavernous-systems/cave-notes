@@ -1062,7 +1062,7 @@ export class WorkspaceService implements WorkerApi {
         out.push({
           folder: i.folder, scope: i.record.scope, where, id: i.record.plugin, name: i.record.name, version: i.record.version, installed: i.record.installed,
           ...((await readPluginSettings(dir, i.folder)) ? { hasSettings: true } : {}), ...(i.record.copyOf ? { copyOf: i.record.copyOf } : {}),
-          description: d.description, author: d.author, readme: d.readme, scopes: d.scopes, rules: d.rules, can: d.can,
+          description: d.description, author: d.author, readme: d.readme, icon: d.icon, scopes: d.scopes, rules: d.rules, can: d.can,
           off: await isPluginOff(dir, i.folder), edited: (await editedItems(dir, i)).length > 0, previous: await previousVersion(dir, i.folder),
           movable: other !== null && i.record.scope !== 'shared' && i.record.pages.length === 0 && d.scopes.includes(where === 'app' ? 'workspace' : 'app'),
         });

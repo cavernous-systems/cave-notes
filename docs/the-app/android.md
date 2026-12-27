@@ -54,6 +54,12 @@ Until the background look at what changed has finished, the workspace works as a
 
 Open **Workspaces and tabs…** in the menu, or tap the tab counter at the top. The list at the bottom shows every workspace you have added: tap one to go to it (its tab if it is open, a new tab if not), **Add workspace…** picks another folder, and the ✕ on a row takes it off the list (the folder and its notes are left alone; add the folder again to bring it back). Several workspaces can be open at once, each in its own tab; each one keeps its own search index in memory, so on a big workspace close the tabs you are done with.
 
+## Plugins
+
+The **Plugins** button (⚡) and the [Plugins window](../automation/plugins/menu.md#the-plugins-window) work as on a computer, with the plugin store and its updates. A plugin goes in every workspace on the phone, or in one workspace, from where it syncs with the notes.
+
+A phone does not run **JavaScript** or **programs**. Plugins that need them are marked *Computers only* in the store. One that comes along in a synced workspace is marked *Works on a computer*, and says that it cannot run here when you choose it. Adding a plugin from a file and making your own copy of one need the desktop app.
+
 ## The documentation
 
 **Help → Open the documentation** works on the phone: the pages are inside the app and are shown as a read-only workspace of their own.

@@ -283,7 +283,7 @@ export function normalizeSettings(raw: Partial<Settings>): Settings {
   v.disabledPlugins = cleanDisabledPlugins(raw.disabledPlugins);
   v.pluginUpdates = raw.pluginUpdates === true;
   v.pluginHold = Array.isArray(raw.pluginHold) ? raw.pluginHold.filter((x): x is string => typeof x === 'string' && x.length < 200).slice(-100) : [];
-  v.pluginNews = (Array.isArray(raw.pluginNews) ? raw.pluginNews : []).filter((n) => n && typeof n.id === 'string' && typeof n.name === 'string' && typeof n.from === 'string' && typeof n.to === 'string' && typeof n.at === 'number').slice(0, 30);
+  v.pluginNews = (Array.isArray(raw.pluginNews) ? raw.pluginNews : []).filter((n) => n && typeof n.id === 'string' && typeof n.name === 'string' && typeof n.from === 'string' && typeof n.to === 'string' && typeof n.at === 'number').slice(0, 30).map((n) => ({ id: n.id, name: n.name, from: n.from, to: n.to, at: n.at, ...(typeof n.changes === 'string' ? { changes: n.changes.slice(0, 2000) } : {}) }));
   // a settings file from before the setup screen: that person is set up already
   v.setupDone = typeof raw.setupDone === 'boolean' ? raw.setupDone : Object.keys(raw).length > 0;
   v.mutedToasts = cleanDisabledPlugins(raw.mutedToasts);

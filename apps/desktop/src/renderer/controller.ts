@@ -3983,6 +3983,11 @@ export class Controller {
     return s && newerVersion(s.version, p.version) ? s : null;
   }
 
+  /** Does a plugin of the store need something this device does not have (scripts or programs, on a phone)? */
+  lacksFor(p: StorePlugin): boolean {
+    return (p.needs.includes('javascript') && !this.caps.scriptRules) || (p.needs.includes('programs') && !this.caps.shell);
+  }
+
   /** Updates that wait for the person, with what they ask, by `where/folder`. */
   readonly updatesWaiting = signal<Map<string, string>>(new Map());
 
@@ -4019,7 +4024,7 @@ export class Controller {
         return null;
       }
       const js = p.ok && p.can.some((c) => c.kind === 'runs-js');
-      if (js && !this.settings.value.automationJs) await this.allowJs();
+      if (js && this.caps.scriptRules && !this.settings.value.automationJs) await this.allowJs();
       const r = await this.installPlugin({ files, scope });
       return r.ok ? null : r.message;
     } catch (e) {
@@ -4050,7 +4055,8 @@ export class Controller {
       if (r.message.includes('was kept as')) this.toast(r.message);
       else if (!alone) this.toast(r.message);
       else this.logActivity({ text: r.message });
-      if (pre.ok) this.setPreferences({ pluginNews: [{ id: p.id, name: p.name, from: p.version, to: pre.version, at: Date.now() }, ...this.settings.value.pluginNews.filter((n) => n.id !== p.id)].slice(0, 30) });
+      const changes = (this.storeList.value?.find((x) => x.id === p.id)?.changes ?? []).filter((c) => newerVersion(c.version, p.version) && pre.ok && !newerVersion(c.version, pre.version)).map((c) => `**${c.version}**\n\n${c.text}`).join('\n\n').slice(0, 2000);
+      if (pre.ok) this.setPreferences({ pluginNews: [{ id: p.id, name: p.name, from: p.version, to: pre.version, at: Date.now(), ...(changes ? { changes } : {}) }, ...this.settings.value.pluginNews.filter((n) => n.id !== p.id)].slice(0, 30) });
       return 'done';
     } catch (e) {
       return { failed: explain(e) };
@@ -4088,7 +4094,7 @@ export class Controller {
    * has passed (the list is read from the store at most once a day). A version the person went back from is left alone.
    */
   async pluginTick(): Promise<void> {
-    if (!this.settings.value.pluginUpdates || !this.caps.windows || this.updatingPlugins || !this.workspace.value || this.workspace.value.docs) return;
+    if (!this.settings.value.pluginUpdates || !this.caps.pluginStore || this.updatingPlugins || !this.workspace.value || this.workspace.value.docs) return;
     this.updatingPlugins = true;
     try {
       await this.loadStore(true);

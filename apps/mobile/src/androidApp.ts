@@ -9,6 +9,8 @@ import { promoteFolder, removeWorkspace, workspaceStatus } from '@cave-notes/ser
 import { DESKTOP_CAPABILITIES, type Capabilities, type EventMap, type MainApi, type WorkerApi } from '@cave-notes/service/api';
 import { capabilitiesOf, CaveError, partialMainApi, type Deps } from '../../desktop/src/renderer/bridge';
 import { AndroidSettings } from './androidSettings';
+import { PluginStore } from '@cave-notes/service/pluginStore';
+import { sha256Hex, unpackZip } from '@cave-notes/service/webZip';
 import { AndroidUpdater } from './androidUpdate';
 import { CaveFs, pluginBusy } from './caveFs';
 import { withTimeout } from './timeout';
@@ -23,6 +25,7 @@ export const ANDROID_CAPABILITIES: Capabilities = {
   keyboardAndMouse: false,
   softKeyboard: true,
   quickOpen: true, // the last page opens as plain text at once (see Controller.quickOpen)
+  pluginStore: true, // the store of the desktop app; plugins with scripts or programs do not run here
   appUpdates: true, // looks for a newer APK and opens its download (see androidUpdate.ts)
 } as unknown as Capabilities;
 
@@ -111,7 +114,13 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
       init: { wasmBinary: wasm.slice(), host: { hostname: settings.get().deviceName || 'Android', homedir: '/storage/emulated/0', tmpdir: paths.cache, cpuCount: navigator.hardwareConcurrency }, logLevel: 'info', logTag: `ws:${root.split('/').pop() ?? ''}`, logToHost: true },
     });
     host.onLog((line) => plog.raw(line));
-    host.onEvent((event, payload) => emit(event, payload, root));
+    host.onEvent((event, payload) => {
+      // a rule's script or program: a phone runs neither, so the rule is told at once (it would wait ten minutes for a person)
+      const id = (payload as { id?: string } | null)?.id ?? '';
+      if (event === 'automation:js') return void host.api.automationJsResult(id, { allowed: false, reason: 'scripts do not run on a phone' }).catch(() => undefined);
+      if (event === 'automation:shell') return void host.api.automationShellResult(id, { code: -1, denied: true, reason: 'programs do not run on a phone' }).catch(() => undefined);
+      emit(event, payload, root);
+    });
     await step(`start the service worker for ${root.split('/').pop()}`, () => host.ready);
     return host;
   };
@@ -126,6 +135,9 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
       end(`failed: ${(e as Error).message}; listed folder by folder instead`);
     }
   };
+
+  /** What is the same in every workspace of this phone: the plugins installed for the whole app. */
+  const appConfigDir = `${paths.files}/app-config/.cave-notes`;
 
   /** The documentation: written out from the app's bundle as a folder of its own, shown as a read-only workspace. */
   const docsDir = `${paths.files}/docs`;
@@ -162,6 +174,7 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
               if (!saved) await prime(root, 'open');
               const info = await target.openWorkspace(given, root === docsDir ? ({ docs: true, dataDir, notes: { exts: ['.md'], create: '.md' }, firstDay: settings.get().firstDayOfWeek } as never) : ({
                 dataDir,
+                appConfigDir,
                 notes: { exts: settings.get().noteExts, create: settings.get().noteCreate },
                 deviceName: settings.get().deviceName,
                 firstDay: settings.get().firstDayOfWeek,
@@ -201,6 +214,8 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
     }) as WorkerApi;
   };
 
+  const store = new PluginStore({ fetch: (url) => fetch(url, { cache: 'no-cache' }), appVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0', sha256: sha256Hex, unpack: unpackZip });
+
   /** false until the saved tabs have been reopened; see setWindowTabs */
   let sessionRestored = settings.get().tabs.length === 0;
   const updater = new AndroidUpdater({
@@ -217,7 +232,7 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
     lastCheck: () => settings.get().lastUpdateCheck,
   });
   // about once a day, a little after the app starts (so that starting stays quick)
-  setTimeout(() => void updater.maybeCheck(settings.get().updateMode).catch(() => undefined), 20000);
+  setTimeout(() => void updater.maybeCheck(settings.get().setupDone ? settings.get().updateMode : 'off').catch(() => undefined), 20000);
   const base: Partial<MainApi> = {
     async updateStatus() {
       return updater.status();
@@ -231,6 +246,13 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
     async installUpdate() {
       return updater.install();
     },
+    async pluginStore(daily) {
+      return store.list(daily === true);
+    },
+    async pluginStorePackage(id) {
+      return store.package(String(id));
+    },
+    async approvePlugin() {}, // (there is nothing to approve: no scripts and no programs)
     async chooseWorkspace() {
       const picked = await chooseFolder(settings.get().lastWorkspace, 'Open a folder as a workspace');
       plog.line('INFO', 'open', picked ? `folder chosen: ${picked}` : 'folder picker closed without a choice');

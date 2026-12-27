@@ -35,7 +35,7 @@ plugin:
   homepage: https://example.com   # optional
   minAppVersion: 0.20.0      # optional: refused on an older app
   scopes: [workspace, app, shared]   # optional: where it may go, the one to suggest first (default: all)
-  icon: assets/icon.svg      # optional
+  icon: assets/icon.svg      # optional: an SVG or PNG up to 40 KB, square
 
 setup:                       # optional: questions asked when it is added
   folder:  { type: text,   label: "Put the pages under", default: "Cash" }

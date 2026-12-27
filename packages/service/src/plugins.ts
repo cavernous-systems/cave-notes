@@ -1480,8 +1480,14 @@ export async function movePlugin(fromDir: string, folder: string, toDir: string,
   await removeInstalled(fromDir, folder);
 }
 
+const base64 = (b: Uint8Array): string => {
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x2000) s += String.fromCharCode(...b.subarray(i, i + 0x2000));
+  return btoa(s);
+};
+
 /** What an installed plugin says about itself and what is in it, for the Plugins window. */
-export async function describeInstalled(settingsDir: string, i: InstalledPlugin): Promise<{ description: string; author: string | null; scopes: PluginScope[]; readme: string | null; rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }>; can: Capability[] }> {
+export async function describeInstalled(settingsDir: string, i: InstalledPlugin): Promise<{ description: string; author: string | null; scopes: PluginScope[]; readme: string | null; icon: string | null; rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }>; can: Capability[] }> {
   const dir = path.join(settingsDir, 'plugins', i.folder);
   const m = await readYaml(path.join(dir, PLUGIN_MANIFEST));
   const p = isMap(m) && isMap(m.plugin) ? m.plugin : {};
@@ -1514,7 +1520,9 @@ export async function describeInstalled(settingsDir: string, i: InstalledPlugin)
   }
   const can = capabilitiesOf({ manifest: { automations, definitions: i.record.items.filter((x) => x.kind === 'definitions').map((x) => x.path) }, files } as unknown as PluginPackage, i.record.scope, {});
   const readme = await readOrNull(path.join(dir, 'README.md'));
-  return { description: typeof p.description === 'string' ? p.description : '', author: typeof p.author === 'string' ? p.author : null, scopes: scopes.length > 0 ? scopes : [...PLUGIN_SCOPES], readme: readme ? text(readme).slice(0, 40_000) : null, rules, can };
+  const image = typeof p.icon === 'string' && safeRel(p.icon) && /\.(svg|png)$/i.test(p.icon) ? await readOrNull(path.join(dir, ...p.icon.split('/'))) : null;
+  const icon = image && image.length <= 40_000 ? `data:image/${/svg$/i.test(p.icon as string) ? 'svg+xml' : 'png'};base64,${base64(image)}` : null;
+  return { description: typeof p.description === 'string' ? p.description : '', author: typeof p.author === 'string' ? p.author : null, scopes: scopes.length > 0 ? scopes : [...PLUGIN_SCOPES], readme: readme ? text(readme).slice(0, 40_000) : null, icon, rules, can };
 }
 
 /** Change the record of an installed plugin (for example the real paths of its starter pages). */

@@ -17,6 +17,8 @@
     "./globals": "./src/globals.ts",
     "./relations": "./src/relations.ts",
     "./templates": "./src/templates.ts",
+    "./pluginStore": "./src/pluginStore.ts",
+    "./webZip": "./src/webZip.ts",
     "./plugins": "./src/plugins.ts",
     "./workspace-file": "./src/workspace-file.ts",
     "./web-worker-core": "./src/web-worker-core.ts",

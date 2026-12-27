@@ -67,14 +67,14 @@ function Setup({ ctl }: { ctl: Controller }): JSX.Element {
         <p>Choose what it may do by itself. You can change all of this later in Preferences.</p>
         <section>
           <h3 class="look-h">Updates</h3>
-          {ctl.caps.appUpdates && <Switch label="Update Cave Notes automatically" hint="Looks for a new version about once a day." checked={a.appUpdates} onChange={set('appUpdates')} />}
+          {ctl.caps.appUpdates && <Switch label={ctl.caps.windows ? 'Update Cave Notes automatically' : 'Look for new versions of Cave Notes'} hint={ctl.caps.windows ? 'Looks for a new version about once a day.' : 'About once a day. You download and install it yourself.'} checked={a.appUpdates} onChange={set('appUpdates')} />}
           <Switch label="Update plugins automatically" hint="Looks in the plugin store once a day. An update that wants to do something new asks you first." checked={a.pluginUpdates} onChange={set('pluginUpdates')} />
         </section>
-        <section>
+        {(ctl.caps.scriptRules || ctl.caps.shell) && <section>
           <h3 class="look-h">Permissions for plugins and automations</h3>
           {ctl.caps.scriptRules && <Switch label="Run JavaScript" hint="Some plugins need it. Scripts can change the page they work on, and nothing else." checked={a.js} onChange={set('js')} />}
           {ctl.caps.shell && <Switch label="Run programs on this computer" hint="Few plugins need it. Each program still asks you first." checked={a.programs} onChange={set('programs')} />}
-        </section>
+        </section>}
         <div class="dialog-actions">
           <button type="button" class="pill-button large" onClick={() => void ctl.finishSetup(null)}>Skip</button>
           <button type="button" class="pill-button suggested large" onClick={() => void ctl.finishSetup(a)}>Done</button>
@@ -219,7 +219,7 @@ export function App({ ctl }: { ctl: Controller }): JSX.Element {
           </main>
         </div>
       ) : !ws ? (
-        ctl.caps.windows && !s.setupDone ? <Setup ctl={ctl} /> : <Welcome ctl={ctl} />
+        ctl.caps.pluginStore && !s.setupDone ? <Setup ctl={ctl} /> : <Welcome ctl={ctl} />
       ) : (
         <div class="panes">
           {isNarrow && s.showLeft && !ctl.activeSingle.value && <div class="scrim" onClick={() => ctl.toggleLeft()} />}

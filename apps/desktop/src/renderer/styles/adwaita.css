@@ -1740,6 +1740,9 @@ span.store-icon { background: var(--accent-bg); color: var(--accent-fg, #fff); }
 .plugin-options .pref-row { margin: 0; }
 .plugin-options .pill-button { flex: none; }
 .plugin-options select { background: var(--card-bg); color: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font: inherit; }
+img.store-icon { border-radius: 24%; }
+.plugin-preview { margin: 6px 0 12px; overflow-x: auto; }
+.plugin-preview img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
 .plugins-empty { margin: auto; text-align: center; }
 .plugins-empty h3 { margin: 8px 0 2px; font-size: 17px; }
 
@@ -1748,6 +1751,9 @@ span.store-icon { background: var(--accent-bg); color: var(--accent-fg, #fff); }
 .setup section { width: 100%; text-align: left; margin-top: 16px; }
 .setup .dialog-actions { width: 100%; margin-top: 22px; }
 @media (max-width: 560px) {
-  .plugin-card { flex-wrap: wrap; }
+  .plugin-card:has(> .store-badge) { flex-wrap: wrap; }
+  .plugin-card:has(> .store-badge) > .plugin-card-main { flex: 1 1 100%; padding-bottom: 4px; }
+  .plugin-card > .store-badge { margin: 0 0 10px 62px; }
+  .plugin-preview img { width: 31rem; max-width: none; } /* wide enough to read: it is moved sideways */
   .window-tabs button { padding: 6px 12px; }
 }

@@ -17,6 +17,19 @@ const matches = (q: string, ...hay: Array<string | null | undefined>): boolean =
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w));
 };
 const usesJs = (p: InstalledPluginInfo): boolean => p.can.some((c) => c.kind === 'runs-js');
+/** What the plugin runs that this device cannot (a phone runs no scripts and no programs). */
+const cannotRun = (ctl: Controller, p: InstalledPluginInfo): boolean => (usesJs(p) && !ctl.caps.scriptRules) || (p.can.some((c) => c.kind === 'runs-shell') && !ctl.caps.shell);
+
+/** What is new in some versions, newest first. */
+const changesText = (list: StorePlugin['changes']): string => list.map((c) => `**${c.version}**\n\n${c.text}`).join('\n\n');
+function Changes({ title, text }: { title: string; text: string }): JSX.Element {
+  return (
+    <>
+      <h3 class="look-h">{title}</h3>
+      <Readme text={text} />
+    </>
+  );
+}
 
 function PluginIcon({ icon, image, size = 36, off = false }: { icon?: string | null; image?: string | null; size?: number; off?: boolean }): JSX.Element {
   if (image) return <img class={`store-icon ${off ? 'off' : ''}`} src={image} alt="" width={size} height={size} />;
@@ -41,6 +54,7 @@ function whereText(p: InstalledPluginInfo): string | null {
 
 function Tag({ ctl, p }: { ctl: Controller; p: InstalledPluginInfo }): JSX.Element | null {
   const news = ctl.settings.value.pluginNews.find((n) => n.id === p.id && n.to === p.version);
+  if (cannotRun(ctl, p)) return <span class="store-badge">Works on a computer</span>;
   if (ctl.updateOf(p)) return <span class="store-badge new">Update</span>;
   if (p.copyOf) return <span class="store-badge">Yours</span>;
   if (p.edited) return <span class="store-badge">Changed by you</span>;
@@ -61,7 +75,7 @@ export function PluginsWindow({ ctl, tab: first, show }: { ctl: Controller; tab:
   useEffect(() => {
     if (tab === 'browse' && ctl.storeList.value === null) void ctl.loadStore();
   }, [tab]);
-  const tabs: Array<[PluginsTab, string]> = [['installed', 'Installed'], ...(ctl.caps.windows ? [['browse', 'Browse'] as [PluginsTab, string]] : []), ['automations', 'Automations']];
+  const tabs: Array<[PluginsTab, string]> = [['installed', 'Installed'], ...(ctl.caps.pluginStore ? [['browse', 'Browse'] as [PluginsTab, string]] : []), ['automations', 'Automations']];
   const go = (t: PluginsTab): void => { setTab(t); setOpen(null); };
   const inst = tab === 'installed' && open ? ctl.installedPlugins.value.find((p) => keyOf(p) === open) : undefined;
   const offer = tab === 'browse' && open ? ctl.storeList.value?.find((p) => p.id === open) : undefined;
@@ -121,7 +135,7 @@ function Installed({ ctl, show, browse }: { ctl: Controller; show: (key: string)
   const row = (p: InstalledPluginInfo): JSX.Element => (
     <li key={keyOf(p)} class={`plugin-card ${p.off ? 'off' : ''}`}>
       <button type="button" class="plugin-card-main" onClick={() => show(keyOf(p))}>
-        <PluginIcon icon={p.rules.find((r) => r.icon)?.icon ?? null} image={ctl.storeList.value?.find((x) => x.id === p.id)?.icon ?? null} off={p.off} />
+        <PluginIcon icon={p.rules.find((r) => r.icon)?.icon ?? null} image={p.icon} off={p.off} />
         <span class="pref-text">
           <span class="pref-label">{p.name} <Tag ctl={ctl} p={p} /></span>
           <span class="pref-hint">{p.description}</span>
@@ -145,7 +159,7 @@ function Installed({ ctl, show, browse }: { ctl: Controller; show: (key: string)
         <h3>No plugins yet</h3>
         <p class="pref-hint">Plugins add things Cave Notes can do.</p>
         <div class="dialog-actions">
-          {ctl.caps.windows && <button type="button" class="pill-button suggested" onClick={browse}>Browse plugins</button>}
+          {ctl.caps.pluginStore && <button type="button" class="pill-button suggested" onClick={browse}>Browse plugins</button>}
           {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>}
         </div>
       </div>
@@ -155,7 +169,7 @@ function Installed({ ctl, show, browse }: { ctl: Controller; show: (key: string)
     <>
       <div class="plugins-top">
         <input class="plugin-search" type="search" placeholder="Search installed plugins" aria-label="Search installed plugins" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} autoFocus />
-        {ctl.caps.windows && (updates.length > waiting.length
+        {ctl.caps.pluginStore && (updates.length > waiting.length
           ? <button type="button" class="pill-button suggested" disabled={busy} onClick={() => void updateAll()}>{busy ? 'Updating…' : updates.length === 1 ? 'Update 1' : `Update ${updates.length}`}</button>
           : <button type="button" class="pill-button" disabled={busy} onClick={() => void check()}>{busy ? 'Looking…' : 'Check for updates'}</button>)}
       </div>
@@ -175,7 +189,7 @@ function Installed({ ctl, show, browse }: { ctl: Controller; show: (key: string)
         {group('Only in this workspace', shown.filter((p) => p.where === 'workspace'))}
         {shown.length === 0 && <p class="pref-hint">No plugin matches.</p>}
       </div>
-      {ctl.caps.windows && (
+      {ctl.caps.pluginStore && (
         <div class="plugins-foot">
           <Switch label="Update plugins automatically" hint="Looks in the plugin store once a day. An update that wants to do something new asks you first." checked={s.pluginUpdates} onChange={(on) => { ctl.setPreferences({ pluginUpdates: on }); if (on) void ctl.pluginTick(); }} />
         </div>
@@ -197,10 +211,14 @@ function Page({ back, head, children, actions }: { back: () => void; head: JSX.E
   );
 }
 
+/** The picture of what a plugin does. */
+const Preview = ({ src, name }: { src: string | null | undefined; name: string }): JSX.Element | null => (src ? <div class="plugin-preview"><img src={src} alt={`What ${name} does`} /></div> : null);
+
 function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPluginInfo; back: () => void; show: (key: string) => void }): JSX.Element {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const u = ctl.updateOf(p);
+  const inStore = ctl.storeList.value?.find((x) => x.id === (p.copyOf ?? p.id));
   const news = ctl.settings.value.pluginNews.find((n) => n.id === p.id && n.to === p.version);
   const can = p.can.filter((c) => c.kind !== 'content-only');
   const where = whereText(p);
@@ -216,7 +234,7 @@ function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPl
       back={back}
       head={(
         <>
-          <PluginIcon size={48} icon={p.rules.find((r) => r.icon)?.icon ?? null} image={ctl.storeList.value?.find((x) => x.id === p.id)?.icon ?? null} off={p.off} />
+          <PluginIcon size={48} icon={p.rules.find((r) => r.icon)?.icon ?? null} image={p.icon} off={p.off} />
           <span class="pref-text">
             <span class="plugin-title">{p.name} <Tag ctl={ctl} p={p} /></span>
             <span class="pref-hint">Version {p.version}{p.author ? ` · by ${p.author}` : ''}{news ? ` · updated from ${news.from} on ${new Date(news.at).toLocaleDateString()}` : ''}</span>
@@ -236,6 +254,8 @@ function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPl
       {error && <p class="pref-error" role="alert">{error}</p>}
       {u?.tooNew && <p class="pref-hint">Version {u.version} needs Cave Notes {u.minAppVersion} or newer.</p>}
       {where && <p class="pref-hint">{where}</p>}
+      <Preview src={inStore?.preview} name={p.name} />
+      {u && u.changes.length > 0 && <Changes title="What is new" text={changesText(u.changes.filter((c) => newerVersion(c.version, p.version)))} />}
       {usesJs(p) && ctl.caps.scriptRules && !ctl.settings.value.automationJs && (
         <div class="plugin-ask">
           <Icon name="info" size={20} />
@@ -244,6 +264,7 @@ function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPl
         </div>
       )}
       {p.readme && <Readme text={p.readme} />}
+      {!u && news?.changes && <Changes title="What changed in the last update" text={news.changes} />}
       {can.length > 0 && (
         <>
           <h3 class="look-h">What it can do</h3>
@@ -266,7 +287,7 @@ function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPl
             <span class="pref-text"><span class="pref-label">This copy is yours</span><span class="pref-hint">Updates never change it.</span></span>
             {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => void ctl.openPluginFiles(p)}>Open its files</button>}
           </div>
-        ) : (
+        ) : ctl.caps.windows && (
           <div class="pref-row">
             <span class="pref-text">
               <span class="pref-label">{p.edited ? 'You changed its files' : 'Change how it works'}</span>
@@ -301,6 +322,7 @@ function StoreButton({ ctl, p, onError, big }: { ctl: Controller; p: StorePlugin
     setBusy(false);
   };
   if (p.tooNew) return <span class="store-badge">Needs Cave Notes {p.minAppVersion}</span>;
+  if (!have && ctl.lacksFor(p)) return <span class="store-badge" title="It runs scripts or programs, which a phone does not allow">Computers only</span>;
   if (!have) return <button type="button" class={cls} aria-label={`Install ${p.name}`} disabled={busy || !ready} title={ready ? undefined : 'Open a workspace or a file first'} onClick={() => void run(() => ctl.installFromStore(p.id))}>{busy ? 'Installing…' : 'Install'}</button>;
   if (ctl.updateOf(have)) return <button type="button" class={cls} aria-label={`Update ${p.name}`} disabled={busy} onClick={() => void run(() => ctl.updateNow(have))}>{busy ? 'Updating…' : 'Update'}</button>;
   if (!have.off && have.rules.some((r) => r.menu)) return <button type="button" class={`pill-button ${big ? '' : 'small'}`} aria-label={`Try ${p.name}`} onClick={() => ctl.tryPlugin(have)}>Try it</button>;
@@ -317,7 +339,7 @@ function Browse({ ctl, show }: { ctl: Controller; show: (id: string) => void }):
     <>
       <div class="plugins-top">
         <input class="plugin-search" type="search" placeholder="Search the plugin store" aria-label="Search the plugin store" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} autoFocus />
-        <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>
+        {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>}
       </div>
       {wrong && <p class="pref-error" role="alert">{wrong} {list === null && <button type="button" class="pill-button small" onClick={() => void ctl.loadStore()}>Try again</button>}</p>}
       <div class="plugins-scroll" aria-busy={list === null && !wrong}>
@@ -366,7 +388,9 @@ function StorePage({ ctl, p, back }: { ctl: Controller; p: StorePlugin; back: ()
     >
       {error && <p class="pref-error" role="alert">{error}</p>}
       <p>{p.description}</p>
+      <Preview src={p.preview} name={p.name} />
       {p.readme && <Readme text={p.readme} />}
+      {p.changes.length > 0 && <Changes title="What is new" text={changesText(p.changes.slice(0, 3))} />}
       {p.abilities.length > 0 && (
         <>
           <h3 class="look-h">What it can do</h3>

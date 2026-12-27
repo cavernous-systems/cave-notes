@@ -53,4 +53,11 @@ describe('the plugin store', () => {
     for (const bad of [{ file: 'dist/../../x.cnplugin' }, { file: 'https://evil.test/x.cnplugin' }, { sha256: 'x' }, { id: 'A B' }]) expect(readEntry({ ...e, ...bad }, '1.0.0')).toBeNull();
     expect(readEntry({ ...e, icon: 'https://evil.test/i.png', homepage: 'javascript:alert(1)' }, '1.0.0')).toMatchObject({ icon: null, homepage: null });
   });
+  it('takes pictures only as images of a reasonable size, and what is new', () => {
+    const img = `data:image/svg+xml;base64,${Buffer.from('<svg/>').toString('base64')}`;
+    const e = readEntry(entry(pkg(), { icon: img, preview: img, changes: [{ version: '1.0.0', text: '- First.' }, { version: '', text: 'x' }], needs: ['javascript', 'magic'] }), '0.40.0')!;
+    expect([e.icon, e.preview, e.changes, e.needs]).toEqual([img, img, [{ version: '1.0.0', text: '- First.' }], ['javascript']]);
+    const bad = readEntry(entry(pkg(), { icon: 'https://x.test/a.png', preview: `data:image/png;base64,${'A'.repeat(300_000)}` }), '0.40.0')!;
+    expect([bad.icon, bad.preview, bad.changes, bad.needs]).toEqual([null, null, [], []]);
+  });
 });

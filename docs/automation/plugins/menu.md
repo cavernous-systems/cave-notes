@@ -102,6 +102,7 @@ Plugins from the store can update by themselves. This is **off** until you switc
 - If you **changed a plugin's files**, your version is first kept as your own copy, *Name (my copy)*, and stays the one in use.
 - An update that wants to do something new, such as run programs, **waits for your OK**. The old version keeps working.
 - A version you went back from is not put in again by itself.
+- The plugin's page says **what changed** in the last update.
 
 Cave Notes comes with no plugins of its own. A rule of your own with the same `id` replaces one of the whole app.
 
@@ -129,7 +130,9 @@ rules:
 
 ## The plugin store
 
-The **Browse** tab of the Plugins window lists plugins that the makers of Cave Notes looked at before listing them. Search by name or by what a plugin does, and press **Install**. Click a plugin to read about it and see what it can do first. The plugin goes where it suggests (you can move it later), and the button becomes **Try it**. A plugin that has a question for you, or that runs programs on your computer, opens a window with the details before anything is installed. One that needs JavaScript asks whether to allow it.
+The **Browse** tab of the Plugins window lists plugins that the makers of Cave Notes looked at before listing them. Search by name or by what a plugin does, and press **Install**. Click a plugin first to read about it: most have a picture of what they do, and the page lists what is new in each version and what the plugin can do. The plugin goes where it suggests (you can move it later), and the button becomes **Try it**. A plugin that has a question for you, or that runs programs on your computer, opens a window with the details before anything is installed. One that needs JavaScript asks whether to allow it.
+
+The store is in the [Android app](../../the-app/android.md#plugins) as well.
 
 - The store is asked when you open it or check for updates, and once a day if you let plugins update by themselves. Nothing about you or your notes is sent.
 - A download is used only if it is exactly the file the store lists (its fingerprint is compared).

@@ -885,7 +885,7 @@ export interface Settings {
   /** versions not to update to by itself, as `id@version`: the person went back from them */
   pluginHold: string[];
   /** the last plugin updates on this computer, newest first */
-  pluginNews: Array<{ id: string; name: string; from: string; to: string; at: number }>;
+  pluginNews: Array<{ id: string; name: string; from: string; to: string; at: number; /** what was new in it (Markdown) */ changes?: string }>;
   /** the setup screen was answered or left (a new installation starts with it) */
   setupDone: boolean;
   /** plugin messages the person chose to hide (from the “⋯” menu on the message), as `workspace folder|rule id|ran` or `…|failed`; they can be shown again under Plugins */
@@ -1248,6 +1248,8 @@ export interface Capabilities {
   softKeyboard: boolean;
   /** the app can look for a newer version of itself and offer it (the AppImage updates itself; Android opens the new APK) */
   appUpdates: boolean;
+  /** plugins can be found, installed and updated from the plugin store */
+  pluginStore: boolean;
   /** the page that was open is shown as plain text, editable, while its workspace is still opening (a phone, where that takes seconds) */
   quickOpen: boolean;
 }
@@ -1263,6 +1265,7 @@ export const DESKTOP_CAPABILITIES: Capabilities = {
   keyboardAndMouse: true,
   softKeyboard: false,
   appUpdates: true,
+  pluginStore: true,
   quickOpen: true, // (the desktop's main process answers that nothing needs showing early, so it never happens there)
 };
 
@@ -1340,6 +1343,12 @@ export interface StorePlugin {
   readme: string | null;
   /** a picture as a data: address */
   icon: string | null;
+  /** a picture of what it does, as a data: address */
+  preview: string | null;
+  /** what is new in each version, newest first (Markdown) */
+  changes: Array<{ version: string; text: string }>;
+  /** what it needs that not every device has: `javascript`, `programs` */
+  needs: string[];
   /** what it can do, in words; `warn` for running programs and the like */
   abilities: Array<{ text: string; warn: boolean }>;
   /** set when this version of the app is too old for it */
@@ -1424,6 +1433,8 @@ export interface InstalledPluginInfo {
   description: string;
   author: string | null;
   readme: string | null;
+  /** its icon, as a data: address */
+  icon: string | null;
   /** where its maker lets it go */
   scopes: Array<'workspace' | 'app' | 'shared'>;
   /** switched off as a whole: nothing of it is read */

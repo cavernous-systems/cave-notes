@@ -4,6 +4,9 @@ import { WORKER_METHODS, type EventMap, type WireError, type WorkerApi } from '.
 import { serveFsCall, type FsImpl } from './fs-rpc';
 import type { FromWorker, InitInfo, ToWorker } from './web-protocol';
 
+/** The answers to a rule that asks to run a script or a program. They are not in WORKER_METHODS, which is what a window of the desktop app may call: only the side that decides may give them. */
+const HOST_METHODS = ['automationJsResult', 'automationShellResult'] as const;
+
 export interface WorkerLike {
   postMessage(msg: unknown): void;
   onmessage: ((e: { data: unknown }) => void) | null;
@@ -88,7 +91,7 @@ export function createWebWorkerHost(opts: { worker: WorkerLike; fs: FsImpl; init
   send({ kind: 'init', ...(opts.init ?? {}) });
 
   const api = {} as Record<string, (...args: unknown[]) => Promise<unknown>>;
-  for (const method of WORKER_METHODS) {
+  for (const method of [...WORKER_METHODS, ...HOST_METHODS]) {
     api[method] = (...args: unknown[]) =>
       new Promise((resolve, reject) => {
         const id = nextId++;

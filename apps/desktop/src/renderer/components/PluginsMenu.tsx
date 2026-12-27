@@ -67,11 +67,11 @@ export function PluginsMenu({ ctl, close }: { ctl: Controller; close: () => void
         {mine.map(item)}
         {mine.length > 0 && shipped.length > 0 && <div class="menu-separator" />}
         {shipped.map(item)}
-        {shown.length === 0 && <div class="plugin-none">{all.length === 0 ? (ctl.caps.windows ? 'No plugins yet. Browse has some to start with.' : 'No plugins yet.') : 'No plugin matches.'}</div>}
+        {shown.length === 0 && <div class="plugin-none">{all.length === 0 ? (ctl.caps.pluginStore ? 'No plugins yet. Browse has some to start with.' : 'No plugins yet.') : 'No plugin matches.'}</div>}
       </div>
       <div class="menu-separator" />
       {ctl.updatesWaiting.value.size > 0 && <MenuItem icon="info" label="A plugin update needs your OK…" onClick={() => { close(); void ctl.openPlugins('installed'); }} />}
-      {ctl.caps.windows && <MenuItem icon="search" label="Browse plugins…" onClick={() => { close(); void ctl.openPlugins('browse'); }} />}
+      {ctl.caps.pluginStore && <MenuItem icon="search" label="Browse plugins…" onClick={() => { close(); void ctl.openPlugins('browse'); }} />}
       <MenuItem icon="puzzle" label="Installed plugins…" onClick={() => { close(); void ctl.openPlugins('installed'); }} />
       {ctl.hasOwnWorkspace() && <MenuItem icon="zap" label="Automations…" onClick={() => { close(); void ctl.openPlugins('automations'); }} />}
     </div>
