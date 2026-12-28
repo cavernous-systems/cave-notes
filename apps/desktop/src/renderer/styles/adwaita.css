@@ -1746,6 +1746,17 @@ img.store-icon { border-radius: 24%; }
 .plugins-empty { margin: auto; text-align: center; }
 .plugins-empty h3 { margin: 8px 0 2px; font-size: 17px; }
 
+.plugin-ask.col { flex-direction: column; align-items: stretch; gap: 6px; }
+.waiting { margin-bottom: 10px; }
+.arrival { padding: 8px 0 0; }
+.arrival + .arrival { border-top: 1px solid var(--border); margin-top: 8px; }
+.arrival-line { display: flex; align-items: center; gap: 8px; }
+.arrival-line .pref-text { flex: 1; min-width: 0; }
+.arrival .pref-hint.warn { color: var(--warning-color); font-weight: 600; }
+.arrival details, .refused { margin: 6px 0 2px; font-size: 13px; }
+.arrival summary, .refused summary { cursor: pointer; color: var(--dim-fg); }
+.arrival pre { max-height: 14rem; overflow: auto; margin: 4px 0; padding: 8px 10px; border-radius: 8px; background: var(--view-bg); font-size: 12px; user-select: text; }
+
 /* the setup screen of a new installation */
 .welcome .status-page.setup { flex: none; width: 100%; max-width: 36rem; height: auto; padding: 24px 18px; box-sizing: border-box; }
 .setup section { width: 100%; text-align: left; margin-top: 16px; }

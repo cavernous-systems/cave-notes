@@ -20,6 +20,9 @@ import { canRestoreTrash, restoreFromTrash } from './trash';
 import { listPrevious, variantOf } from './updater';
 import { clearPending, readPending, readPreviousIndex, readSkipVersion, restorePrevious, runSelfTest, SELF_TEST_OK, stateDirOf, writePending, writePreviousIndex, writeSkipVersion } from './failsafe';
 import { readConfigSync } from '@cave-notes/core-index/config';
+import { ACCEPTED_CSS, TYPED_FILE } from '@cave-notes/service/accepted';
+import { fingerprint } from '@cave-notes/service/plugins';
+import type { WorkspaceTrust } from '@cave-notes/service/api';
 import { Approvals, cleanEnv, confineCwd, runCommand, type ShellRequest } from './automation-shell';
 import { ScriptTrust, runScript as runScriptBlock } from './script-runner';
 import { workspaceRefusal } from './workspace-guard';
@@ -456,6 +459,12 @@ const isDocsRoot = (root: string): boolean => path.resolve(root) === docsRoot();
 
 const dataDirFor = (root: string): string => path.join(app.getPath('userData'), 'workspaces', crypto.createHash('sha1').update(root).digest('hex').slice(0, 16));
 
+/** What this computer accepted of the settings of a workspace that may come by sync (see arrivals.ts of the service). */
+const acceptedDir = (root: string): string => path.join(dataDirFor(root), 'accepted');
+const trustOf = (root: string): WorkspaceTrust | null => settings.get().workspaceTrust[path.resolve(root)] ?? null;
+const trustedRoots = (): string[] => Object.entries(settings.get().workspaceTrust).filter(([, t]) => t === 'me').map(([r]) => r);
+const trustFor = (root: string): { trust: WorkspaceTrust | null; trustedRoots: string[]; appVersion: string } => ({ trust: trustOf(root), trustedRoots: trustedRoots(), appVersion: app.getVersion() });
+
 /** Where workspaces publish the settings they offer to all workspaces, and where this computer's answers are kept. */
 const fontsRoot = (): string => path.join(__dirname, 'fonts');
 const WINDOW_ICON = path.join(__dirname, 'icons', '256.png');
@@ -847,6 +856,7 @@ const permissionsNow = (): PermissionCenter =>
     },
     sandbox: () => !!sandboxProgram(),
     pluginState,
+    onlyMe: (root) => trustOf(root) === 'me',
     ask: askInWindow,
     notice: (root, text, review) => {
       const shown = (attached.get(root)?.windows.size ?? 0) - (attached.get(root)?.windows.has(BACKGROUND) ? 1 : 0) > 0;
@@ -963,7 +973,7 @@ async function openForAutomations(root: string): Promise<void> {
   if (!readConfigSync(path.join(root, '.cave-notes')).present.has('rules')) return;
   const a = attach(root, BACKGROUND);
   try {
-    a.opened ??= (workerFor(root).call('openWorkspace', [root, { dataDir: dataDirFor(root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]) as Promise<WorkspaceInfo>).catch((err) => {
+    a.opened ??= (workerFor(root).call('openWorkspace', [root, { dataDir: dataDirFor(root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE, ...trustFor(root) }]) as Promise<WorkspaceInfo>).catch((err) => {
       a.opened = null;
       throw err;
     });
@@ -1095,13 +1105,22 @@ function readCssFile(file: string): string {
   }
 }
 
+/** The workspace's custom CSS as it was accepted on this computer: one that came by sync could hide or disguise parts of the window. */
+function cssInUse(root: string): string {
+  const live = readCssFile(path.join(root, '.cave-notes', 'custom.css'));
+  if (trustOf(root) === 'me' || live === '') return live;
+  const ok = readCssFile(path.join(acceptedDir(root), ACCEPTED_CSS));
+  return fingerprint(ok) === fingerprint(live) ? live : ok;
+}
+
 /** The custom CSS of the app and (when a workspace is named) of that workspace. Nothing when it is turned off or in safe mode. */
-function customCssOf(root: string | null | undefined): { app: string; workspace: string } {
+function customCssOf(root: string | null | undefined): { app: string; workspace: string; waiting?: boolean } {
   if (SAFE_MODE || !settings.get().customCss) return { app: '', workspace: '' };
   const abs = typeof root === 'string' && root ? path.resolve(root) : null;
   return {
     app: readCssFile(path.join(appConfigDir(), 'custom.css')),
-    workspace: abs && attached.has(abs) ? readCssFile(path.join(abs, '.cave-notes', 'custom.css')) : '',
+    workspace: abs && attached.has(abs) ? cssInUse(abs) : '',
+    ...(abs && attached.has(abs) && cssInUse(abs) !== readCssFile(path.join(abs, '.cave-notes', 'custom.css')) ? { waiting: true } : {}),
   };
 }
 
@@ -1292,6 +1311,7 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
       if (typeof shared.deviceName === 'string') shared.deviceName = shared.deviceName.trim().slice(0, 40);
       if (shared.dictionary !== undefined) shared.dictionary = cleanDictionary(shared.dictionary);
       const v = settings.set(shared);
+      if (shared.workspaceTrust !== undefined) for (const [root, a] of attached) if (a.opened && !a.file && !a.config && !a.docs) void workerFor(root).call('setTrust', [trustOf(root), trustedRoots()]).catch(() => undefined);
       if (shared.dictionary !== undefined || shared.spellcheck !== undefined) applySpelling();
       if (shared.developerMode !== undefined) {
         buildMenu();
@@ -1339,7 +1359,7 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
           lang,
           terminal,
           decide: async ({ full, selfAuth }) => {
-            const mode = await permissionsNow().block(root, { code, full, selfAuth, workspace: path.basename(root), trusted: trust.isTrusted(root) });
+            const mode = await permissionsNow().block(root, { code, full, selfAuth, workspace: path.basename(root), trusted: trust.isTrusted(root) || trustOf(root) === 'me' });
             if (mode !== null && !trust.isTrusted(root)) trust.trust(root);
             return mode;
           },
@@ -1394,7 +1414,7 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
       return frames.add(req);
     },
     async htmlScriptsKnown(rootArg: string, code: string) {
-      return typeof code === 'string' && approvalsNow().isKnown(htmlScriptKey(path.resolve(rootArg), code));
+      return typeof code === 'string' && (trustOf(rootArg) === 'me' || approvalsNow().isKnown(htmlScriptKey(path.resolve(rootArg), code)));
     },
     async allowHtmlScripts(rootArg: string, code: string) {
       if (typeof code === 'string') approvalsNow().remember(htmlScriptKey(path.resolve(rootArg), code));
@@ -1926,8 +1946,8 @@ function registerIpc(): void {
             : a.docs
             ? [a.root, { docs: true, dataDir: dataDirFor(a.root), notes: DOCS_NOTES, firstDay: settings.get().firstDayOfWeek }]
             : a.config
-            ? [a.root, { config: true, dataDir: dataDirFor(a.root), notes: CONFIG_NOTES, firstDay: settings.get().firstDayOfWeek, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]
-            : [given[0], { dataDir: dataDirFor(a.root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }];
+            ? [a.root, { config: true, typedFile: path.join(acceptedDir(path.dirname(a.root)), TYPED_FILE), dataDir: dataDirFor(a.root), notes: CONFIG_NOTES, firstDay: settings.get().firstDayOfWeek, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]
+            : [given[0], { dataDir: dataDirFor(a.root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE, ...trustFor(a.root) }];
           a.opened = (worker.call('openWorkspace', callArgs) as Promise<WorkspaceInfo>).then((r) => (a.file ? { ...r, root: a.root } : r)).catch((err) => {
             a.opened = null;
             throw err;

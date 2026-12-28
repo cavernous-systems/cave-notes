@@ -69,6 +69,23 @@ export async function writeConsent(dir: string, c: Consent): Promise<void> {
   await fs.rename(`${f}.tmp`, f);
 }
 
+/**
+ * Offers that changed, of workspaces that only this person changes: the answer they gave before stands for the new version.
+ * (Programs in shared rules still ask by themselves.) Says whether anything was written.
+ */
+export async function carryConsent(dir: string, offers: Offer[], mine: ReadonlySet<string>): Promise<Consent> {
+  const consent = await readConsent(dir);
+  let changed = false;
+  for (const o of offers) {
+    const c = consent[o.root];
+    if (!c || c.hash === o.hash || !mine.has(o.root)) continue;
+    consent[o.root] = { ...c, hash: o.hash };
+    changed = true;
+  }
+  if (changed) await writeConsent(dir, consent);
+  return consent;
+}
+
 /** The offers of other workspaces that this one has not been asked about (for their current version). */
 export function pendingFor(root: string, offers: Offer[], consent: Consent): Offer[] {
   return offers.filter((o) => {

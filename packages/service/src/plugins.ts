@@ -12,6 +12,7 @@
  * would do, and `writeInstall` writes the plan (all or nothing: a temporary folder, then one rename).
  */
 import YAML from 'yaml';
+import { pluginFilesDir } from './held';
 import { FILE_CHANGING, coerceAnswers, normalizeAsk, parseAutomations, previewAnswers } from '@cave-notes/core-automation';
 import { fs, path, sha1 } from '@cave-notes/platform';
 import { safeStem } from '@cave-notes/core-tree';
@@ -492,9 +493,10 @@ const readYaml = async (file: string): Promise<unknown> => {
 };
 
 /** The settings page of a plugin installed in `settingsDir`, or null when it has none. */
-export async function readPluginSettings(settingsDir: string, folder: string): Promise<PluginSettings | null> {
+export async function readPluginSettings(settingsDir: string, folder: string, inUse = false): Promise<PluginSettings | null> {
   const dir = path.join(settingsDir, 'plugins', folder);
-  const manifest = await readYaml(path.join(dir, PLUGIN_MANIFEST));
+  const files = inUse ? pluginFilesDir(settingsDir, folder) : dir;
+  const manifest = files ? await readYaml(path.join(files, PLUGIN_MANIFEST)) : null;
   if (!isMap(manifest)) return null;
   let fields: SettingField[];
   try {
@@ -528,7 +530,7 @@ export async function allPluginSettings(workspaceDir: string, appDir: string | n
   for (const [where, dir] of [['workspace', workspaceDir], ['app', appDir]] as const) {
     if (!dir) continue;
     for (const i of await listInstalled(dir)) {
-      const s = await readPluginSettings(dir, i.folder);
+      const s = await readPluginSettings(dir, i.folder, true);
       if (s) out.set(`${where}:plugins/${i.folder}`, s.values);
     }
   }
@@ -588,7 +590,7 @@ function programsOf(node: unknown, out = new Set<string>()): Set<string> {
 
 /**
  * What a new version can do that the installed one (its `automations` folder now) cannot: the abilities that matter for
- * safety (programs, JavaScript, adding automations). An update that gains one asks again in plain words.
+ * safety (programs, JavaScript, adding automations, changing pages, running by itself). An update that gains one asks again in plain words.
  */
 export async function abilitiesGained(can: Capability[], installedAutomations: string): Promise<Array<{ kind: string; text: string }>> {
   const had = new Set<string>();
@@ -611,9 +613,11 @@ export async function abilitiesGained(can: Capability[], installedAutomations: s
       if (a.has('run_shell')) had.add('runs-shell');
       if (a.has('run_js')) had.add('runs-js');
       if (a.has('install_automations')) had.add('installs-automations');
+      if ([...a].some((n) => FILE_CHANGING.has(n))) had.add('changes-pages');
+      if ((list(r.on ?? r.trigger) as Array<Record<string, unknown> | string>).some((t) => !['button', 'plugin', 'menu'].includes(typeof t === 'string' ? t : (Object.keys(t)[0] ?? 'menu')))) had.add('runs-on-its-own');
     }
   }
-  return can.filter((c) => ['runs-shell', 'runs-js', 'installs-automations'].includes(c.kind) && !had.has(c.kind)).map((c) => ({ kind: c.kind, text: c.text }));
+  return can.filter((c) => ['runs-shell', 'runs-js', 'installs-automations', 'changes-pages', 'runs-on-its-own'].includes(c.kind) && !had.has(c.kind)).map((c) => ({ kind: c.kind, text: c.text }));
 }
 
 /** What the content of a plugin can do, worked out from the content and from nothing else. */
@@ -726,6 +730,10 @@ export interface InstallRecord {
   pages: Array<{ pageId: string; template: string; path: string }>;
   /** the person's own copy of a plugin: the id of that plugin (see copyPlugin) */
   copyOf?: string;
+  /** where it came from: only a plugin of the store is updated from the store */
+  source?: 'store' | 'file';
+  /** versions the person went back from, on whatever computer: not put in again by themselves */
+  hold?: string[];
   /** names the plugin's own were given when something else had them (a template, an export style, a saved search): kept for updates */
   renames?: { templates: Record<string, string>; styles: Record<string, string>; queries: Record<string, string> };
 }
@@ -1176,6 +1184,7 @@ export async function planUpdate(
   plan.record.pages = rec.pages;
   plan.record.setup = answers;
   if (rec.copyOf) plan.record.copyOf = rec.copyOf;
+  if (rec.source) plan.record.source = rec.source;
   return {
     plan, from: rec.version, to: pkg.manifest.version, direction: cmp > 0 ? 'upgrade' : cmp === 0 ? 'same' : 'older',
     replaced: [...next.values()].filter((i) => old.has(i.path) && old.get(i.path)!.fingerprint !== i.fingerprint).map((i) => i.path),
@@ -1348,6 +1357,9 @@ export async function goBack(settingsDir: string, folder: string): Promise<{ fro
       await copyFiles(prev, ready, (await filesBelow(prev)).filter((r) => r !== PLUGIN_OFF && r !== PLUGIN_SETTINGS));
       const dir = path.join(plugins, folder);
       await copyFiles(dir, ready, (await filesBelow(dir)).filter((r) => r === PLUGIN_OFF || r === PLUGIN_SETTINGS));
+      const rec = JSON.parse(await fs.readFile(path.join(ready, PLUGIN_RECORD), 'utf8')) as InstallRecord;
+      rec.hold = [...new Set([...(rec.hold ?? []), ...(now.record.hold ?? []), now.record.version])].filter((v) => v !== rec.version);
+      await fs.writeFile(path.join(ready, PLUGIN_RECORD), `${JSON.stringify(rec, null, 2)}\n`);
       await swapIn(plugins, folder, ready);
     } catch (e) {
       await fs.rm(ready, { recursive: true, force: true }).catch(() => undefined);
@@ -1486,20 +1498,43 @@ const base64 = (b: Uint8Array): string => {
   return btoa(s);
 };
 
+/** The record in a plugin's folder (or in a copy of it). */
+export async function readRecord(dir: string): Promise<Partial<InstallRecord>> {
+  try {
+    return JSON.parse(await fs.readFile(path.join(dir, PLUGIN_RECORD), 'utf8')) as InstallRecord;
+  } catch {
+    return {};
+  }
+}
+
+/** Are the files of an installed plugin that do something exactly those of this plan, and no others? */
+export async function sameAsPlan(settingsDir: string, folder: string, plan: InstallPlan): Promise<boolean> {
+  const dir = path.join(settingsDir, 'plugins', folder);
+  const want = new Map(plan.files.filter((f) => /^(automations|definitions|styles|templates)\//.test(f.rel) || f.rel === PLUGIN_MANIFEST).map((f) => [f.rel, fingerprint(f.data)]));
+  for (const rel of await filesBelow(dir)) {
+    if (/^(automations|definitions|styles)\/[^/]+\.ya?ml$/i.test(rel) && !want.has(rel) && !/\.sync-conflict-|conflicted copy/i.test(rel)) return false;
+  }
+  for (const [rel, fp] of want) {
+    const d = await readOrNull(path.join(dir, ...rel.split('/')));
+    if (!d || fingerprint(d) !== fp) return false;
+  }
+  return true;
+}
+
 /** What an installed plugin says about itself and what is in it, for the Plugins window. */
-export async function describeInstalled(settingsDir: string, i: InstalledPlugin): Promise<{ description: string; author: string | null; scopes: PluginScope[]; readme: string | null; icon: string | null; rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }>; can: Capability[] }> {
-  const dir = path.join(settingsDir, 'plugins', i.folder);
+export async function describeInstalled(settingsDir: string, i: InstalledPlugin, files?: string): Promise<{ description: string; author: string | null; scopes: PluginScope[]; readme: string | null; icon: string | null; rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }>; can: Capability[] }> {
+  const dir = files ?? path.join(settingsDir, 'plugins', i.folder);
   const m = await readYaml(path.join(dir, PLUGIN_MANIFEST));
   const p = isMap(m) && isMap(m.plugin) ? m.plugin : {};
   const scopes = (list(p.scopes) as string[]).filter((s): s is PluginScope => PLUGIN_SCOPES.includes(s as PluginScope));
   const rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }> = [];
-  const files = new Map<string, Uint8Array>();
+  const found = new Map<string, Uint8Array>();
   const automations: string[] = [];
   for (const it of i.record.items) {
     if (it.kind !== 'automations') continue;
     const data = await readOrNull(path.join(dir, ...it.path.split('/')));
     if (!data) continue;
-    files.set(it.path, data);
+    found.set(it.path, data);
     automations.push(it.path);
     let doc: unknown = null;
     try {
@@ -1518,7 +1553,7 @@ export async function describeInstalled(settingsDir: string, i: InstalledPlugin)
       });
     }
   }
-  const can = capabilitiesOf({ manifest: { automations, definitions: i.record.items.filter((x) => x.kind === 'definitions').map((x) => x.path) }, files } as unknown as PluginPackage, i.record.scope, {});
+  const can = capabilitiesOf({ manifest: { automations, definitions: i.record.items.filter((x) => x.kind === 'definitions').map((x) => x.path) }, files: found } as unknown as PluginPackage, i.record.scope, {});
   const readme = await readOrNull(path.join(dir, 'README.md'));
   const image = typeof p.icon === 'string' && safeRel(p.icon) && /\.(svg|png)$/i.test(p.icon) ? await readOrNull(path.join(dir, ...p.icon.split('/'))) : null;
   const icon = image && image.length <= 40_000 ? `data:image/${/svg$/i.test(p.icon as string) ? 'svg+xml' : 'png'};base64,${base64(image)}` : null;

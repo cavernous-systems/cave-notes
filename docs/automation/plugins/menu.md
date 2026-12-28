@@ -100,9 +100,39 @@ Plugins from the store can update by themselves. This is **off** until you switc
 - An update puts the **whole new version** in place in one step, or changes nothing. If the computer stops in the middle, the version that worked is back the next time.
 - Your settings and the switch stay as they are.
 - If you **changed a plugin's files**, your version is first kept as your own copy, *Name (my copy)*, and stays the one in use.
-- An update that wants to do something new, such as run programs, **waits for your OK**. The old version keeps working.
-- A version you went back from is not put in again by itself.
+- An update that wants to do something new, such as run programs, change pages or run by itself, **waits for your OK**. The old version keeps working.
+- A version you went back from is not put in again by itself, on any computer that has the workspace.
+- Only plugins that came from the store are updated from it. One of your own with the same `id` is left alone.
 - The plugin's page says **what changed** in the last update.
+
+## Plugins and automations that come by sync
+
+A workspace's plugins, its own automations and its custom CSS sync with the notes, so another computer, or another person, can change them. Each computer keeps a copy of what it last accepted and uses that; what is in the synced folder is only an offer. So half of an update is never used, and what you had keeps working until something new is taken.
+
+The first time something like that comes with a workspace, Cave Notes asks once, on each computer, **Who changes this workspace?**
+
+- **Only me**: changes from your other computers are used without asking.
+- **Other people too**: a plugin or automation that can do something new waits for your OK. A dot on ⚡ shows it, and the list is in the Plugins window, with **Allow all**. Until you answer, a workspace is treated like this.
+
+| What came | Only me | Other people too |
+|---|---|---|
+| Only a template, a style or the readme changed | used | used |
+| The very version the plugin store lists, with nothing new it can do | used | used, if the store may be asked (updates by themselves are on, or you opened **Browse**) |
+| Automations of the workspace itself changed, with nothing new they can do | used | used |
+| A plugin changed in another way, with nothing new it can do | used | asks |
+| It starts to run by itself, change pages, run JavaScript or add automations; or a script or program in it changed | used | asks |
+| Custom CSS | used | asks |
+| A new or changed program | asks before it runs | asks before it runs |
+| A plugin that needs a newer Cave Notes | waits; the version you have stays | the same |
+
+- **No** is remembered until it asks for something else. You can still allow it later: it is under *You said no* in the Plugins window.
+- An answer is for exactly what you were shown. If it changed meanwhile, it asks again.
+- What you install, change or write in Cave Notes on this computer is yours, and never asks. A change made with another program (a text editor, say) counts as coming from outside.
+- Change your answer in **Workspace Preferences → Who changes it**. It is kept on this computer and never syncs. What you accepted before stays accepted.
+- With *Only me*, scripts in `html` blocks run without **Run scripts**, the Run button of a code block does not ask whether you trust the workspace, and a change to [settings shared with every workspace](../../organizing/inheritance.md#settings-shared-with-every-workspace-global) from it keeps the answer you gave.
+- A **conflict copy** that a sync tool leaves among the settings files is never read.
+
+**In the workspace and in the whole app.** When a plugin is installed in both, the workspace's is the one used in that workspace, also when it is switched off there.
 
 Cave Notes comes with no plugins of its own. A rule of your own with the same `id` replaces one of the whole app.
 

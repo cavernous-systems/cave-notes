@@ -46,6 +46,9 @@ says plainly what they do not cover.
   [Safety nets](../automation/safety.md).
 - **JavaScript in rules** runs in its own sandbox and works on one page's text and properties. See
   [JavaScript in rules](../automation/javascript.md).
+- **Plugins, automations and custom CSS that come by sync** are used only once this computer has accepted them. You say for each
+  workspace whether only you change it or other people too; see
+  [Plugins and automations that come by sync](../automation/plugins/menu.md#plugins-and-automations-that-come-by-sync).
 - **Approvals are kept on this computer**, in the app's data folder, never in the workspace, so a workspace cannot approve
   anything for itself. **Preferences → Sync and automation → Forget all approvals and refusals** forgets every approval: of
   commands, of script blocks, and of ```` ```html ```` blocks whose scripts you allowed or wrote.
@@ -69,8 +72,10 @@ These are what the protections above do **not** cover.
 - **Whatever you could do yourself without your password, a page that managed to take over the window could do too.** The
   protections above are built so that no page can take it over; but if one ever did, it could edit your pages, open any ordinary
   folder as a workspace, import a file it names, approve a plugin's commands (which still run in the sandbox), or answer a
-  question the app asks. It could not turn programs on, give full access, or open a system or settings folder as a workspace:
+  question the app asks (also who changes a workspace). It could not turn programs on, give full access, or open a system or settings folder as a workspace:
   those take your password or are refused outright.
+- **"Only me" is what you say, not something the app can check.** Someone who can write to the synced folder of such a workspace can
+  change its plugins and automations without your being asked. They still cannot run a program: that asks on each computer.
 - **What you allow is allowed.** Pressing **Run scripts** on an ```` ```html ```` block, approving a command, or giving full
   access is your decision; the app only makes sure the question reaches you and is short. A script you allow still cannot leave
   its frame or sandbox, unless you gave it full access.

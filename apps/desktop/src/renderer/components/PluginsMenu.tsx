@@ -70,7 +70,7 @@ export function PluginsMenu({ ctl, close }: { ctl: Controller; close: () => void
         {shown.length === 0 && <div class="plugin-none">{all.length === 0 ? (ctl.caps.pluginStore ? 'No plugins yet. Browse has some to start with.' : 'No plugins yet.') : 'No plugin matches.'}</div>}
       </div>
       <div class="menu-separator" />
-      {ctl.updatesWaiting.value.size > 0 && <MenuItem icon="info" label="A plugin update needs your OK…" onClick={() => { close(); void ctl.openPlugins('installed'); }} />}
+      {ctl.waitingCount() > 0 && <MenuItem icon="info" label="Something new needs your OK…" onClick={() => { close(); void ctl.openPlugins('installed'); }} />}
       {ctl.caps.pluginStore && <MenuItem icon="search" label="Browse plugins…" onClick={() => { close(); void ctl.openPlugins('browse'); }} />}
       <MenuItem icon="puzzle" label="Installed plugins…" onClick={() => { close(); void ctl.openPlugins('installed'); }} />
       {ctl.hasOwnWorkspace() && <MenuItem icon="zap" label="Automations…" onClick={() => { close(); void ctl.openPlugins('automations'); }} />}

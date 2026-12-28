@@ -30,6 +30,7 @@ module.exports = async ({ win, app }) => {
     win.setSize(1200, 800);
     await waitFor('window.__cave && window.__cave.workspace.value && window.__cave.tree.rows.length > 0', 'workspace');
     await waitFor("window.__cave.indexStatus.value.state === 'ready'", 'indexing');
+    await js(`window.__cave.setTrust('me')`); // (what is put in the folder from outside would wait for an OK)
     // a plugin of the workspace, with every kind of field
     // (put there as an installed one: the e2e worker takes text only, so files cannot be handed to it)
     const dir = path.join(ws, '.cave-notes/plugins/Margin marks');

@@ -5,6 +5,7 @@
  */
 import { fs, path } from '@cave-notes/platform';
 import YAML from 'yaml';
+import { pluginFilesDir } from './held';
 import { noteExtensions, pageFolder, parentPage } from '@cave-notes/core-tree';
 import { stripFrontmatter } from '@cave-notes/core-md';
 
@@ -34,7 +35,10 @@ export async function pluginTemplateDirs(settingsDir: string): Promise<Array<{ p
   const out: Array<{ plugin: string; dir: string }> = [];
   const base = path.join(settingsDir, 'plugins');
   for (const n of (await entries(base)).filter((x) => !x.startsWith('.')).sort()) {
-    if ((await isFile(path.join(base, n, PLUGIN_RECORD_FILE))) && !(await isFile(path.join(base, n, '.off')))) out.push({ plugin: n, dir: path.join(base, n, 'templates') });
+    if ((await isFile(path.join(base, n, PLUGIN_RECORD_FILE))) && !(await isFile(path.join(base, n, '.off')))) {
+      const files = pluginFilesDir(settingsDir, n);
+      if (files) out.push({ plugin: n, dir: path.join(files, 'templates') });
+    }
   }
   return out;
 }

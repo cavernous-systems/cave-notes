@@ -18,6 +18,8 @@
     "./relations": "./src/relations.ts",
     "./templates": "./src/templates.ts",
     "./pluginStore": "./src/pluginStore.ts",
+    "./arrivals": "./src/arrivals.ts",
+    "./accepted": "./src/accepted.ts",
     "./webZip": "./src/webZip.ts",
     "./plugins": "./src/plugins.ts",
     "./workspace-file": "./src/workspace-file.ts",

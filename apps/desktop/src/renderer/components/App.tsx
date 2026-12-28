@@ -134,6 +134,8 @@ export function App({ ctl }: { ctl: Controller }): JSX.Element {
   useEffect(() => {
     if (ws && !ws.docs && !s.setupDone) void ctl.finishSetup(null);
   }, [ws?.root, s.setupDone]);
+  // what came with the workspace by sync and waits for the person
+  useEffect(() => void ctl.refreshArrivals(true), [ws?.root]);
   // plugin updates that come by themselves (when they are on): soon after a workspace opens, then hourly to see if a day has passed
   useEffect(() => {
     const first = setTimeout(() => void ctl.pluginTick(), 5000);

@@ -24,6 +24,8 @@ const SHELL_WAIT_MS = 10 * 60_000; // a person may take a while to answer the ap
 
 /** What the adapter needs from the workspace service. */
 export interface AutomationDeps {
+  /** a rule is about to write a file of rules that the person allowed */
+  wroteRules?(text: string): Promise<void>;
   search(query: string, opts?: { limit?: number }): Promise<SearchResponse>;
   pageInfo(p: string): Promise<PageInfo | null>;
   readPage(p: string): Promise<PageData>;
@@ -548,6 +550,7 @@ export class AutomationRunner {
         if (spec.remove) await fs.rm(target, { force: true });
         else {
           await fs.mkdir(path.dirname(target), { recursive: true });
+          await d.wroteRules?.(text as string);
           await writeAtomic(target, text as string);
         }
         // the new rules are picked up when the file watcher sees the file

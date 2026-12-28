@@ -4,8 +4,8 @@ import { WORKER_METHODS, type EventMap, type WireError, type WorkerApi } from '.
 import { serveFsCall, type FsImpl } from './fs-rpc';
 import type { FromWorker, InitInfo, ToWorker } from './web-protocol';
 
-/** The answers to a rule that asks to run a script or a program. They are not in WORKER_METHODS, which is what a window of the desktop app may call: only the side that decides may give them. */
-const HOST_METHODS = ['automationJsResult', 'automationShellResult'] as const;
+/** The answers to a rule that asks to run a script or a program. They are not in WORKER_METHODS, which is what a window of the desktop app may call: only the side that decides may give them. `setTrust` passes on the person's setting. */
+const HOST_METHODS = ['automationJsResult', 'automationShellResult', 'setTrust'] as const;
 
 export interface WorkerLike {
   postMessage(msg: unknown): void;

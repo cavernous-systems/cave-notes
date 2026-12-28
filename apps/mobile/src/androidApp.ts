@@ -136,6 +136,9 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
     }
   };
 
+  const trustedRoots = (): string[] => Object.entries(settings.get().workspaceTrust).filter(([, t]) => t === 'me').map(([r]) => r);
+  const trustFor = (root: string) => ({ trust: settings.get().workspaceTrust[root] ?? null, trustedRoots: trustedRoots(), appVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0' });
+
   /** What is the same in every workspace of this phone: the plugins installed for the whole app. */
   const appConfigDir = `${paths.files}/app-config/.cave-notes`;
 
@@ -175,6 +178,7 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
               const info = await target.openWorkspace(given, root === docsDir ? ({ docs: true, dataDir, notes: { exts: ['.md'], create: '.md' }, firstDay: settings.get().firstDayOfWeek } as never) : ({
                 dataDir,
                 appConfigDir,
+                ...trustFor(root),
                 notes: { exts: settings.get().noteExts, create: settings.get().noteCreate },
                 deviceName: settings.get().deviceName,
                 firstDay: settings.get().firstDayOfWeek,
@@ -262,7 +266,9 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
       return settings.get();
     },
     async setSettings(patch) {
-      return settings.set(patch);
+      const v = settings.set(patch);
+      if (patch.workspaceTrust) for (const [root, a] of attached) if (a.opened && root !== docsDir) void a.host.api.setTrust(trustFor(root).trust, trustedRoots()).catch(() => undefined);
+      return v;
     },
     async attachWorkspace(root) {
       let a = attached.get(root);

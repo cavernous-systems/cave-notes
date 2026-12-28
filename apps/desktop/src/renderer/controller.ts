@@ -15,7 +15,7 @@ import { STARTERS, starterMarkdown, starterPageText, type Starter, PROPERTY_TYPE
 import YAML from 'yaml';
 import { BUILTIN_STYLES, countWords, needsPaging, tableToCsv, tableToOds, tableToXlsx, imagesInLines, paginate, sheetPrintCss, parseDoc, renderHtml, splitSlides, withoutSlides, hasSlideBlocks, withImageAttrs, type SlideMode, type ImageAttrs, type ImageRef, type DiagramImage, cleanRules, cleanStyleSet, editorCss, namedList, parseStyleSetsYaml, renderSlidesHtml, SLIDE_PT, setSlideLayout, slideCss, themeWarnings, themesFromConfig, type PlacedSlide, type SlideTheme, type StyleSet } from '@cave-notes/core-export';
 import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, AutomationRuleHit, BacklinkInfo, ConflictMerge, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, StorePlugin, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
-import type { UninstallResult } from '../shared/api';
+import type { Arrival, UninstallResult, WorkspaceTrust } from '../shared/api';
 import type { PermissionPrompt, PermissionStatus } from '../shared/api';
 import { htmlBlocks, shellBlocks } from './scripts';
 import { type FrameHost, hasScripts } from './views/htmlFrame';
@@ -73,6 +73,7 @@ export type DialogSpec =
   | { kind: 'globals'; offers: Array<{ source: string; name: string; hash: string; summary: string[] }>; workspaces: string[]; current: string }
   | { kind: 'help'; page?: HelpPage }
   | { kind: 'plugins'; tab: PluginsTab; show?: string }
+  | { kind: 'arrivals' }
   | { kind: 'import'; what: ImportKind; /** a plugin of the store, already downloaded */ store?: { files: Record<string, Uint8Array>; /** (an update) where the plugin is */ where?: 'workspace' | 'app' } }
   | { kind: 'prompt'; title: string; body?: string; label: string; value: string; confirm: string; /** an extra drop-down under the text box; its choice is the second argument of `submit` */ select?: { label: string; options: Array<{ label: string; value: string }>; value: string }; /** a tick box; whether it is ticked is the third argument of `submit` */ tick?: { label: string; value: boolean }; submit: (value: string, choice?: string, ticked?: boolean) => Promise<string | null> }
   | { kind: 'confirm'; title: string; body: string; details?: string[]; confirm: string; destructive?: boolean; /** a tick box; `apply` runs when the dialog is confirmed with it ticked */ check?: { label: string; apply: () => void }; resolve: (ok: boolean) => void }
@@ -214,7 +215,7 @@ function toBase64(bytes: Uint8Array): string {
 export class Controller {
   // ---- UI state
   readonly settings = signal<Settings>({
-    theme: 'dark', recent: [], found: [], unlistedWorkspaces: [], scanFolders: [], scanIgnore: [], ignoreFolders: [], scanAuto: true, noteExts: ['.md'], noteCreate: '.md', showNestedWorkspaces: true, hideBareFolders: false, nestedInNewTab: true, childrenFilter: 'all', spellcheck: true, fixCapitals: true, synonyms: true, indexAllWorkspaces: true, dictionary: [], disabledPlugins: [], pluginUpdates: false, pluginHold: [], pluginNews: [], setupDone: true, mutedToasts: [], disabledAutomations: [], updateMode: 'install', updateUrl: '', updateChannel: 'stable', lastUpdateCheck: 0, keepPreviousVersions: 1, developerMode: false, customCss: true, presentScreen: 'auto', presenterWindow: false, presenterPlace: 'window', presenterDock: 'bottom', presenterScreen: 'auto', firstDayOfWeek: 0, tableWordLimit: 22, globalsEnabled: true,
+    theme: 'dark', recent: [], found: [], unlistedWorkspaces: [], scanFolders: [], scanIgnore: [], ignoreFolders: [], scanAuto: true, noteExts: ['.md'], noteCreate: '.md', showNestedWorkspaces: true, hideBareFolders: false, nestedInNewTab: true, childrenFilter: 'all', spellcheck: true, fixCapitals: true, synonyms: true, indexAllWorkspaces: true, dictionary: [], disabledPlugins: [], pluginUpdates: false, workspaceTrust: {}, pluginNews: [], setupDone: true, mutedToasts: [], disabledAutomations: [], updateMode: 'install', updateUrl: '', updateChannel: 'stable', lastUpdateCheck: 0, keepPreviousVersions: 1, developerMode: false, customCss: true, presentScreen: 'auto', presenterWindow: false, presenterPlace: 'window', presenterDock: 'bottom', presenterScreen: 'auto', firstDayOfWeek: 0, tableWordLimit: 22, globalsEnabled: true,
     lastWorkspace: null, showLeft: true, showRight: true, leftWidth: 280, rightWidth: 300, rightTab: 'outline', childrenDocked: false, bounds: null, maximized: false,
     autoCollapse: true, autoCollapseSeconds: 10, newPageDefault: 'nested', fontStyle: 'sans', fontSizes: { sans: null, serif: null, mono: null }, outlineOrderedLists: true, orderedListStyles: ['I.', 'A.', '1.', 'a.', 'i.', '1)', 'a)', 'i)'], bulletGlyphs: ['\u2022', '\u25E6', '\u25AA'], hierarchicalLists: true, wrapCode: false, wrapSource: true, dropAction: 'move', dropActionOtherDrive: 'same', exportStyles: [], exportStyle: 'Clean', exportFormat: 'docx', defaultAccent: null, defaultWindow: null, conflictMerge: 'ask', automationShell: false, automationJs: false, automationJsAsk: false, automationBackground: false, deviceName: '', openExternal: 'tab', tabs: [], activeTab: 0, windows: [],
   });
@@ -847,6 +848,7 @@ export class Controller {
       busy = true;
       try {
         const css = await this.main.customCss(this.activeRoot() ?? null);
+        if (css.waiting && !this.arrivals.value.some((a) => a.key === 'css')) void this.refreshArrivals();
         const key = `${css.app.length}:${css.workspace.length}:${css.app}\u0000${css.workspace}`;
         if (key === lastKey) return;
         lastKey = key;
@@ -1002,6 +1004,7 @@ export class Controller {
       on('sync:conflicts', (e, root) => void this.onConflictCopies(e.pages, root)),
       on('sync:merged', (e, root) => this.onCopyMerged(e.path, e.conflicts, root)),
       on('automation:ran', (e, root) => this.onAutomationRan(e, root)),
+      on('arrivals:changed', (list, root) => this.onArrivals(list, root)),
       on('permission:ask', (q) => {
         this.permissionQuestion.value = q;
       }),
@@ -1771,7 +1774,7 @@ export class Controller {
   }
 
   /** Change one or more preferences (from the preferences dialog). */
-  setPreferences(patch: Partial<Pick<Settings, 'autoCollapse' | 'autoCollapseSeconds' | 'newPageDefault' | 'fontStyle' | 'fontSizes' | 'outlineOrderedLists' | 'exportStyles' | 'exportStyle' | 'exportFormat' | 'orderedListStyles' | 'bulletGlyphs' | 'hierarchicalLists' | 'wrapCode' | 'wrapSource' | 'dropAction' | 'dropActionOtherDrive' | 'defaultAccent' | 'defaultWindow' | 'openExternal' | 'showNestedWorkspaces' | 'hideBareFolders' | 'nestedInNewTab' | 'scanAuto' | 'scanFolders' | 'scanIgnore' | 'automationShell' | 'automationJs' | 'automationJsAsk' | 'automationBackground' | 'deviceName' | 'firstDayOfWeek' | 'tableWordLimit' | 'globalsEnabled' | 'spellcheck' | 'synonyms' | 'indexAllWorkspaces' | 'fixCapitals' | 'dictionary' | 'disabledPlugins' | 'pluginUpdates' | 'pluginHold' | 'pluginNews' | 'mutedToasts' | 'disabledAutomations' | 'updateMode' | 'updateUrl' | 'updateChannel' | 'keepPreviousVersions' | 'developerMode' | 'customCss' | 'presentScreen' | 'presenterWindow' | 'presenterPlace' | 'presenterDock' | 'presenterScreen'>>): void {
+  setPreferences(patch: Partial<Pick<Settings, 'autoCollapse' | 'autoCollapseSeconds' | 'newPageDefault' | 'fontStyle' | 'fontSizes' | 'outlineOrderedLists' | 'exportStyles' | 'exportStyle' | 'exportFormat' | 'orderedListStyles' | 'bulletGlyphs' | 'hierarchicalLists' | 'wrapCode' | 'wrapSource' | 'dropAction' | 'dropActionOtherDrive' | 'defaultAccent' | 'defaultWindow' | 'openExternal' | 'showNestedWorkspaces' | 'hideBareFolders' | 'nestedInNewTab' | 'scanAuto' | 'scanFolders' | 'scanIgnore' | 'automationShell' | 'automationJs' | 'automationJsAsk' | 'automationBackground' | 'deviceName' | 'firstDayOfWeek' | 'tableWordLimit' | 'globalsEnabled' | 'spellcheck' | 'synonyms' | 'indexAllWorkspaces' | 'fixCapitals' | 'dictionary' | 'disabledPlugins' | 'pluginUpdates' | 'pluginNews' | 'mutedToasts' | 'disabledAutomations' | 'updateMode' | 'updateUrl' | 'updateChannel' | 'keepPreviousVersions' | 'developerMode' | 'customCss' | 'presentScreen' | 'presenterWindow' | 'presenterPlace' | 'presenterDock' | 'presenterScreen'>>): void {
     const next = { ...patch };
     if (next.autoCollapseSeconds !== undefined) next.autoCollapseSeconds = Math.max(1, Math.min(3600, Math.round(Number(next.autoCollapseSeconds)) || 10));
     if (next.globalsEnabled !== undefined && next.globalsEnabled !== this.settings.value.globalsEnabled) {
@@ -3980,7 +3983,10 @@ export class Controller {
   /** The newer version the store has of an installed plugin, if any. */
   updateOf(p: InstalledPluginInfo): StorePlugin | null {
     const s = this.storeList.value?.find((x) => x.id === p.id);
-    return s && newerVersion(s.version, p.version) ? s : null;
+    // a plugin the person made or got elsewhere may have the id of one in the store: that one is not a new version of it
+    // (one from before the origin was kept counts as the store's when its name and maker are the same)
+    if (!s || (p.source ? p.source !== 'store' : p.name !== s.name || p.author !== s.author)) return null;
+    return newerVersion(s.version, p.version) ? s : null;
   }
 
   /** Does a plugin of the store need something this device does not have (scripts or programs, on a phone)? */
@@ -3990,6 +3996,80 @@ export class Controller {
 
   /** Updates that wait for the person, with what they ask, by `where/folder`. */
   readonly updatesWaiting = signal<Map<string, string>>(new Map());
+
+  // ---- what came into the workspace's settings by sync (see arrivals.ts of the service)
+
+  readonly arrivals = signal<Arrival[]>([]);
+  /** Who changes the workspace in front, as the person said on this computer (null: not asked, or not answered). */
+  trust(): WorkspaceTrust | null {
+    return this.settings.value.workspaceTrust[this.workspace.value?.root ?? ''] ?? null;
+  }
+  /** How many things wait for the person: the dot on the Plugins button. */
+  waitingCount(): number {
+    return this.updatesWaiting.value.size + this.arrivals.value.filter((a) => a.ask && !a.refused).length;
+  }
+  private askedArrivals = new Set<string>();
+  /**
+   * Look at what waits. When a workspace has just been opened and has something this computer was never asked about, the
+   * question comes once; later on there is only the dot, so nothing gets in the way of writing.
+   */
+  async refreshArrivals(opened = false): Promise<void> {
+    const ws = this.workspace.value;
+    if (!ws || ws.docs || ws.config || this.activeSingle.value) {
+      this.arrivals.value = [];
+      return;
+    }
+    const list = await this.ws.arrivals().catch(() => []);
+    if (this.workspace.value?.root !== ws.root) return;
+    this.arrivals.value = list;
+    if (opened && !this.trust() && !this.dialog.value && !this.askedArrivals.has(ws.root) && list.some((a) => a.ask && !a.refused)) {
+      this.askedArrivals.add(ws.root);
+      this.dialog.value = { kind: 'arrivals' };
+    }
+    await this.verifyArrivals();
+  }
+  private verifying = false;
+  /** A plugin that came by sync and is exactly what the store lists needs no question (unless it can do something new). The store is only asked when it is in use anyway. */
+  private async verifyArrivals(): Promise<void> {
+    if (this.verifying || this.trust() !== 'others' || !this.caps.pluginStore || (!this.settings.value.pluginUpdates && !this.storeList.value)) return;
+    const list = this.arrivals.value.filter((a) => a.checkable && a.ask && !a.refused && !this.verifyTried.has(a.id));
+    if (list.length === 0) return;
+    this.verifying = true;
+    try {
+      const ws = this.ws;
+      if (!this.storeList.value) await this.loadStore(true);
+      const installed = await ws.pluginsInstalled();
+      for (const a of list) {
+        this.verifyTried.add(a.id);
+        const folder = a.key.slice('plugin:'.length);
+        const id = installed.find((p) => p.where === 'workspace' && p.folder === folder)?.id;
+        if (!id || !this.storeList.value?.some((s) => s.id === id && s.version === a.version)) continue;
+        await ws.arrivalVerify(folder, await this.storeFiles(id)).catch(() => false);
+      }
+    } catch {
+      /* the store cannot be reached: the person is asked */
+    } finally {
+      this.verifying = false;
+    }
+  }
+  private verifyTried = new Set<string>();
+  private onArrivals(list: Arrival[], root: string | undefined): void {
+    if (this.active !== this.sessionOf(root) || this.workspace.value?.config) return;
+    this.arrivals.value = list;
+    this.refreshCustomCss?.();
+    void this.afterPluginChange().then(() => this.verifyArrivals());
+  }
+  async setTrust(trust: WorkspaceTrust): Promise<void> {
+    const root = this.workspace.value?.root;
+    if (!root) return;
+    this.patchSettings({ workspaceTrust: { ...this.settings.value.workspaceTrust, [root]: trust } });
+    this.verifyTried.clear();
+  }
+  async decideArrivals(ids: string[], allow: boolean): Promise<void> {
+    await this.ws.arrivalsDecide(ids, allow).catch((e) => this.toast(explain(e)));
+    await this.refreshArrivals();
+    await this.afterPluginChange();
+  }
 
   /** Open the ⚡ menu, with this in its search box (null: leave it). */
   readonly pluginsMenu = signal<string | null>(null);
@@ -4025,7 +4105,7 @@ export class Controller {
       }
       const js = p.ok && p.can.some((c) => c.kind === 'runs-js');
       if (js && this.caps.scriptRules && !this.settings.value.automationJs) await this.allowJs();
-      const r = await this.installPlugin({ files, scope });
+      const r = await this.installPlugin({ files, scope, source: 'store' });
       return r.ok ? null : r.message;
     } catch (e) {
       return explain(e);
@@ -4041,8 +4121,9 @@ export class Controller {
   /** Update one installed plugin to the store's version. With `alone`, only when nothing has to be decided. */
   private async updatePlugin(p: InstalledPluginInfo, alone: boolean): Promise<'done' | { ask: string } | { failed: string }> {
     try {
+      const ws = this.ws; // (another workspace may come to the front meanwhile)
       const files = await this.storeFiles(p.id);
-      const pre = await this.ws.pluginPreview({ files, scope: p.where });
+      const pre = await ws.pluginPreview({ files, scope: p.where });
       const ask = this.needsReview(pre);
       if (ask !== null) {
         if (!alone) this.dialog.value = { kind: 'import', what: 'plugin', store: { files, where: p.where } };
@@ -4050,7 +4131,7 @@ export class Controller {
       }
       // what was found when the list was read may have been done by another window since
       if (alone && (!pre.ok || pre.update?.direction !== 'upgrade')) return 'done';
-      const r = await this.ws.pluginInstall({ files, scope: p.where });
+      const r = await ws.pluginInstall({ files, scope: p.where, source: 'store' });
       if (!r.ok) return { failed: r.message };
       if (r.message.includes('was kept as')) this.toast(r.message);
       else if (!alone) this.toast(r.message);
@@ -4077,7 +4158,7 @@ export class Controller {
     let done = 0;
     for (const p of this.installedPlugins.value) {
       const u = this.updateOf(p);
-      if (!u || u.tooNew) continue;
+      if (!u || u.tooNew || p.waiting) continue;
       const r = await this.updatePlugin(p, true);
       if (r === 'done') done++;
       else if ('ask' in r) waiting.set(`${p.where}/${p.folder}`, r.ask);
@@ -4104,7 +4185,7 @@ export class Controller {
       let done = false;
       for (const p of this.installedPlugins.value) {
         const u = this.updateOf(p);
-        if (!u || u.tooNew || this.settings.value.pluginHold.includes(`${p.id}@${u.version}`)) continue;
+        if (!u || u.tooNew || p.waiting || p.hold.includes(u.version)) continue;
         const r = await this.updatePlugin(p, true);
         if (r === 'done') done = true;
         else if ('ask' in r) waiting.set(`${p.where}/${p.folder}`, r.ask);
@@ -4143,7 +4224,7 @@ export class Controller {
   }
   async goBackPlugin(p: InstalledPluginInfo): Promise<void> {
     const r = await this.pluginAction(this.ws.pluginGoBack(p.folder, p.where));
-    if (r?.from) this.setPreferences({ pluginHold: [...this.settings.value.pluginHold.filter((x) => x !== `${p.id}@${r.from}`), `${p.id}@${r.from}`], pluginNews: this.settings.value.pluginNews.filter((n) => n.id !== p.id) });
+    if (r?.from) this.setPreferences({ pluginNews: this.settings.value.pluginNews.filter((n) => n.id !== p.id) });
   }
   /** Show the files of an installed plugin: its settings folder opens in a tab. */
   async openPluginFiles(p: InstalledPluginInfo): Promise<void> {

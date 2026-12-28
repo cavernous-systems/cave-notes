@@ -176,7 +176,7 @@ describe('the shared window on the Android deps', () => {
     expect((await say('shout')).text).toBe('HELLO!');
     await ctl.goBackPlugin(ctl.installedPlugins.value[0]!);
     expect((await say('shout')).text).toBe('HELLO');
-    expect(ctl.settings.value.pluginHold).toEqual(['shout@1.1.0']);
+    expect(ctl.installedPlugins.value[0]!.hold).toEqual(['1.1.0']);
     expect(await ctl.movePlugin(ctl.installedPlugins.value[0]!)).toBe('workspace/shout');
     await ctl.switchPlugin(ctl.installedPlugins.value[0]!, false);
     expect((await api.automationPlugins()).map((p) => p.id)).toEqual([]);
@@ -186,6 +186,11 @@ describe('the shared window on the Android deps', () => {
     await fsp.mkdir(d, { recursive: true });
     await fsp.writeFile(`${d}/s.yaml`, 'rules:\n  - id: s\n    on: { menu: S }\n    do: [ { run_js: { code: "return text" } } ]\n');
     await api.rescan();
+    // it came from elsewhere, and nobody has said yet who changes this workspace: it waits
+    await ctl.refreshArrivals();
+    expect(ctl.arrivals.value.map((x) => [x.key, x.newKinds])).toEqual([['rules:plugins/s.yaml', ['runs-js']]]);
+    expect((await api.automationPlugins()).map((p) => p.id)).toEqual([]);
+    await ctl.setTrust('me');
     await vi.waitFor(async () => expect((await api.automationPlugins()).map((p) => p.id)).toEqual(['s']), { timeout: 10_000 });
     const r = await say('s');
     expect([r.status, r.detail]).toEqual(['failed', expect.stringContaining('do not run on a phone')]);

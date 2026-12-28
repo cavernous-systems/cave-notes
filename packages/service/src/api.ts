@@ -556,6 +556,12 @@ export interface WorkerApi {
   /** Change some of its settings; null puts every one back to its default. */
   setPluginSettings(folder: string, where: 'workspace' | 'app', values: Record<string, string | number | boolean> | null): Promise<{ ok: true; page: PluginSettingsPage } | { ok: false; error: string }>;
   pluginRemove(folder: string, scope: 'workspace' | 'app'): Promise<UninstallResult>;
+  /** What came by sync and is not used yet. */
+  arrivals(): Promise<Arrival[]>;
+  /** The person's answer about some of it (by `id`). */
+  arrivalsDecide(ids: string[], allow: boolean): Promise<void>;
+  /** The plugin's files in the workspace against the store's package of the same version: true (and it is used) when they are the same. */
+  arrivalVerify(folder: string, files: Record<string, Uint8Array>): Promise<boolean>;
   /** Switch an installed plugin on or off as a whole. */
   pluginSwitch(folder: string, where: 'workspace' | 'app', on: boolean): Promise<UninstallResult>;
   /** Make the person a copy of an installed plugin to change; it takes the plugin's place. */
@@ -580,6 +586,8 @@ export interface WorkerApi {
   /** (main process only) the answer to an 'automation:shell' request. */
   /** (main process only) the answer to an 'automation:rules' request: may the rule change the automations? */
   automationRulesResult(id: string, answer: { allowed: boolean; reason?: string }): Promise<void>;
+  /** (main process only) who changes this workspace, and the workspaces only this person changes */
+  setTrust(trust: WorkspaceTrust | null, trustedRoots: string[]): Promise<void>;
   /** (main process only) the answer to an 'automation:js' request: may the script run? */
   automationJsResult(id: string, answer: { allowed: boolean; reason?: string }): Promise<void>;
   automationShellResult(id: string, result: { code: number; stdout?: string; stderr?: string; timedOut?: boolean; denied?: boolean; reason?: string }): Promise<void>;
@@ -882,8 +890,8 @@ export interface Settings {
   disabledPlugins: string[];
   /** update the plugins of the store by themselves (off unless switched on; this computer only) */
   pluginUpdates: boolean;
-  /** versions not to update to by itself, as `id@version`: the person went back from them */
-  pluginHold: string[];
+  /** who changes each workspace, by its folder (see WorkspaceTrust); this computer only, never part of an exported settings file */
+  workspaceTrust: Record<string, WorkspaceTrust>;
   /** the last plugin updates on this computer, newest first */
   pluginNews: Array<{ id: string; name: string; from: string; to: string; at: number; /** what was new in it (Markdown) */ changes?: string }>;
   /** the setup screen was answered or left (a new installation starts with it) */
@@ -998,7 +1006,7 @@ export interface MainApi {
   /** Developer mode: show or hide the developer tools of this window. */
   toggleDevTools(): Promise<void>;
   /** The custom CSS of the app and of the workspace (empty when custom CSS is off or in safe mode). */
-  customCss(root: string | null): Promise<{ app: string; workspace: string }>;
+  customCss(root: string | null): Promise<{ app: string; workspace: string; /** a change of the workspace's came by sync and is not used yet */ waiting?: boolean }>;
   /** The custom CSS file of the app, or of a workspace, made with a short comment when it does not exist yet. */
   customCssFile(scope: 'app' | 'workspace', root: string | null): Promise<string>;
   /** The earlier versions of the AppImage kept next to it, newest first. */
@@ -1154,6 +1162,8 @@ export interface PermissionPrompt {
 
 export interface WorkerEvents {
   /** (main process only) an automation wants a system notification. */
+  /** what came by sync and waits has changed */
+  'arrivals:changed': Arrival[];
   'automation:notify': { title: string; body: string; path: string | null };
   /** (main process only) an automation wants to run a shell command. The answer comes back through `automationShellResult`. */
   'automation:shell': { id: string; root: string; spec: { ruleId: string; command: string | null; argv: string[] | null; cwd: string | null; timeoutMs: number; env: Record<string, string>; page: string; template: { command: string | null; argv: string[] | null; cwd: string | null; env: Record<string, unknown> }; access: 'contained' | 'full'; source: string; canonical: string; interactive: boolean } };
@@ -1292,7 +1302,7 @@ export const WORKER_METHODS = [
   'planMove', 'applyPlan', 'undoLast', 'lastMove', 'deleteInfo', 'afterDelete', 'pageInfo', 'links', 'backlinks',
   'resolveLink', 'suggestPages', 'findPagePaths', 'getInheritedExportStyles', 'search', 'replaceFind', 'replaceApply', 'attributeKeys', 'attributeValues', 'queryView', 'queryData', 'listDataFiles', 'setDataCell', 'addDataRecord', 'deleteDataRecord', 'restoreData', 'evaluateData', 'readDataText', 'savedQueries', 'saveQuery', 'setAttribute', 'setFileAttributes', 'moveFile', 'mergeTemplateInto', 'templateAttributes', 'editRelation', 'relationCandidates', 'setPageTitle', 'stats', 'getState', 'setState',
   'absolutePath', 'importFile', 'saveImage', 'saveDataFile', 'fileInPage', 'importExternal', 'setSyncOptions', 'mergeConflictCopies', 'historyList', 'historyRead', 'snapshot', 'historyTexts',
-  'automationStatus', 'automationSetOff', 'automationRulesFor', 'automationLog', 'automationRun', 'automationButton', 'automationButtonAsk', 'automationRulesResult', 'automationPlugins', 'uninstallPlugin', 'pluginPreview', 'pluginInstall', 'pluginsInstalled', 'pluginSettings', 'setPluginSettings', 'pluginRemove', 'pluginSwitch', 'pluginCopy', 'pluginMove', 'pluginGoBack', 'automationPluginAsk', 'automationPlugin', 'automationReload',
+  'automationStatus', 'automationSetOff', 'automationRulesFor', 'automationLog', 'automationRun', 'automationButton', 'automationButtonAsk', 'automationRulesResult', 'automationPlugins', 'uninstallPlugin', 'pluginPreview', 'pluginInstall', 'pluginsInstalled', 'pluginSettings', 'setPluginSettings', 'pluginRemove', 'arrivals', 'arrivalsDecide', 'arrivalVerify', 'pluginSwitch', 'pluginCopy', 'pluginMove', 'pluginGoBack', 'automationPluginAsk', 'automationPlugin', 'automationReload',
 ] as const satisfies ReadonlyArray<keyof WorkerApi>;
 
 /** One question of a plugin (`ask:` of a rule). */
@@ -1323,6 +1333,35 @@ export interface PluginInfo {
   origin?: 'workspace' | 'default';
   /** for a default plugin: its file in the app config folder, such as `plugins/number-headings.yaml` */
   file?: string;
+}
+
+/** Who changes a workspace (asked once on each computer): only this person, on whatever computer, or other people too. */
+export type WorkspaceTrust = 'me' | 'others';
+
+/** Something in a workspace's settings that came by sync and is not used on this computer (yet). See arrivals.ts of the service. */
+export interface Arrival {
+  /** names exactly this version of it: an answer never covers a later one */
+  id: string;
+  /** `plugin:<folder>`, `rules:<file>` or `css` */
+  key: string;
+  kind: 'plugin' | 'rules' | 'css';
+  name: string;
+  version?: string;
+  /** the version in use meanwhile */
+  from?: string;
+  /** `new` and `changed` wait for the person; `arriving`: its files are not all there; `tooNew`: it needs a newer Cave Notes */
+  why: 'new' | 'changed' | 'arriving' | 'tooNew';
+  /** what it can do that what is in use cannot, in words */
+  news: Array<{ text: string; warn: boolean }>;
+  newKinds: string[];
+  /** the scripts, programs and CSS that are new, to look at */
+  details: Array<{ title: string; text: string }>;
+  /** it waits for an answer */
+  ask: boolean;
+  /** the person said no, and it asks for nothing else since */
+  refused: boolean;
+  /** (a plugin that asks for nothing new) it needs no question when it is exactly what the plugin store lists */
+  checkable?: boolean;
 }
 
 /** Adding plugins, export styles or templates from files (see main/importFiles.ts). */
@@ -1359,6 +1398,8 @@ export interface PluginRequest {
   files: Record<string, Uint8Array>;
   scope: 'workspace' | 'app' | 'shared';
   answers?: Record<string, unknown>;
+  /** where the files are from */
+  source?: 'store' | 'file';
   /** the page the plugin's own pages go under, without its extension (`Church/Finance`); nothing: where the plugin puts them */
   under?: string;
 }
@@ -1445,6 +1486,14 @@ export interface InstalledPluginInfo {
   copyOf?: string;
   /** the version before the last update, when there is a way back to it */
   previous: string | null;
+  /** a change of it (or all of it, when it is new) came by sync and is not used yet */
+  waiting: Arrival['why'] | null;
+  /** it is in the workspace too, and that one is used here */
+  shadowed: boolean;
+  /** where it came from; missing for one installed before this was kept */
+  source?: 'store' | 'file';
+  /** versions that are not put in by themselves: the person went back from them */
+  hold: string[];
   /** its automations: `menu` ones are in the Plugins menu, `auto` ones start by themselves */
   rules: Array<{ id: string; label: string; icon: string | null; menu: boolean; auto: boolean }>;
   can: Array<{ kind: string; text: string; warn?: boolean }>;
@@ -1476,6 +1525,7 @@ export interface PluginResult {
 }
 
 export const EVENT_NAMES = [
+  'arrivals:changed',
   'tree:changed', 'page:changed', 'index:updated', 'index:status', 'page:moved', 'sync:conflicts', 'sync:merged', 'automation:ran',
   'settings:changed', 'window:adopt-tab', 'window:open-file', 'permission:ask', 'permission:notice', 'present:slide', 'present:ended',
   'menu:open-folder', 'menu:new-page', 'menu:toggle-left', 'menu:toggle-right', 'menu:toggle-theme', 'menu:export',

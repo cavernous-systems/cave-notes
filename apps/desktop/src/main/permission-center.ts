@@ -46,6 +46,8 @@ export interface CenterDeps {
   sandbox(): boolean;
   /** what a plugin's automations are now (null when the source is not an installed plugin) */
   pluginState(root: string, source: string): { plugin: string; hash: string } | null;
+  /** the workspace is changed by this person only */
+  onlyMe?(root: string): boolean;
   /** ask in a window of the workspace (the focused one); 'nowindow' when there is none to ask in */
   ask(root: string | null, prompt: Prompt): Promise<Answer>;
   /** a red message in the windows of the workspace; `review` names the waiting request its Review button opens */
@@ -171,7 +173,7 @@ export class PermissionCenter {
 
   async js(root: string, ev: { ruleId: string; code: string; page: string; source: string; canonical: string; interactive: boolean }): Promise<{ allowed: boolean; reason?: string }> {
     const s = this.d.settings();
-    const decision = decideJs(root, ev, { jsOn: s.automationJs, askEach: s.automationJsAsk, approved: (k) => this.d.approvals.isAllowed(k), denied: (k) => this.d.approvals.isDenied(k) });
+    const decision = decideJs(root, ev, { jsOn: s.automationJs, askEach: s.automationJsAsk && !this.d.onlyMe?.(root), approved: (k) => this.d.approvals.isAllowed(k), denied: (k) => this.d.approvals.isDenied(k) });
     const outcome = await this.settle(root, decision, {
       prompt: () => jsPrompt(ev),
       allow: async (_m, key) => {

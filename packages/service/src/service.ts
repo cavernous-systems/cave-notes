@@ -6,7 +6,7 @@ import { applyPlan, listJournal, planMove, undo } from '@cave-notes/core-links';
 import { conflictOriginal, HistoryStore, isConflictName, mergeDocuments, pickBase } from '@cave-notes/core-sync';
 import { namedStylesFromYaml, parseStyleSetsYaml } from '@cave-notes/core-export';
 import { configureNotes, defaultNoteExt, isNoteFile, noteExtOf, noteExtensions, normalizeName, fileStem, safeStem, normalizePagePath, pageFolder, pageName, parentPage, type Tree } from '@cave-notes/core-tree';
-import type { PageSource,
+import type { Arrival, WorkspaceTrust, PageSource,
   FileItem, AttributeSource, NoteTypes, ApplyResult, DeleteInfo, IndexStats, LinkInfo, LinkPlan, PageData, PageInfo, PageSuggestion, ResolvedLink,
   SearchResponse, TreeItem, WireError, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, WorkspaceState, WriteResult, BacklinkInfo, AttributeKey, AttrValue, ViewData, SavedQueries, DataSource, DataQueryOptions, DataView, DataEdit,
   RelationEditRequest, RelationEditResult, RelationPage, ReplaceChoice, ReplaceDone, ReplaceFound, ReplacePage, ReplaceRequest,
@@ -19,7 +19,9 @@ import { editRelation as runRelationEdit, foreignKey, foreignParts, type Relatio
 import { defaultTemplateName, findTemplate, instantiate, listTemplates, mergeWithTemplate, type TemplateInfo } from './templates';
 import { embeddedText, replaceEmbedded } from '@cave-notes/core-md';
 import { parseAutomations } from '@cave-notes/core-automation';
-import { describe as describeOffer, inheritedFor, pendingFor, publishOffer, readConsent, readOffers, writeConsent } from './globals';
+import { TYPED_FILE } from './accepted';
+import { Arrivals, noteTyped } from './arrivals';
+import { carryConsent, describe as describeOffer, inheritedFor, pendingFor, publishOffer, readConsent, readOffers, writeConsent } from './globals';
 import { DataFiles } from './data-files';
 import { SNIPPETS_DIR, findSnippet, listSnippets, snippetStem, type SnippetInfo } from './snippets';
 import { FRONTMATTER, setFrontmatterValue, spelledAsInDoc, withEol } from './frontmatter';
@@ -31,7 +33,8 @@ import { CONFIG_NOTES, configCreateExt, ensureConfigFolder, isConfigRoot } from 
 import { INFO_DIR, STATE_FILE, editSection, editYaml, infoPath, readSections, readSettings, rulesText, setKey } from './workspace-file';
 import { effectiveSections, homeFor, readConfig } from '@cave-notes/core-index/config';
 import { appRuleFiles, removeAppRule, removeRuleFromFile } from './app-config';
-import { abilitiesGained, copyPlugin, describeInstalled, editedItems, goBack, isPluginOff, listInstalled, movePlugin, previousVersion, recoverPlugins, switchPlugin, canPlacePages, parsePackage, planInstall, planUpdate, readPluginSettings, writePluginSettings, removeInstalled, updateRecord, writeInstall, writeUpdate, type ExistingNames, type InstallPlan, type InstalledPlugin, type PluginScope, type UpdatePlan } from './plugins';
+import { pluginFilesDir } from './held';
+import { abilitiesGained, readRecord, sameAsPlan, copyPlugin, describeInstalled, editedItems, goBack, isPluginOff, listInstalled, movePlugin, previousVersion, recoverPlugins, switchPlugin, canPlacePages, parsePackage, planInstall, planUpdate, readPluginSettings, writePluginSettings, removeInstalled, updateRecord, writeInstall, writeUpdate, type ExistingNames, type InstallPlan, type InstalledPlugin, type PluginScope, type UpdatePlan } from './plugins';
 
 const sha1 = (data: Uint8Array | string): string => sha1Of(data);
 
@@ -238,7 +241,7 @@ export class WorkspaceService implements WorkerApi {
 
   // ---------------------------------------------------------------- workspace
 
-  async openWorkspace(rootDir: string, opts: { file?: string; config?: boolean; docs?: boolean; deferIndexing?: boolean; dataDir?: string; notes?: NoteTypes; deviceName?: string; firstDay?: number; globalDir?: string; globalsEnabled?: boolean; appConfigDir?: string; safeMode?: boolean } = {}): Promise<WorkspaceInfo> {
+  async openWorkspace(rootDir: string, opts: { file?: string; config?: boolean; docs?: boolean; deferIndexing?: boolean; dataDir?: string; notes?: NoteTypes; deviceName?: string; firstDay?: number; globalDir?: string; globalsEnabled?: boolean; appConfigDir?: string; safeMode?: boolean; trust?: WorkspaceTrust | null; trustedRoots?: string[]; appVersion?: string; typedFile?: string } = {}): Promise<WorkspaceInfo> {
     await this.closeWorkspace();
     const root = path.resolve(rootDir);
     const tOpen = performance.now();
@@ -269,6 +272,19 @@ export class WorkspaceService implements WorkerApi {
     // the `.caveignore` for the whole computer lives in the app's config folder; it is read before the folder is looked at
     this.globalIgnoreFile = lite ? null : opts.appConfigDir ? path.join(opts.appConfigDir, '.caveignore') : null;
     this.globalIgnoreText = await this.readGlobalIgnore();
+    this.trustedRoots = new Set(opts.trustedRoots ?? []);
+    this.typedFile = config && !docs ? (opts.typedFile ?? null) : null;
+    this.arrivalsOf?.stop();
+    this.arrivalsOf = null;
+    if (!lite && opts.trust !== undefined) {
+      const known = await Promise.all([STATE_FILE, 'index.db'].map((f) => fs.stat(path.join(dataDir, f)).then(() => true, () => false)));
+      this.arrivalsOf = new Arrivals({
+        dir: infoPath(root), store: path.join(dataDir, 'accepted'), trust: opts.trust, known: known.includes(true), appVersion: opts.appVersion ?? null,
+        changed: () => this.emit('arrivals:changed', this.arrivalsOf?.list() ?? []),
+        again: () => void this.onFilesChanged(new Set(), new Set(), true, false, true),
+      });
+      this.arrivalsOf.start();
+    }
     // a plugin update that was cut short is finished or undone before anything is read
     if (!config) for (const d of [opts.file ? null : infoPath(root), opts.appConfigDir ?? null]) if (d) await recoverPlugins(d).catch((e) => log.warn(`plugins: ${(e as Error).message}`));
     const index = await openIndex(root, {
@@ -524,6 +540,12 @@ export class WorkspaceService implements WorkerApi {
   private globalsEnabled = true;
   /** started with --safe-mode: no automations run (the plugins and rules that could stop the app from working are left alone) */
   private safeMode = false;
+  /** what came into this workspace's settings by sync (null: not for this workspace, or nobody asked for it) */
+  private arrivalsOf: Arrivals | null = null;
+  /** the workspaces only this person changes */
+  private trustedRoots: ReadonlySet<string> = new Set();
+  /** (a `.cave-notes` folder open as a workspace) where to note what is typed here, for the workspace it belongs to */
+  private typedFile: string | null = null;
 
   /** Read the settings other workspaces offer and this person approved, and give them to the index. */
   private async refreshGlobals(o: Open): Promise<boolean> {
@@ -531,7 +553,7 @@ export class WorkspaceService implements WorkerApi {
     let inherited = {};
     if (dir && !o.single && !o.config) {
       await publishOffer(dir, o.root, await readSettings(infoPath(o.root)));
-      inherited = inheritedFor(o.root, await readOffers(dir), await readConsent(dir));
+      inherited = await (async () => { const offers = await readOffers(dir); return inheritedFor(o.root, offers, await carryConsent(dir, offers, this.trustedRoots)); })();
     } else if (this.globalDir && !this.globalsEnabled) {
       // switched off completely: this workspace publishes nothing either
       await fs.rm(path.join(this.globalDir, `offer-${sha1(o.root).slice(0, 16)}.json`), { force: true }).catch(() => undefined);
@@ -598,7 +620,7 @@ export class WorkspaceService implements WorkerApi {
     const o = this.open;
     if (!this.globalsEnabled || !this.globalDir || o.single || o.config) return [];
     const offers = await readOffers(this.globalDir);
-    return pendingFor(o.root, offers, await readConsent(this.globalDir)).map((x) => ({ source: x.root, name: x.name, hash: x.hash, summary: describeOffer(x.sections) }));
+    return pendingFor(o.root, offers, await carryConsent(this.globalDir, offers, this.trustedRoots)).map((x) => ({ source: x.root, name: x.name, hash: x.hash, summary: describeOffer(x.sections) }));
   }
 
   /** Record the answer for one offer: `apply` are the workspaces that take it, `asked` every workspace the question covered. */
@@ -684,6 +706,10 @@ export class WorkspaceService implements WorkerApi {
       applyPlan: (plan) => this.applyPlan(plan),
       resolveLink: (link, from) => this.resolveLink(link, from),
       setFrontmatterValue,
+      // rules a person let a rule add: accepted by that
+      wroteRules: async (text) => {
+        if (this.arrivalsOf && this.ws) await noteTyped(path.join(this.ws.dataDir, 'accepted', TYPED_FILE), text);
+      },
       templateText: async (name, from, title) => {
         const o = this.open;
         if (!o) return null;
@@ -835,7 +861,11 @@ export class WorkspaceService implements WorkerApi {
   }
 
   /** Take a plugin out. Written in a settings file: removed from that file. Installed for the whole app: its folder in the app config folder goes. */
-  async uninstallPlugin(id: string): Promise<UninstallResult> {
+  uninstallPlugin(id: string): Promise<UninstallResult> {
+    return this.ownChange(() => this.removeRule(id));
+  }
+
+  private async removeRule(id: string): Promise<UninstallResult> {
     const o = this.open;
     const plugin = (await this.automationPlugins()).find((p) => p.id === id);
     if (!plugin) return { ok: false, message: 'There is no such plugin.' };
@@ -972,7 +1002,56 @@ export class WorkspaceService implements WorkerApi {
     }
   }
 
-  async pluginInstall(req: PluginRequest): Promise<PluginInstallResult> {
+  /** Run a change to this workspace's settings that the person makes here: it needs no approval on this computer. */
+  private ownChange<T>(change: () => Promise<T>): Promise<T> {
+    const a = this.arrivalsOf;
+    return a ? a.own(change, () => readSettings(infoPath(this.open.root))) : change();
+  }
+
+  pluginInstall(req: PluginRequest): Promise<PluginInstallResult> {
+    return this.ownChange(() => this.installPlugin(req));
+  }
+
+  async arrivals(): Promise<Arrival[]> {
+    if (!this.arrivalsOf) return [];
+    await readSettings(infoPath(this.open.root)).catch(() => undefined); // (a change of custom.css is not watched)
+    return this.arrivalsOf.list();
+  }
+
+  async arrivalsDecide(ids: string[], allow: boolean): Promise<void> {
+    if (!this.arrivalsOf) return;
+    await this.arrivalsOf.decide(ids, allow);
+    await this.onFilesChanged(new Set(), new Set(), true, false, true);
+  }
+
+  async arrivalVerify(folder: string, files: Record<string, Uint8Array>): Promise<boolean> {
+    const o = this.open;
+    const dir = infoPath(o.root);
+    const have = (await listInstalled(dir)).find((i) => i.folder === folder);
+    const parsed = parsePackage(files);
+    if (!this.arrivalsOf || !have || !parsed.ok || parsed.plugin.manifest.id !== have.record.plugin || parsed.plugin.manifest.version !== have.record.version || have.record.scope === 'shared') return false;
+    try {
+      const { plan } = await planUpdate(parsed.plugin, { ...have, settingsDir: dir }, { existing: await this.pluginExistingFor(have.record.scope, have) });
+      if (!(await sameAsPlan(dir, folder, plan))) return false;
+    } catch {
+      return false; // (answers of another version, say): not the same, so it is asked about
+    }
+    this.arrivalsOf.verify(folder);
+    await this.onFilesChanged(new Set(), new Set(), true, false, true);
+    return true;
+  }
+
+  /** Who changes this workspace, and which other workspaces only this person changes (the app's own setting changed). */
+  async setTrust(trust: WorkspaceTrust | null, trustedRoots: string[]): Promise<void> {
+    this.trustedRoots = new Set(trustedRoots);
+    if (!this.ws) return;
+    // what is there now was accepted under the old answer, if it was: that stays so
+    await readSettings(infoPath(this.ws.root)).catch(() => undefined);
+    this.arrivalsOf?.setTrust(trust);
+    await this.onFilesChanged(new Set(), new Set(), true, false, true);
+  }
+
+  private async installPlugin(req: PluginRequest): Promise<PluginInstallResult> {
     let planned: Awaited<ReturnType<WorkspaceService['pluginPlan']>>;
     try {
       planned = await this.pluginPlan(req);
@@ -980,6 +1059,7 @@ export class WorkspaceService implements WorkerApi {
       return { ok: false, message: (e as Error).message, open: null, folder: null };
     }
     const { plan, update } = planned;
+    if (req.source) plan.record.source = req.source;
     if (update) {
       let copy: string | null = null;
       try {
@@ -1057,17 +1137,24 @@ export class WorkspaceService implements WorkerApi {
       }
       await recoverPlugins(dir);
       const other = this.open.single || this.open.config || !this.pluginConfigDir ? null : where;
-      for (const i of await listInstalled(dir)) {
-        const d = await describeInstalled(dir, i);
+      for (const live of await listInstalled(dir)) {
+        // while a change of it waits, the plugin is what is in use here: this computer's copy
+        const w = where === 'workspace' ? (this.arrivalsOf?.versionInUse(live.folder) ?? null) : null;
+        const files = where === 'workspace' ? pluginFilesDir(dir, live.folder) : null;
+        const i = w?.waiting && files ? { ...live, record: { ...live.record, ...(await readRecord(files)) } } : live;
+        const d = await describeInstalled(dir, i, files ?? undefined);
         out.push({
+          waiting: w?.waiting ?? null, shadowed: false, hold: live.record.hold ?? [], ...(i.record.source ? { source: i.record.source } : {}),
           folder: i.folder, scope: i.record.scope, where, id: i.record.plugin, name: i.record.name, version: i.record.version, installed: i.record.installed,
           ...((await readPluginSettings(dir, i.folder)) ? { hasSettings: true } : {}), ...(i.record.copyOf ? { copyOf: i.record.copyOf } : {}),
           description: d.description, author: d.author, readme: d.readme, icon: d.icon, scopes: d.scopes, rules: d.rules, can: d.can,
-          off: await isPluginOff(dir, i.folder), edited: (await editedItems(dir, i)).length > 0, previous: await previousVersion(dir, i.folder),
-          movable: other !== null && i.record.scope !== 'shared' && i.record.pages.length === 0 && d.scopes.includes(where === 'app' ? 'workspace' : 'app'),
+          off: await isPluginOff(dir, i.folder), edited: !w?.waiting && (await editedItems(dir, i)).length > 0, previous: await previousVersion(dir, i.folder),
+          movable: other !== null && !w?.waiting && i.record.scope !== 'shared' && i.record.pages.length === 0 && d.scopes.includes(where === 'app' ? 'workspace' : 'app'),
         });
       }
     }
+    const here = new Set(out.filter((p) => p.where === 'workspace').map((p) => p.id));
+    for (const p of out) if (p.where === 'app' && here.has(p.id)) p.shadowed = true;
     return out;
   }
 
@@ -1098,7 +1185,11 @@ export class WorkspaceService implements WorkerApi {
     }
   }
 
-  async pluginRemove(folder: string, scope: 'workspace' | 'app'): Promise<UninstallResult> {
+  pluginRemove(folder: string, scope: 'workspace' | 'app'): Promise<UninstallResult> {
+    return this.ownChange(() => this.removePlugin(folder, scope));
+  }
+
+  private async removePlugin(folder: string, scope: 'workspace' | 'app'): Promise<UninstallResult> {
     const o = this.open;
     let dir: string;
     try {
@@ -1132,7 +1223,7 @@ export class WorkspaceService implements WorkerApi {
   /** One change to an installed plugin, and then everything that reads it is brought up to date. */
   private async changePlugin<T extends object>(where: 'workspace' | 'app', change: (dir: string) => Promise<{ message: string } & T>, failed: T): Promise<UninstallResult & T> {
     try {
-      const r = await change(this.pluginDir(where));
+      const r = await this.ownChange(() => change(this.pluginDir(where)));
       await this.onFilesChanged(new Set(), new Set(), true, false, true);
       return { ok: true, ...r };
     } catch (e) {
@@ -1232,6 +1323,8 @@ export class WorkspaceService implements WorkerApi {
       clearTimeout(o.stateTimer);
       await this.writeState(o);
     }
+    this.arrivalsOf?.stop();
+    this.arrivalsOf = null;
     await o.stopWatching();
     await o.automation?.stop().catch(() => undefined);
     for (const p of o.pending.values()) if (p.timer) clearTimeout(p.timer);
@@ -1920,6 +2013,7 @@ export class WorkspaceService implements WorkerApi {
 
     const data = utf8Bytes(text);
     const hash = sha1(data);
+    if (this.typedFile) await noteTyped(this.typedFile, text);
     this.recentWrites.set(page, hash);
     this.noteOwnWrite(page, hash);
     const tmp = `${file}.cave-tmp-${machine.pid()}`;
@@ -2779,7 +2873,11 @@ export class WorkspaceService implements WorkerApi {
   }
 
   /** Save one of them. Text that is not YAML (or not the right kind of YAML) is refused with the reason, and nothing is written. */
-  async setWorkspaceYaml(section: YamlSection, text: string): Promise<{ ok: true; warning?: string } | { ok: false; error: string }> {
+  setWorkspaceYaml(section: YamlSection, text: string): Promise<{ ok: true; warning?: string } | { ok: false; error: string }> {
+    return this.ownChange(() => this.putWorkspaceYaml(section, text));
+  }
+
+  private async putWorkspaceYaml(section: YamlSection, text: string): Promise<{ ok: true; warning?: string } | { ok: false; error: string }> {
     const o = this.open;
     if (o.single || o.config) return { ok: false, error: 'There is no workspace to keep this in here.' };
     const parsed = YAML.parseDocument(text);

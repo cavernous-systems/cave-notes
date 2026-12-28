@@ -91,7 +91,7 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
           <div class="menu-anchor">
             <button class={`icon-button ${plug ? 'active' : ''}`} title="Plugins and automations" aria-label="Plugins" aria-haspopup="menu" aria-expanded={plug} onClick={() => { if (!plug) { void ctl.refreshPlugins(); setPlug(true); } else shut(); }}>
               <Icon name="zap" />
-              {ctl.updatesWaiting.value.size > 0 && <span class="dot" aria-hidden="true" />}
+              {ctl.waitingCount() > 0 && <span class="dot" aria-hidden="true" />}
             </button>
             <Popover open={plug} onClose={shut}>
               <PluginsMenu ctl={ctl} close={shut} />

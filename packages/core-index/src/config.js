@@ -127,9 +127,12 @@ const owner0 = (out, key) => {
 const isMapObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** The names of the settings files in a list of file names: `workspace.yaml` first, then the rest by name. */
+/** A file a sync tool left because two computers changed the same one: it is never read (it would bring back what the other file replaced). */
+const isConflictCopy = (n) => /\.sync-conflict-\d{8}-\d{6}|\(.*conflicted copy.*\)/i.test(n);
+
 export function configFileNames(names) {
   return names
-    .filter((n) => /\.ya?ml$/i.test(n) && !n.startsWith('.') && !NOT_CONFIG.has(n.toLowerCase()))
+    .filter((n) => /\.ya?ml$/i.test(n) && !n.startsWith('.') && !isConflictCopy(n) && !NOT_CONFIG.has(n.toLowerCase()))
     .sort((a, b) => (a === 'workspace.yaml' ? -1 : b === 'workspace.yaml' ? 1 : a.toLowerCase().localeCompare(b.toLowerCase())));
 }
 
@@ -241,7 +244,7 @@ export function parseConfig(files) {
   return out;
 }
 
-const isYaml = (n) => /\.ya?ml$/i.test(n) && !n.startsWith('.');
+const isYaml = (n) => /\.ya?ml$/i.test(n) && !n.startsWith('.') && !isConflictCopy(n);
 const byName = (a, b) => a.toLowerCase().localeCompare(b.toLowerCase());
 
 /**
@@ -251,7 +254,7 @@ const byName = (a, b) => a.toLowerCase().localeCompare(b.toLowerCase());
  * no record was not finished (or was never installed) and is left alone; any other folder is read as before (YAML files, a few
  * levels down).
  */
-function layerFiles(list, has) {
+function layerFiles(list, has, skip = new Set()) {
   const out = [];
   const sorted = (rel) => [...list(rel)].sort((x, y) => byName(x.name, y.name)).filter((e) => !e.name.startsWith('.') && !e.isSymbolicLink());
   const walk = (rel, depth) => {
@@ -261,7 +264,7 @@ function layerFiles(list, has) {
         const sub = `${rel}/${e.name}`;
         if (depth === 1 && has(`${sub}/${PLUGIN_MANIFEST}`) && !has(`${sub}/${PLUGIN_RECORD}`)) continue; // not installed (yet)
         if (depth === 1 && has(`${sub}/${PLUGIN_RECORD}`)) {
-          if (has(`${sub}/${PLUGIN_OFF}`)) continue; // switched off
+          if (has(`${sub}/${PLUGIN_OFF}`) || skip.has(e.name)) continue; // switched off, or the workspace has a plugin of its own in its place
           for (const part of ['automations', 'definitions', 'styles']) for (const f of sorted(`${sub}/${part}`)) if (f.isFile() && isYaml(f.name)) out.push(`${sub}/${part}/${f.name}`);
           continue;
         }
@@ -277,7 +280,7 @@ function layerFiles(list, has) {
 const readDirAsync = (dir) => async (rel) => fsp.readdir(path.join(dir, ...rel.split('/')), { withFileTypes: true }).catch(() => []);
 
 /** The `plugins/` and `styles/` files of a folder (async). */
-async function collectLayer(dir) {
+async function collectLayer(dir, skip) {
   const cache = new Map();
   const ls = readDirAsync(dir);
   // the listing is needed synchronously by layerFiles, so every folder it could ask about is read first
@@ -293,7 +296,7 @@ async function collectLayer(dir) {
   for (const part of ['automations', 'definitions', 'styles']) {
     for (const [rel] of [...cache]) if (/^plugins\/[^/]+$/.test(rel) && marks.has(`${rel}/${PLUGIN_RECORD}`)) cache.set(`${rel}/${part}`, await ls(`${rel}/${part}`));
   }
-  const names = layerFiles((rel) => cache.get(rel) ?? [], (f) => marks.has(f));
+  const names = layerFiles((rel) => cache.get(rel) ?? [], (f) => marks.has(f), skip);
   const files = [];
   for (const rel of names) files.push({ name: rel, text: await fsp.readFile(path.join(dir, ...rel.split('/')), 'utf8').catch(() => '') });
   return files;
@@ -332,15 +335,47 @@ function collectLayerSync(dir) {
  * to, so it is not in `files`, `owners` or `present`. `effectiveSections(config)` puts the two together.
  */
 export async function readConfig(dir, opts = {}) {
-  const files = await collectLayer(dir);
-  for (const name of configFileNames(await fsp.readdir(dir).catch(() => []))) {
+  let files = await collectLayer(dir);
+  const names = await fsp.readdir(dir).catch(() => []);
+  for (const name of configFileNames(names)) {
     const text = await fsp.readFile(path.join(dir, name), 'utf8').catch(() => '');
     const st = await fsp.stat(path.join(dir, name)).catch(() => null);
     if (st?.isFile()) files.push({ name, text });
   }
+  const gate = gates.get(path.resolve(dir));
+  if (gate) files = await gate.filter(files);
   const cfg = { ...parseConfig(files), dir };
-  if (opts.baseDir) cfg.base = parseConfig(await collectLayer(opts.baseDir));
+  for (const n of names) if (/\.ya?ml$/i.test(n) && isConflictCopy(n)) cfg.warnings.push(`${n}: left by sync when two computers changed the same file. It is not read; take what you need from it and delete it`);
+  if (opts.baseDir) {
+    // a plugin that is in the workspace as well as in the app: the workspace's is the one meant here, also when it is switched off
+    const own = new Set([...(await pluginIds(dir))].filter(([folder]) => !gate?.unused(folder)).map(([, id]) => id));
+    const skip = new Set(own.size === 0 ? [] : [...(await pluginIds(opts.baseDir))].filter(([, id]) => own.has(id)).map(([folder]) => folder));
+    cfg.base = parseConfig(await collectLayer(opts.baseDir, skip));
+  }
   return cfg;
+}
+
+/** The ids of the plugins installed in a settings folder, by folder name. */
+async function pluginIds(dir) {
+  const out = new Map();
+  for (const n of await fsp.readdir(path.join(dir, 'plugins')).catch(() => [])) {
+    if (n.startsWith('.')) continue;
+    try {
+      const id = JSON.parse(await fsp.readFile(path.join(dir, 'plugins', n, PLUGIN_RECORD), 'utf8')).plugin;
+      if (typeof id === 'string') out.set(n, id);
+    } catch {
+      /* not an installed plugin */
+    }
+  }
+  return out;
+}
+
+/** What stands between the settings files of a folder and their use on this computer (see arrivals.ts of the service). */
+const gates = new Map();
+/** @param {string} dir @param {{ filter(files: Array<{name: string, text: string}>): Promise<Array<{name: string, text: string}>>, unused(folder: string): boolean } | null} gate */
+export function setConfigGate(dir, gate) {
+  if (gate) gates.set(path.resolve(dir), gate);
+  else gates.delete(path.resolve(dir));
 }
 
 /** The same, without waiting (for the few places that cannot: the main process asking whether a workspace has rules). */
@@ -397,7 +432,8 @@ export function effectiveSections(config) {
  * @param {{ files: Array<{name: string, keys: string[], error?: string}>, owners: Record<string, string[]> }} config
  */
 export function homeFor(config, key) {
-  const owners = config.owners[key] ?? [];
+  // never into an installed plugin: its files are its own (an update would replace what was put there, and it would replace what the plugin has)
+  const owners = (config.owners[key] ?? []).filter((n) => !/^plugins\/[^/]+\/(automations|definitions|styles)\//.test(n));
   // a file in the main folder that has the section comes first (it wins over a plugin's), then a file of a subfolder
   const has = owners.find((n) => !isSubfolderFile(n)) ?? owners[0];
   if (has) return has;

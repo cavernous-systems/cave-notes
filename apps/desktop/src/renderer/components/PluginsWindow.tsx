@@ -5,7 +5,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { InstalledPluginInfo, StorePlugin } from '../../shared/api';
+import type { Arrival, InstalledPluginInfo, StorePlugin } from '../../shared/api';
 import { newerVersion, type Controller, type PluginsTab } from '../controller';
 import { renderMini } from '../views/embedHost';
 import { Modal, Switch } from './Dialogs';
@@ -54,6 +54,8 @@ function whereText(p: InstalledPluginInfo): string | null {
 
 function Tag({ ctl, p }: { ctl: Controller; p: InstalledPluginInfo }): JSX.Element | null {
   const news = ctl.settings.value.pluginNews.find((n) => n.id === p.id && n.to === p.version);
+  if (p.waiting === 'new') return <span class="store-badge">Waits for your OK</span>;
+  if (p.waiting === 'tooNew') return <span class="store-badge">Newer version needs a newer Cave Notes</span>;
   if (cannotRun(ctl, p)) return <span class="store-badge">Works on a computer</span>;
   if (ctl.updateOf(p)) return <span class="store-badge new">Update</span>;
   if (p.copyOf) return <span class="store-badge">Yours</span>;
@@ -93,7 +95,7 @@ export function PluginsWindow({ ctl, tab: first, show }: { ctl: Controller; tab:
             }}
           >
             {label}
-            {t === 'installed' && ctl.updatesWaiting.value.size > 0 && <span class="dot" aria-label="needs you" />}
+            {t === 'installed' && ctl.waitingCount() > 0 && <span class="dot" aria-label="needs you" />}
           </button>
         ))}
       </div>
@@ -108,13 +110,111 @@ export function PluginsWindow({ ctl, tab: first, show }: { ctl: Controller; tab:
   );
 }
 
+// ---------------------------------------------------------------- what came by sync
+
+const WHAT = (a: Arrival): string => (a.kind === 'plugin' ? `Plugin “${a.name}”${a.version ? ` ${a.version}` : ''}` : a.kind === 'css' ? 'The look of the app (custom.css)' : `Automations in ${a.name}`);
+
+/** One thing that waits: what is new about it, its scripts and programs to look at, and the answer. */
+function ArrivalRow({ ctl, a }: { ctl: Controller; a: Arrival }): JSX.Element {
+  const fresh = a.news.map((n) => n.text);
+  const line = a.why === 'new' ? (a.kind === 'css' ? 'It can change how everything looks, and hide things.' : fresh.length > 0 ? fresh.join('. ') : 'It is new here. It does nothing by itself.')
+    : a.kind === 'css' ? 'It was changed. It can change how everything looks, and hide things.' : fresh.length > 0 ? `New: ${fresh.join('. ')}` : 'It was changed. It asks for nothing new.';
+  return (
+    <li class="arrival">
+      <div class="arrival-line">
+        <span class="pref-text">
+          <span class="pref-label">{WHAT(a)}</span>
+          <span class={`pref-hint ${a.news.some((n) => n.warn) ? 'warn' : ''}`}>{line}</span>
+        </span>
+        {!a.refused && <button type="button" class="pill-button small" aria-label={`Say no to ${WHAT(a)}`} onClick={() => void ctl.decideArrivals([a.id], false)}>No</button>}
+        <button type="button" class="pill-button small" aria-label={`Allow ${WHAT(a)}`} onClick={() => void ctl.decideArrivals([a.id], true)}>Allow</button>
+      </div>
+      {a.details.length > 0 && (
+        <details>
+          <summary>Look at {a.details.length === 1 ? a.details[0]!.title : `${a.details.length} scripts and programs`}</summary>
+          {a.details.map((d, i) => <div key={i}><p class="pref-hint">{d.title}</p><pre>{d.text}</pre></div>)}
+        </details>
+      )}
+    </li>
+  );
+}
+
+/** Who changes this workspace? The one question for each workspace and computer. */
+export function TrustChoice({ ctl }: { ctl: Controller }): JSX.Element {
+  const now = ctl.trust();
+  return (
+    <div class="pref-choices" role="radiogroup" aria-label="Who changes this workspace">
+      {([['me', 'Only me', 'Changes from my other computers are used without asking.'], ['others', 'Other people too', 'Ask me when a plugin or automation can do something new.']] as const).map(([v, label, hint]) => (
+        <label key={v} class={`pref-choice ${now === v ? 'on' : ''}`}>
+          <input type="radio" name="workspace-trust" checked={now === v} onChange={() => void ctl.setTrust(v)} />
+          <span class="pref-label">{label}</span>
+          <span class="pref-hint">{hint}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** What came into this workspace by sync and is not used on this computer yet: the question who changes it, or the list. */
+export function Waiting({ ctl }: { ctl: Controller }): JSX.Element | null {
+  const all = ctl.arrivals.value;
+  const asks = all.filter((a) => a.ask && !a.refused);
+  const refused = all.filter((a) => a.ask && a.refused);
+  const tooNew = all.filter((a) => a.why === 'tooNew');
+  const coming = all.filter((a) => a.why === 'arriving');
+  if (all.length === 0) return null;
+  return (
+    <div class="waiting">
+      {asks.length > 0 && (ctl.trust() === null ? (
+        <div class="plugin-ask col">
+          <span class="pref-label">Who changes this workspace?</span>
+          <span class="pref-hint">{asks.length === 1 ? `${WHAT(asks[0]!)} came with it and is not in use yet.` : `${asks.length} things came with it and are not in use yet: ${asks.map(WHAT).join(', ')}.`} Your answer is for this computer.</span>
+          <TrustChoice ctl={ctl} />
+        </div>
+      ) : (
+        <div class="plugin-ask col">
+          <div class="arrival-line">
+            <span class="pref-text">
+              <span class="pref-label">{asks.length === 1 ? 'One change came by sync' : `${asks.length} changes came by sync`}</span>
+              <span class="pref-hint">Until you allow them, what you had stays in use.</span>
+            </span>
+            {asks.length > 1 && <button type="button" class="pill-button" onClick={() => void ctl.decideArrivals(asks.map((a) => a.id), true)}>Allow all</button>}
+          </div>
+          <ul class="plugin-list">{asks.map((a) => <ArrivalRow key={a.id} ctl={ctl} a={a} />)}</ul>
+        </div>
+      ))}
+      {tooNew.map((a) => <p key={a.id} class="pref-hint">{WHAT(a)} came by sync, but it needs a newer Cave Notes{a.from ? `. Version ${a.from} stays in use` : ''}. Update Cave Notes on this computer to use it.</p>)}
+      {coming.length > 0 && <p class="pref-hint">Still arriving: {coming.map((a) => a.name).join(', ')}.</p>}
+      {refused.length > 0 && (
+        <details class="refused">
+          <summary>You said no to {refused.length === 1 ? WHAT(refused[0]!) : `${refused.length} changes`}</summary>
+          <ul class="plugin-list">{refused.map((a) => <ArrivalRow key={a.id} ctl={ctl} a={a} />)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** The same in a window of its own, when a workspace is opened for the first time and something in it waits. */
+export function ArrivalsDialog({ ctl }: { ctl: Controller }): JSX.Element {
+  const close = (): void => { ctl.dialog.value = null; };
+  const left = ctl.arrivals.value.some((a) => a.ask && !a.refused);
+  useEffect(() => { if (!left) close(); }, [left]);
+  return (
+    <Modal title={ctl.workspace.value?.name ?? 'This workspace'} wide onClose={close}>
+      <div class="plugins-scroll"><Waiting ctl={ctl} /></div>
+      <div class="dialog-actions"><button type="button" class="pill-button" onClick={close}>Later</button></div>
+    </Modal>
+  );
+}
+
 // ---------------------------------------------------------------- Installed
 
 function Installed({ ctl, show, browse }: { ctl: Controller; show: (key: string) => void; browse: () => void }): JSX.Element {
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const all = ctl.installedPlugins.value;
+  const all = ctl.installedPlugins.value.filter((p) => !p.shadowed); // in the workspace as well: that one is used here, and shown
   const s = ctl.settings.value;
   const shown = all.filter((p) => matches(q, p.name, p.description, ...p.rules.map((r) => r.label)));
   const updates = all.filter((p) => { const u = ctl.updateOf(p); return u && !u.tooNew; });
@@ -143,7 +243,7 @@ function Installed({ ctl, show, browse }: { ctl: Controller; show: (key: string)
       </button>
       {usesJs(p) && !p.off && ctl.caps.scriptRules && !s.automationJs && <button type="button" class="pill-button small" title="This plugin runs JavaScript, which is off" onClick={() => void ctl.allowJs()}>Allow JavaScript</button>}
       {p.hasSettings && <button type="button" class="icon-button small" title="Settings" aria-label={`Settings of ${p.name}`} onClick={() => ctl.openPreferences(`plugin:${p.folder}`, p.where)}><Icon name="settings" size={16} /></button>}
-      <OnOff label={p.name} checked={!p.off} onChange={(on) => void ctl.switchPlugin(p, on)} />
+      {p.waiting !== 'new' && <OnOff label={p.name} checked={!p.off} onChange={(on) => void ctl.switchPlugin(p, on)} />}
     </li>
   );
   const group = (title: string, list: InstalledPluginInfo[]): JSX.Element | null => (list.length === 0 ? null : (
@@ -175,6 +275,7 @@ function Installed({ ctl, show, browse }: { ctl: Controller; show: (key: string)
       </div>
       {note && <p class="pref-hint" role="status">{note}</p>}
       <div class="plugins-scroll">
+        <Waiting ctl={ctl} />
         {waiting.map((p) => (
           <div key={keyOf(p)} class="plugin-ask" role="status">
             <Icon name="info" size={20} />
@@ -222,7 +323,8 @@ function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPl
   const news = ctl.settings.value.pluginNews.find((n) => n.id === p.id && n.to === p.version);
   const can = p.can.filter((c) => c.kind !== 'content-only');
   const where = whereText(p);
-  const canTry = !p.off && (p.rules.some((r) => r.menu) || p.hasSettings);
+  const twin = p.where === 'workspace' && ctl.installedPlugins.value.some((x) => x.shadowed && x.id === p.id);
+  const canTry = !p.off && p.waiting !== 'new' && (p.rules.some((r) => r.menu) || p.hasSettings);
   const run = async (fn: () => Promise<string | null | void>, go = false): Promise<void> => {
     setBusy(true);
     const r = await fn();
@@ -239,7 +341,7 @@ function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPl
             <span class="plugin-title">{p.name} <Tag ctl={ctl} p={p} /></span>
             <span class="pref-hint">Version {p.version}{p.author ? ` · by ${p.author}` : ''}{news ? ` · updated from ${news.from} on ${new Date(news.at).toLocaleDateString()}` : ''}</span>
           </span>
-          <OnOff label={p.name} checked={!p.off} onChange={(on) => void ctl.switchPlugin(p, on)} />
+          {p.waiting !== 'new' && <OnOff label={p.name} checked={!p.off} onChange={(on) => void ctl.switchPlugin(p, on)} />}
         </>
       )}
       actions={(
@@ -271,6 +373,7 @@ function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPl
           <ul class="import-list">{can.map((c, i) => <li key={i}><span class={`import-path ${c.warn ? 'pref-error' : ''}`}>{c.text}</span></li>)}</ul>
         </>
       )}
+      {twin && <p class="pref-hint">It is installed for every workspace too. In this workspace the one here is used, also when it is switched off.</p>}
       <h3 class="look-h">Options</h3>
       <div class="plugin-options">
         {p.movable && (
@@ -282,7 +385,7 @@ function InstalledPage({ ctl, p, back, show }: { ctl: Controller; p: InstalledPl
             </select>
           </label>
         )}
-        {p.copyOf ? (
+        {p.waiting ? null : p.copyOf ? (
           <div class="pref-row">
             <span class="pref-text"><span class="pref-label">This copy is yours</span><span class="pref-hint">Updates never change it.</span></span>
             {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => void ctl.openPluginFiles(p)}>Open its files</button>}
@@ -459,6 +562,7 @@ function Automations({ ctl }: { ctl: Controller }): JSX.Element {
       </div>
       <p class="pref-hint">The rules of this workspace, yours and those of its plugins. A switch here is for this computer: your other computers keep running the rule.</p>
       <div class="plugins-scroll">
+        <Waiting ctl={ctl} />
         {(st === null || !st.enabled) && <p class="pref-hint">{st === null ? 'Open a workspace to see its automations.' : 'This workspace has no automations.'}</p>}
         {RULE_GROUPS.map((g, i) => {
           const list = shown.filter((r) => groupOf(r) === i);

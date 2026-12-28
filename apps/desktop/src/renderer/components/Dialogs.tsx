@@ -13,7 +13,7 @@ import { ACCENT_FAMILIES, familyColor, familyOf } from '../color';
 import { tabVars } from '../color';
 import { renderMini } from '../views/embedHost';
 import { MenuItem, Popover } from './Overlays';
-import { PluginsWindow } from './PluginsWindow';
+import { ArrivalsDialog, PluginsWindow, TrustChoice } from './PluginsWindow';
 import { ALL_WORKSPACE_ICONS, Icon, WorkspaceIcon, isIconName, searchIcons } from './icons';
 
 const ALL_COUNT = ALL_WORKSPACE_ICONS.length;
@@ -1556,7 +1556,7 @@ function WorkspacePrefs({ ctl, root, appTypes, initial }: { ctl: Controller; roo
   }, [nt?.own?.exts.join(','), nt?.effective.exts.join(',')]);
   return (
     <PrefsLayout
-      {...(initial ? { initial } : {})}
+      initial={initial ?? 'look'}
       pages={[
         {
           id: 'look',
@@ -1634,6 +1634,18 @@ function WorkspacePrefs({ ctl, root, appTypes, initial }: { ctl: Controller; roo
             <section>
         <p class="pref-hint">The settings of this workspace, here as text. They are kept in the YAML files of its .cave-notes folder, and it does not matter which file holds which section: they can be in separate files or all in one (a section that is in several files is gathered into one when you save its box). Each box saves when you click away; text that is not valid is not saved.</p>
         {yaml ? YAML_PARTS.map((part) => <YamlBox key={part.id} ctl={ctl} part={part} text={yaml[part.id]} onSaved={() => void ctl.loadWorkspaceYaml().then(setYaml)} />) : <p class="pref-hint">Loading…</p>}
+            </section>
+          ),
+        },
+        {
+          id: 'who',
+          title: 'Who changes it',
+          body: (
+            <section>
+              <h3>Who changes this workspace?</h3>
+              <p class="pref-hint">Plugins, automations and custom CSS come with a workspace when it is synced or shared. This says whether to use what others changed without asking. The answer is kept on this computer, and holds for this workspace only.</p>
+              <TrustChoice ctl={ctl} />
+              <p class="pref-hint">Whatever you choose, each new program asks before it runs, and pages are always synced.</p>
             </section>
           ),
         },
@@ -2554,6 +2566,8 @@ export function DialogHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       return <HelpDialog key={d.page ?? 'docs'} ctl={ctl} page={d.page ?? 'docs'} />;
     case 'plugins':
       return <PluginsWindow ctl={ctl} tab={d.tab} show={d.show} />;
+    case 'arrivals':
+      return <ArrivalsDialog ctl={ctl} />;
     case 'import':
       return <ImportDialog ctl={ctl} what={d.what} store={d.store} />;
     case 'exported':
@@ -2820,7 +2834,7 @@ function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 
   const install = async (): Promise<void> => {
     if (busy || !files) return;
     setBusy(true);
-    const r = await ctl.installPlugin({ files, scope, answers, under });
+    const r = await ctl.installPlugin({ files, scope, answers, under, source: store ? 'store' : 'file' });
     setBusy(false);
     if (r.ok) ctl.closeDialog();
     else setError(r.message);

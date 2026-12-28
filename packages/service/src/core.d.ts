@@ -393,6 +393,7 @@ declare module '@cave-notes/core-index/config' {
   export function configFileNames(names: string[]): string[];
   export function parseConfig(files: Array<{ name: string; text: string }>): Omit<WorkspaceConfig, 'dir'>;
   export function readConfig(dir: string, opts?: { baseDir?: string }): Promise<WorkspaceConfig>;
+  export function setConfigGate(dir: string, gate: { filter(files: Array<{ name: string; text: string }>): Promise<Array<{ name: string; text: string }>>; unused(folder: string): boolean } | null): void;
   export function readConfigSync(dir: string, opts?: { baseDir?: string }): WorkspaceConfig;
   /** the workspace's settings with the app's layer under them */
   export function effectiveSections(config: Pick<WorkspaceConfig, 'sections' | 'present' | 'base'>): { sections: Record<string, any>; present: Set<string> };
