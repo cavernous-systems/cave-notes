@@ -39,6 +39,7 @@ columns: [title, status, due]
 | `source` | A data file (`books.csv`, `log.json`, `trips.yaml`) whose records are the rows, instead of pages. See [Data files in views](data-files.md), also for `records` (where the list is inside the file) and `titleColumn` (the column that names each record). |
 | `sort` | The order, like `due` or `-due`. A `sort:` written in the query itself wins. |
 | `columns` | What to show for each page, in this order: `title`, `path`, `modified`, `filename`, `filetype`, any property, or a relation (see below). Without it, the title and the most common properties. |
+| `cardColumns` | Gallery: which properties stand on a card, in this order. Without it, the `columns`; a gallery of a data file without `columns` shows the first three. |
 | `newFields` | The fields the **+ New** row asks for, in this order, when they should differ from the shown `columns`: `newFields: [title, type, priority]`. Without it the row asks for the shown columns. The Properties button has a second list for it. Whatever the view's filters imply (`type:task` sets `type`) is still filled in. |
 | `group` | Board: the property whose values become the columns. Tables and lists: any property to group by, including `title`, `modified`, `filename` and `filetype`. |
 | `groupDir` | `desc` puts the last group first (default `asc`). |
@@ -122,7 +123,7 @@ Everything a view's settings say can be done with menus, and what you do is writ
 
 ### Choosing a record: Preview and Find
 
-**A click anywhere on a record chooses it:** a row of a table or list, a card of a gallery or board, an entry of a calendar. The chosen record is highlighted. In a table, clicking into a cell to edit it chooses its row too, and the Up and Down arrows move to the record above or below. The title stays a link that opens the page. In a gallery and a calendar, where a click used to open the page, **double-click** (or Enter) opens it now. Choosing a record doesn't tick its box: the checkboxes are still for acting on several records at once.
+**A click anywhere on a record chooses it:** a row of a table or list, a card of a gallery or board, an entry of a calendar. The chosen record is highlighted. In a table, clicking into a cell to edit it chooses its row too, and the Up and Down arrows move to the record above or below. The title stays a link that opens the page. In a gallery, a click on a card (or Enter) also **opens the record beside it**: a panel with all of its properties, which you can change there. The arrows at its top go to the record before and after, Escape closes it, and **Open page** goes to the page (so does Ctrl+Click on the card). In a calendar, **double-click** (or Enter) opens the page. Choosing a record doesn't tick its box: the checkboxes are still for acting on several records at once.
 
 The right sidebar then has two tabs for the view:
 
@@ -133,7 +134,7 @@ In a [view file](#view-files) the sidebar has only these two tabs, as a view has
 
 ### Importing a CSV file
 
-The upload button in a view's toolbar takes a CSV file, such as a database exported from Notion, a spreadsheet or another app. Before anything is made, a dialog shows one row per column of the file, with a few of its values:
+The upload button in a view's toolbar takes a CSV file, such as a database exported from Notion or another app, or a spreadsheet (`.xlsx`, `.ods`), of which you first [choose the sheet](data-files.md#spreadsheets-excel-and-libreoffice). Before anything is made, a dialog shows one row per column of the file, with a few of its values:
 
 - **Goes to:** the page title, a **new property** (its name is filled in: `Due Date` becomes `due_date`, and you can change it), an **existing property** of the workspace, or **Don't import**.
 - **Kind:** Text, Number, Date, Checkbox, Select, Multi-select or Links to pages, guessed from the values. Change any guess that's wrong. A new Select or Multi-select lists the choices it found, which you can edit.
@@ -142,8 +143,8 @@ The upload button in a view's toolbar takes a CSV file, such as a database expor
 
 How the guesses are made:
 
-- **Number:** every value is a number, written as people write them: `1,204`, `$3.50`, `12%`, `(2)`.
-- **Date:** values like `2026-12-14`, `December 14, 2026` (with a time, `December 14, 2026 3:30 PM`), `14 Dec 2026` or `12/14/2026`. A Notion date range (`January 3, 2027 → January 9, 2027`) gives its start date. A tick box offers to keep the end dates in a property of their own.
+- **Number:** every value is a number, written as people write them: `1,204`, `$3.50`, `12%`, `(2)`. Codes such as `00420` stay text.
+- **Date:** values like `2026-12-14`, `December 14, 2026` (with a time, `December 14, 2026 3:30 PM`), `14 Dec 2026` `14.12.2026` or `12/14/2026`. When a column has dates such as `14/12/2026`, all of its dates are read with the day first; a tick box changes it. A Notion date range (`January 3, 2027 → January 9, 2027`) gives its start date. A tick box offers to keep the end dates in a property of their own.
 - **Checkbox:** `Yes` and `No` (as Notion writes them), `true` and `false`, ✓.
 - **Multi-select:** lists separated by commas whose items come back across rows.
 - **Select:** a few short values that come back again and again, such as a status.

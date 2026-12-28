@@ -106,7 +106,7 @@ export function schemaWithoutColumn(columns: string[], schema: ViewPropertyDef[]
 }
 
 /** The text of a new view file: a table of its sub-pages, or of the records of a data file. */
-export function viewFileText(source: string | null): string {
+export function viewFileText(source: string | null, opts: { type?: string; formats?: Record<string, string> } = {}): string {
   const settings = source === null ? { query: 'under:$this' } : { source };
-  return `---\n${YAML.stringify({ views: [{ type: 'table', ...settings }] }, { lineWidth: 0 })}---\n`;
+  return `---\n${YAML.stringify({ views: [{ type: opts.type ?? 'table', ...settings, ...(opts.formats && Object.keys(opts.formats).length > 0 ? { formats: opts.formats } : {}) }] }, { lineWidth: 0 })}---\n`;
 }

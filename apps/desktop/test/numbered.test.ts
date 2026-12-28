@@ -56,3 +56,16 @@ describe('indentSelection', () => {
     expect(indentSelection('  a\n  b', 0, 7, true).value).toBe('a\nb');
   });
 });
+
+describe('many pages at once', () => {
+  it('names each, numbers the names that are taken, indexes them, and says why it stopped', async () => {
+    await svc.createPage(null, 'Shelf', '# Shelf\n');
+    await svc.createPage('Shelf.md', 'Emma', '# Emma\n');
+    const r = await svc.createPages('Shelf.md', [{ title: 'Emma', content: '---\nyear: 1815\n---\n# Emma\n' }, { title: 'A/B?', content: '# A/B?\n' }, { title: 'Emma', content: '# Emma\n' }]);
+    expect(r.error).toBeNull();
+    expect(r.created[0]).toBe('Shelf/Emma.1.md');
+    expect(r.created[2]).toBe('Shelf/Emma.2.md');
+    expect((await svc.readPage(r.created[1]!)).text).toBe('# A/B?\n');
+    expect((await svc.search('year:1815')).results.map((x: { path: string }) => x.path)).toEqual(['Shelf/Emma.1.md']);
+  });
+});

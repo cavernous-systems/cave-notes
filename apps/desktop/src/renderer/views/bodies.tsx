@@ -4,7 +4,7 @@ import {
   attrsOf, summarize, addViewSchemaEntry, setComputedColumn, updateViewSource, calendarMonth, colorValue, dayOf, formatAttr, clipTitle, groupRows, initialMonth, pickColumns, viewColumns, relationAliases, shiftMonth, sortRows, valuesOf,
   type Row, type ViewConfig,
 } from '@cave-notes/ui-views';
-import type { JSX } from 'preact';
+import { render, type ComponentChildren, type JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fileOfRecord, type Controller } from '../controller';
 import { Icon, WorkspaceIcon, isIconName } from '../components/icons';
@@ -98,6 +98,34 @@ function Cell({ ctl, row, k, keys, config, update }: { ctl: Controller; row: Row
   );
 }
 
+/** The record shown beside a view, by its key; the title tells a record of a file from another that has its number now. */
+interface Peeked { key: string; title: string }
+/** Its place among the rows, or -1. A file read again (after Undo) gives its records new keys: then it is the one with the same number and title. */
+function peekedAt(rows: Row[], p: Peeked | null): number {
+  if (!p) return -1;
+  const at = rows.findIndex((r) => rowKey(r) === p.key);
+  if (at >= 0 || !p.key.startsWith('data:')) return at;
+  const number = (key: string): string => key.slice(key.lastIndexOf('.'));
+  return rows.findIndex((r) => r.record && r.title === p.title && number(r.path) === number(p.key));
+}
+
+/**
+ * Draws its children at the end of the window's page instead of here. What is drawn in the editor is in the editor's own layer,
+ * where the sidebar, the bar of sub-pages and the corner buttons go over it whatever its `z-index` says.
+ */
+function OnTop({ children }: { children: ComponentChildren }): null {
+  const box = useMemo(() => document.createElement('div'), []);
+  useLayoutEffect(() => {
+    document.body.append(box);
+    return () => {
+      render(null, box);
+      box.remove();
+    };
+  }, []);
+  useLayoutEffect(() => render(<>{children}</>, box));
+  return null;
+}
+
 /**
  * A record opened beside the view: every property of the page, editable, without leaving the table. The arrows step to the
  * previous and next record shown; Escape closes; "Open page" goes to the page itself.
@@ -105,9 +133,20 @@ function Cell({ ctl, row, k, keys, config, update }: { ctl: Controller; row: Row
 function RecordPeek({ ctl, config, row, order, keys, update, onStep, onClose }: { ctl: Controller; config: ViewConfig; row: Row; order: string[]; keys: AttributeKey[]; update: BodyProps['update']; onStep: (d: number) => void; onClose: () => void }): JSX.Element {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current?.focus(), [row.path]);
+  /** Ctrl+Z and Ctrl+Shift+Z (Ctrl+Y) as in the view, which does not hear the keys pressed here. */
+  const undo = (e: KeyboardEvent): void => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || (e.target as HTMLElement).closest('textarea, input:not([type=checkbox])')) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'z' && k !== 'y') return;
+    const redo = k === 'y' || e.shiftKey;
+    if (redo ? !ctl.canRedoAttribute() : !ctl.canUndoAttribute()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void ctl.undoAttribute(redo);
+  };
   return (
-    <aside ref={box} class="vb-peek" role="dialog" aria-label={`Record: ${row.title}`} tabIndex={-1}
-      onKeyDown={(e) => { if ((e.target as HTMLElement).closest('input, textarea, select')) { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } return; } if (e.key === 'Escape') { e.stopPropagation(); onClose(); } else if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); onStep(1); } else if (e.key === 'ArrowUp' && e.altKey) { e.preventDefault(); onStep(-1); } }}>
+    <OnTop><aside ref={box} class="vb-peek" role="dialog" aria-label={`Record: ${row.title}`} tabIndex={-1}
+      onKeyDown={(e) => { undo(e as KeyboardEvent); if ((e.target as HTMLElement).closest('input, textarea, select')) { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } return; } if (e.key === 'Escape') { e.stopPropagation(); onClose(); } else if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); onStep(1); } else if (e.key === 'ArrowUp' && e.altKey) { e.preventDefault(); onStep(-1); } }}>
       <header class="vb-peek-head">
         <button class="icon-button small" aria-label="Previous record" title="Previous record (Alt+Up)" onClick={() => onStep(-1)}>↑</button>
         <button class="icon-button small" aria-label="Next record" title="Next record (Alt+Down)" onClick={() => onStep(1)}>↓</button>
@@ -117,7 +156,7 @@ function RecordPeek({ ctl, config, row, order, keys, update, onStep, onClose }: 
       </header>
       <div class="vb-peek-title">{config.hideTitle ? <span class="vb-dim">{row.title}</span> : <EditableTitle ctl={ctl} row={row} />}</div>
       <RecordProps ctl={ctl} config={config} row={row} order={order} keys={keys} update={update} />
-    </aside>
+    </aside></OnTop>
   );
 }
 
@@ -313,10 +352,12 @@ export function TableBody({ ctl, config, rows, keys, update, edit, selection, qu
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const toggleFold = (v: string): void => setFolded((s) => { const n = new Set(s); if (n.has(v)) n.delete(v); else n.add(v); return n; });
   // the record opened beside the table (by path, so it follows the row when the view reloads)
-  const [peekPath, setPeekPath] = useState<string | null>(null);
+  const [peek, setPeek] = useState<Peeked | null>(null);
+  const openPeek = (r: Row): void => setPeek({ key: rowKey(r), title: r.title });
   const flat = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
-  const peeked = peekPath ? flat.find((r) => r.path === peekPath) ?? null : null;
-  const stepPeek = (d: number): void => { const i = flat.findIndex((r) => r.path === peekPath); const n = flat[Math.max(0, Math.min(flat.length - 1, i + d))]; if (n) setPeekPath(n.path); };
+  const peekAt = peekedAt(flat, peek);
+  const peeked = flat[peekAt] ?? null;
+  const stepPeek = (d: number): void => { const i = peekAt; const n = flat[Math.max(0, Math.min(flat.length - 1, i + d))]; if (n) openPeek(n); };
   const footer = config.footer && cols.some((c) => config.footer![c.toLowerCase()]) ? config.footer : null;
   const footerRow = (rs: Row[], cls: string): JSX.Element => (
     <tr class={`vb-footer ${cls}`}>
@@ -398,8 +439,8 @@ export function TableBody({ ctl, config, rows, keys, update, edit, selection, qu
             {!folded.has(g.value ?? '') && g.rows.map((r) => (
               <tr key={rowKey(r)} data-record={rowKey(r)} class={`${r.color ? 'has-color' : ''} ${selection?.selected.has(r.path) ? 'selected' : ''} ${into.armed === r.path ? 'drop-into' : ''} ${curCls(current, r)}`} style={tint(r)} data-color={r.color} onContextMenu={r.workspace ? undefined : rowMenu(ctl, r.path)} {...((r.workspace ? {} : dnd.rowProps(r)) as object)} {...((r.workspace || r.record ? {} : into.props(r.path)) as object)}>
                 {selection && <td class="vb-select">{!r.workspace && <input type="checkbox" aria-label={`Select ${r.title}`} checked={selection.selected.has(r.path)} onChange={() => selection.toggle(r.path)} />}</td>}
-                {hideTitle && <td class="vb-open"><button class="icon-button small" aria-label={`Open ${r.title}`} title={`Peek at this record (Ctrl+Click opens the page)`} onClick={(e) => { if (r.workspace || e.ctrlKey || e.metaKey) openRow(ctl, r); else setPeekPath(r.path); }}>↗</button></td>}
-                {cols.map((c) => <td key={c} tabIndex={-1} data-col={c} data-path={r.path} data-record-cell={r.record ? 'true' : undefined} data-readonly={r.workspace || r.isVirtual || (r.record && keyInfo(keys, c)?.fixed) ? 'true' : undefined} class={isFit(ctl, c, keys, config) ? 'fit' : ''}><div class="vb-cellbox"><Cell ctl={ctl} row={r} k={c} keys={keys} config={config} update={update} />{(r.record ? c === cols[0] : c === 'title') && !r.workspace && <button class="vb-peek-btn" aria-label={`Peek at ${r.title}`} title="Peek at this record" onClick={(e) => { e.stopPropagation(); setPeekPath(r.path); }}>↗</button>}</div></td>)}
+                {hideTitle && <td class="vb-open"><button class="icon-button small" aria-label={`Open ${r.title}`} title={`Peek at this record (Ctrl+Click opens the page)`} onClick={(e) => { if (r.workspace || e.ctrlKey || e.metaKey) openRow(ctl, r); else openPeek(r); }}>↗</button></td>}
+                {cols.map((c) => <td key={c} tabIndex={-1} data-col={c} data-path={r.path} data-record-cell={r.record ? 'true' : undefined} data-readonly={r.workspace || r.isVirtual || (r.record && keyInfo(keys, c)?.fixed) ? 'true' : undefined} class={isFit(ctl, c, keys, config) ? 'fit' : ''}><div class="vb-cellbox"><Cell ctl={ctl} row={r} k={c} keys={keys} config={config} update={update} />{(r.record ? c === cols[0] : c === 'title') && !r.workspace && <button class="vb-peek-btn" aria-label={`Peek at ${r.title}`} title="Peek at this record" onClick={(e) => { e.stopPropagation(); openPeek(r); }}>↗</button>}</div></td>)}
               </tr>
             ))}
             {footer && config.group && !folded.has(g.value ?? '') && footerRow(g.rows, 'vb-group-footer')}
@@ -407,7 +448,7 @@ export function TableBody({ ctl, config, rows, keys, update, edit, selection, qu
         ))}
         {footer && <tfoot>{footerRow(shown, 'vb-total')}</tfoot>}
       </table>
-      {peeked && <RecordPeek ctl={ctl} config={config} row={peeked} order={cols} keys={keys} update={update} onStep={stepPeek} onClose={() => setPeekPath(null)} />}
+      {peeked && <RecordPeek ctl={ctl} config={config} row={peeked} order={cols} keys={keys} update={update} onStep={stepPeek} onClose={() => setPeek(null)} />}
     </div>
   );
 }
@@ -453,15 +494,41 @@ export function ListBody({ ctl, config, rows, keys, update, selection, query, cu
 const hue = (s: string): number => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
 
 export function GalleryBody({ ctl, config, rows, keys, update, current }: BodyProps): JSX.Element {
-  const cols = pickColumns(config.columns, rows, 3, aliasesOf(ctl, config)).filter((c) => c !== 'title' && c !== config.cover);
+  const all = pickColumns(config.columns, rows, 3, aliasesOf(ctl, config)).filter((c) => c !== 'title');
+  const cols = (config.cardColumns ?? all).filter((c) => c !== 'title' && c !== config.cover);
+  // a click opens the record beside the gallery, with all of its properties
+  const [peek, setPeek] = useState<Peeked | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const at = peekedAt(rows, peek);
+  const open = (r: Row): void => setPeek({ key: rowKey(r), title: r.title });
+  const cardOf = (key: string): HTMLElement | null => box.current?.querySelector<HTMLElement>(`[data-record="${CSS.escape(key)}"]`) ?? null;
+  const step = (d: number): void => {
+    const n = rows[Math.max(0, Math.min(rows.length - 1, at + d))];
+    if (!n || n.workspace) return;
+    open(n);
+    cardOf(rowKey(n))?.scrollIntoView({ block: 'nearest' });
+  };
+  const close = (): void => {
+    const card = at >= 0 ? cardOf(rowKey(rows[at]!)) : null;
+    setPeek(null);
+    card?.focus({ preventScroll: true });
+  };
+  /** Links, ticks and lists on a card work there; anywhere else a click opens the record (Ctrl+Click its page). */
+  const onCard = (r: Row) => (e: MouseEvent): void => {
+    if ((e.target as HTMLElement).closest('a, input, select, .vb-relations, .vb-multi')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (r.workspace || ((e.ctrlKey || e.metaKey) && !r.record)) openRow(ctl, r);
+    else open(r);
+  };
   return (
-    <div class="vb-gallery">
+    <div ref={box} class="vb-gallery">
       {rows.map((r) => {
         const href = config.cover ? attrsOf(r, config.cover)[0]?.text : undefined;
         const src = href ? ctl.assetUrlFor(r.record ? fileOfRecord(r.path) : r.path, href) : null;
         return (
-          // a click chooses the card (for the Preview pane); a double-click or Enter opens its page
-          <div key={rowKey(r)} data-record={rowKey(r)} class={`vb-card ${r.color ? 'has-color' : ''} ${curCls(current, r)}`} style={tint(r)} role="button" tabIndex={0} title="Double-click to open" onContextMenu={r.workspace ? undefined : rowMenu(ctl, r.path)} onDblClick={() => openRow(ctl, r)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openRow(ctl, r))}>
+          // (the click chooses the card for the Preview pane too, see ViewBlock)
+          <div key={rowKey(r)} data-record={rowKey(r)} class={`vb-card ${r.color ? 'has-color' : ''} ${curCls(current, r)}`} style={tint(r)} role="button" tabIndex={0} title={r.record || r.workspace ? undefined : 'Ctrl+Click opens the page'} onContextMenu={r.workspace ? undefined : rowMenu(ctl, r.path)} onClickCapture={onCard(r)} onKeyDown={(e) => { if ((e.key !== 'Enter' && e.key !== ' ') || e.target !== e.currentTarget) return; e.preventDefault(); if (r.workspace) openRow(ctl, r); else open(r); }}>
             <div class="vb-cover" style={src ? undefined : { background: `hsl(${hue(r.title)} 35% 32%)` }}>
               {src ? <img src={src} alt="" loading="lazy" /> : (() => {
                 // a page's own icon stands in for the initial
@@ -478,6 +545,7 @@ export function GalleryBody({ ctl, config, rows, keys, update, current }: BodyPr
           </div>
         );
       })}
+      {at >= 0 && <RecordPeek ctl={ctl} config={config} row={rows[at]!} order={all} keys={keys} update={update} onStep={step} onClose={close} />}
     </div>
   );
 }

@@ -17,5 +17,5 @@ export {
   type Clause, type ClauseRow, type Control, type FieldInfo, type Op,
 } from './filters';
 export * from './importCsv';
-export { addViewSchemaEntry, setViewRows } from './config';
+export { addViewSchemaEntry, cardColumnsOf, setViewRows, sourceToPages } from './config';
 export { mergeViewSchema, readViewSchema, schemaWithoutColumn, viewFileText, withViewSchema, type ViewPropertyDef } from './viewSchema';

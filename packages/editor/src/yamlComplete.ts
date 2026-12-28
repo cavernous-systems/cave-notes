@@ -59,7 +59,7 @@ const viewValues: Record<string, string[]> = {
   noDuplicateWarning: ['true', 'false'],
 };
 /** View settings whose value is made of attribute names. */
-const viewAttrs = new Set(['sort', 'group', 'date', 'cover', 'columns', 'newFields']);
+const viewAttrs = new Set(['sort', 'group', 'date', 'cover', 'columns', 'cardColumns', 'newFields']);
 
 const KEY_LINE = /^(\s*)(- +)?([A-Za-z_][\w.-]*)?$/;
 const VALUE_LINE = /^(\s*)(?:- +)?([A-Za-z_][\w.-]*)(\s*:)[ \t]*(.*)$/;

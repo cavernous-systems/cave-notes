@@ -91,7 +91,8 @@ export type DialogSpec =
   | { kind: 'page-icon'; path: string }
   | { kind: 'page-props'; path: string }
   | { kind: 'snippet'; /** the editor it goes into, and the text it takes the place of (empty: the cursor) */ view: import('@codemirror/view').EditorView; from: number; to: number; /** the text of a new snippet, to begin with */ text: string; /** start with “New snippet” (from selected text) instead of the list */ startNew: boolean }
-  | { kind: 'view-rows'; title: string; body?: string; /** a new view: ask for its name too */ name?: true; /** the data file it shows now, by its path from the top of the workspace */ current: string | null; confirm: string; submit: (name: string, rows: import('./views/viewRows').RowsChoice) => Promise<string | null> }
+  | { kind: 'view-rows'; title: string; body?: string; /** a new view: ask for its name too */ name?: true; /** the data file it shows now, by its path from the top of the workspace */ current: string | null; confirm: string; submit: (name: string, rows: import('./views/viewRows').RowsChoice, /** how a new view shows them */ look: 'table' | 'gallery' | 'list') => Promise<string | null> }
+  | { kind: 'sheet-pick'; book: import('./views/sheetPick').OpenBook; next: (p: import('./views/sheetPick').PickedTable) => void }
   | { kind: 'csv-import'; job: import('./views/csvImport').CsvImportJob };
 
 export type NewPageMode = 'top' | 'sibling' | 'nested';
@@ -6081,7 +6082,7 @@ export class Controller {
       name: true,
       current: null,
       confirm: 'Create',
-      submit: async (name, rows) => {
+      submit: async (name, rows, look) => {
         const typed = name.replace(/\.view$/i, '').trim();
         if (!typed) return 'Enter a name.';
         try {
@@ -6089,8 +6090,8 @@ export class Controller {
           // the view exists from here on, so what goes wrong with its file is said beside it (it can be chosen again there)
           try {
             const source = await this.dataSourceFor(created, rows, typed);
-            if (source !== null) {
-              const w = await this.ws.writePage(created, viewFileText(source), (await this.ws.readPage(created)).hash);
+            if (source !== null || look !== 'table') {
+              const w = await this.ws.writePage(created, viewFileText(source, { type: look, ...(rows.kind === 'table' ? { formats: rows.formats } : {}) }), (await this.ws.readPage(created)).hash);
               if (!w.ok) this.toast('The view was made, but the file could not be put in it. Choose it under “Rows”.');
             }
           } catch (e) {
@@ -6122,7 +6123,11 @@ export class Controller {
     if (rows.kind === 'pages') return null;
     let path: string;
     if (rows.kind === 'have') path = rows.path;
-    else if (rows.kind === 'new') {
+    else if (rows.kind === 'table') {
+      const bytes = new TextEncoder().encode(rows.csv);
+      if (bytes.byteLength > 20 * 1024 * 1024) throw new Error('This table is larger than 20 MB, which is the most a view can show.');
+      path = (await this.ws.saveDataFile(page, `${rows.name}.csv`, toBase64(bytes))).path;
+    } else if (rows.kind === 'new') {
       const header = rows.columns.map((c) => (/[",;\t|]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',');
       path = (await this.ws.saveDataFile(page, `${name}.csv`, toBase64(new TextEncoder().encode(`${header}\n`)))).path;
     } else {
@@ -6144,7 +6149,7 @@ export class Controller {
   }
 
   /** Ask what a view shows (its sub-pages or a data file); `apply` gets the new `source:`, or null for pages. */
-  chooseViewRows(page: string, source: string | null, apply: (source: string | null) => void): void {
+  chooseViewRows(page: string, source: string | null, apply: (source: string | null, formats?: Record<string, string>) => void): void {
     const open = (current: string | null): void => {
       const label = (page.split('/').pop() ?? page).replace(/\.[^.]+$/, '');
       this.dialog.value = {
@@ -6154,7 +6159,7 @@ export class Controller {
         confirm: 'Show',
         submit: async (_name, rows) => {
           try {
-            apply(await this.dataSourceFor(page, rows, label));
+            apply(await this.dataSourceFor(page, rows, label), rows.kind === 'table' ? rows.formats : undefined);
             return null;
           } catch (e) {
             return explain(e);
@@ -6218,14 +6223,10 @@ export class Controller {
       // under the page that holds the view
       let parent: string | null = null;
       if (under) {
-        if (cur && stripExt(cur) === under) parent = cur;
-        else {
-          const r = await this.ws.resolveLink({ syntax: 'wiki', target: under }, cur ?? '');
-          if (r.kind === 'page' && r.status === 'ok') parent = r.path;
-          else {
-            this.toast(`There is no page “${under}” to create it under.`);
-            return false;
-          }
+        parent = await this.pageUnder(under);
+        if (parent === null) {
+          this.toast(`There is no page “${under}” to create it under.`);
+          return false;
         }
       } else parent = cur;
       if (opts.numbered) {
@@ -6541,6 +6542,74 @@ export class Controller {
   }
   canRedoEdit(): boolean {
     return !!this.editor?.canRedo();
+  }
+
+  /** The page an `under:` names, or null. */
+  private async pageUnder(under: string): Promise<string | null> {
+    const cur = this.current.value?.path ?? null;
+    if (cur && stripExt(cur) === under) return cur;
+    const r = await this.ws.resolveLink({ syntax: 'wiki', target: under }, cur ?? '');
+    return r.kind === 'page' && r.status === 'ok' ? r.path : null;
+  }
+
+  /** Make the pages of an import (below the page `under` names, or below the open one), a hundred at a time. Gives those that were made, and says why when it could not make all. */
+  async createImportedPages(under: string | null, pages: Array<{ title: string; content: string }>, progress: (fraction: number) => void): Promise<string[]> {
+    const made: string[] = [];
+    const parent = under ? await this.pageUnder(under) : this.current.value?.path ?? null;
+    if (under && parent === null) {
+      this.toast(`There is no page “${under}” to create them under.`);
+      return made;
+    }
+    for (let i = 0; i < pages.length; i += 100) {
+      progress(i / pages.length);
+      const r = await this.ws.createPages(parent, pages.slice(i, i + 100));
+      made.push(...r.created);
+      if (r.error !== null) {
+        this.toast(`Not every page could be made: ${r.error}`);
+        break;
+      }
+    }
+    return made;
+  }
+
+  /** Show pages an import made: in the tree, in the views and in the sub-page bar. */
+  async showMade(paths: string[]): Promise<void> {
+    await this.tree.refresh([...new Set(paths.map((p) => this.tree.parentPath(p)))]);
+    this.viewTick.value++;
+    void this.loadChildren();
+  }
+
+  /** Move a data file of the workspace to the trash. Gives what `putFileBack` needs, or null (and says so) when it could not. */
+  async trashDataFile(rel: string): Promise<string | null> {
+    try {
+      const abs = await this.ws.filePath(rel);
+      await this.main.trash([abs]);
+      return abs;
+    } catch (e) {
+      this.toast(explain(e));
+      return null;
+    }
+  }
+
+  async putFileBack(abs: string): Promise<boolean> {
+    return (await this.main.restoreTrash([abs]).catch(() => [])).length > 0;
+  }
+
+  /** Make an empty page to hold others, below `parent`; a name that is taken gets a number. */
+  async makeHolder(parent: string | null, name: string): Promise<string> {
+    const stem = safeStemOf(name) || 'Notes';
+    const taken = await this.ws.pageNameTaken(parent, stem);
+    return taken ? this.ws.createPageNumbered(parent, stem, `# ${name}\n`, true) : this.ws.createPage(parent, stem, `# ${name}\n`, undefined, true, true);
+  }
+
+  /** Put a text of a page back: `now` in it becomes `was` (the settings of a view, by Undo). False when it says something else by now. */
+  async swapPageText(path: string, now: string, was: string): Promise<boolean> {
+    if (this.current.value?.path === path) await this.flush();
+    const page = await this.ws.readPage(path);
+    if (!page.exists || page.text.split(now).length !== 2) return false;
+    const r = await this.ws.writePage(path, page.text.replace(now, () => was), page.hash ?? null);
+    if (r.ok && this.current.value?.path === path) await this.reloadCurrent();
+    return r.ok;
   }
 
   /** Move pages that were just made to the trash, without asking: the Undo of an import. */

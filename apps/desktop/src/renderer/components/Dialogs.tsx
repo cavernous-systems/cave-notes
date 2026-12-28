@@ -22,6 +22,7 @@ import { SHORTCUTS } from '../../shared/shortcuts';
 import { PagePropsDialog } from './PageProps';
 import { SnippetDialog } from './Snippets';
 import { ViewRowsDialog } from '../views/viewRows';
+import { SheetDialog } from '../views/sheetPick';
 import { CsvImportDialog } from '../views/csvImport';
 import { OTHER_CREDITS, THESAURUS_CREDITS, WORDNET_NOTICE, type Credit } from '../credits';
 
@@ -2574,6 +2575,8 @@ export function DialogHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       return <ExportedDialog ctl={ctl} file={d.path} />;
     case 'view-rows':
       return <ViewRowsDialog ctl={ctl} d={d} />;
+    case 'sheet-pick':
+      return <SheetDialog ctl={ctl} book={d.book} next={d.next} />;
     case 'csv-import':
       return <CsvImportDialog ctl={ctl} job={d.job} />;
     case 'globals':

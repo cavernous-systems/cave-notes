@@ -1670,6 +1670,22 @@ span.store-icon { background: var(--accent-bg); color: var(--accent-fg, #fff); }
 .rows-more button { display: inline-flex; gap: 6px; align-items: center; flex: none; }
 .rows-file { color: var(--dim-fg); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 
+.rows-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.rows-look select { width: 100%; padding: 7px 9px; }
+
+/* ---- choosing a table of a spreadsheet (views/sheetPick.tsx) */
+.sheet-pick { margin: 10px 0 2px; text-align: left; }
+.sheet-fields { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.sheet-fields label { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 9rem; font-size: 12px; color: var(--dim-fg); }
+.sheet-fields select, .sheet-fields input { width: 100%; min-width: 0; box-sizing: border-box; font-size: 13px; }
+.sheet-preview { overflow: auto; max-height: 15rem; margin-top: 10px; border: 1px solid color-mix(in srgb, var(--window-fg) 12%, transparent); border-radius: var(--radius); }
+.sheet-preview table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+.sheet-preview th { position: sticky; top: 0; background: var(--view-bg); text-align: left; font-weight: 600; }
+.sheet-preview th, .sheet-preview td { padding: 5px 8px; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-preview td { border-top: 1px solid color-mix(in srgb, var(--window-fg) 8%, transparent); }
+.sheet-count { margin: 6px 0 0; font-size: 12px; }
+.sheet-note { margin: 4px 0 0; font-size: 12px; color: var(--dim-fg); }
+
 /* ---- the CSV import dialog (views/csvImport.tsx) */
 .csv-intro { text-align: left; }
 /* the column list, options and preview scroll; the buttons stay in sight */

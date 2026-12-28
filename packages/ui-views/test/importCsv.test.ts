@@ -83,3 +83,27 @@ describe('matching columns to the workspace’s properties', () => {
     expect(plans[2]).toMatchObject({ target: { to: 'existing', name: 'status', sure: true }, kind: 'select', choices: ['todo', 'doing', 'done'] });
   });
 });
+
+describe('dates with the day first', () => {
+  it('are told by the column, not by one date', () => {
+    const plan = (dates: string[]) => planImport(['Name', 'When'], dates.map((d, i) => ({ Name: `n${i}`, When: d })), [])[1]!;
+    const eu = plan(['03/04/2026', '14/12/2026']);
+    expect(eu).toMatchObject({ kind: 'date', dayFirst: true, slashes: true, misfits: 0 });
+    expect(convertValue(eu, '03/04/2026').value).toBe('2026-04-03');
+    const us = plan(['03/04/2026', '12/14/2026']);
+    expect(us).toMatchObject({ kind: 'date', dayFirst: false, misfits: 0 });
+    expect(convertValue(us, '03/04/2026').value).toBe('2026-03-04');
+    expect(plan(['03/04/2026'])).toMatchObject({ kind: 'date', dayFirst: false, slashes: true });
+    expect(plan(['2026-03-04']).slashes).toBeUndefined();
+    expect(parseDate('14.12.2026')).toBe('2026-12-14');
+  });
+  it('codes with leading zeros, and very long numbers, stay text', () => {
+    expect(guessKind(['00420', '00007', '12345']).kind).toBe('text');
+    expect(guessKind(['4111111111111111', '5500000000000004']).kind).toBe('text');
+    expect(guessKind(['0', '0.5', '10']).kind).toBe('number');
+  });
+  it('keepAll leaves nothing out by itself', () => {
+    const records = [{ Id: '1', 'Created time': 'x', Person: 'Bo' }];
+    expect(planImport(['Id', 'Created time', 'Person', 'Empty'], records, [], { title: 'Person', keepAll: true }).map((p) => p.target.to)).toEqual(['new', 'new', 'title', 'new']);
+  });
+});

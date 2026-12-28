@@ -14,7 +14,7 @@ source: books.csv
 
 The file stays what it is, one plain file that a spreadsheet or a script can go on using. Nothing is imported and no pages are made. What you change in the view is written into the file, and the view follows when the file changes.
 
-For a view that is a page of its own, **New → New View…** and choose a CSV file: one from this computer, one in the workspace, or a new one (see [View files](views.md#view-files)). In any view, **Rows** in its controls changes between pages and a file.
+For a view that is a page of its own, **New → New View…** and choose a file: a spreadsheet or CSV file from this computer, one in the workspace, or a new one (see [View files](views.md#view-files)). **Show as** makes it a table, a gallery or a list. In any view, **Rows** in its controls changes between pages and a file.
 
 To put one into a page, type `/` at the start of a line and choose **View of a data file**. The names of the workspace's data files are offered as you type after `source:`.
 
@@ -37,6 +37,31 @@ When the list is not at the top of a JSON or YAML file, say where it is:
 source: library.json
 records: shelves.fiction      # { "shelves": { "fiction": [ … ] } }
 ```
+
+## Spreadsheets (Excel and LibreOffice)
+
+An Excel (`.xlsx`, `.xlsm`) or OpenDocument (`.ods`) file can be chosen wherever a CSV file from this computer can. One sheet of it is copied into a CSV file in the workspace, and that file is what you see and change from then on. The spreadsheet itself is not changed, and later changes to it do not come over.
+
+When you choose the file, the dialog shows what will be imported:
+
+- **Sheet:** which sheet. Hidden ones are marked.
+- **Table:** only when the sheet has more than one, such as two beside each other.
+- **Column names:** the row that names the columns. It is guessed, also when there is a title above the table or the names take up two rows (*Q1* over *Units* and *Value* gives `Q1 Units` and `Q1 Value`). **There are none** calls them Column 1, Column 2 and so on.
+- **Cells:** the part of the sheet to import, such as `B3:F40`. Change it when the guess is wrong.
+
+Under the preview, the dialog says what is unusual about the sheet and what it does about it:
+
+- Blank rows are skipped. Titles and notes around the table are not imported.
+- A line of totals is left out, unless you untick that.
+- Lines with a single filled cell are kept, unless they are merged across the table, as headings are.
+- The value of a merged cell is repeated in each row it covers.
+- Hidden rows and columns are included, unless you untick that.
+- Cells with an error (`#N/A`) are left empty. So are formulas whose result was never saved: open the file in Excel or LibreOffice, save it, and import it again.
+- **Each record is a column, not a row** turns a table that lies on its side.
+
+Dates become dates whatever they look like in the sheet, codes keep their zeros (`00420`), and percentages and amounts of money are shown as such. Formulas give their last result. Colours, comments, pictures, and the addresses behind links are not imported.
+
+An old `.xls` file, or one with a password, has to be saved as `.xlsx` or `.ods` without a password first.
 
 ## Filters, sorting and the rest
 
@@ -88,5 +113,11 @@ When the workspace's schema says a property is a select and all of a column's va
 ## A data file or pages?
 
 Keep records in a **data file** when they are only values: measurements, transactions, a reading log, an export you refresh. Make them **pages** when you want to write about them, link to them by name or find them in search. [Importing a CSV file](views.md#importing-a-csv-file) turns the rows of a file into pages.
+
+### Turning a table into notes
+
+You can start with a data file and change your mind. In the view's controls, **Turn into notes…** makes each record a page with the columns as its properties. A dialog shows what each column becomes, as when [importing a CSV file](views.md#importing-a-csv-file), and asks whether the file should stay in the workspace or go to the trash.
+
+The view then shows the notes, with the same type, filters, sorting and formats. All records become notes, whatever the view's filter shows; one without a title is called *Untitled* and its number. If the page has sub-pages already, the notes go under a new page of their own. At most 5,000 records can be turned into notes at once. **Undo** in the message at the end takes it all back.
 
 A data file can also be drawn: see [Charts](../writing/charts.md).

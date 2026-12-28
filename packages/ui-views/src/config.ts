@@ -1,4 +1,6 @@
+import { quoteValue, tokenize } from '@cave-notes/ui-search';
 import YAML from 'yaml';
+import { asUnit } from './query';
 import { mergeViewSchema, readViewSchema, type ViewPropertyDef } from './viewSchema';
 
 export const VIEW_TYPES = ['table', 'list', 'gallery', 'kanban', 'calendar'] as const;
@@ -43,6 +45,8 @@ export interface ViewConfig {
   cover?: string;
   /** table and cards: which properties to show (`title`, `path`, `modified`, or any attribute) */
   columns?: string[];
+  /** gallery: which of the properties stand on a card (without it: `columns`). The rest show when the card is opened. */
+  cardColumns?: string[];
   /** the fields the + New row asks for, in order (without it: the shown properties) */
   newFields?: string[];
   /** true: the title is not shown (no title column; the New row does not ask for one and names each new file with the next free number) */
@@ -140,11 +144,13 @@ function readViewObject(raw: unknown): ParseResult {
     const clean = cols.map((c) => c.trim()).filter(Boolean);
     if (clean.length) config.columns = clean;
   }
-  if (o.newFields !== undefined) {
-    const cols = Array.isArray(o.newFields) ? o.newFields.map(String) : typeof o.newFields === 'string' ? o.newFields.split(',') : null;
-    if (!cols) return { ok: false, error: '"newFields" should be a list, like [title, status, due].' };
+  for (const k of ['newFields', 'cardColumns'] as const) {
+    const v = o[k];
+    if (v === undefined) continue;
+    const cols = Array.isArray(v) ? v.map(String) : typeof v === 'string' ? v.split(',') : null;
+    if (!cols) return { ok: false, error: `"${k}" should be a list, like [title, status, due].` };
     const clean = cols.map((c) => c.trim()).filter(Boolean);
-    if (clean.length) config.newFields = clean;
+    if (clean.length) config[k] = clean;
   }
   if (o.computed !== undefined) {
     const bare = (s: string): string => { const m = /^\s*\$\{([\s\S]*)\}\s*$/.exec(s); return (m ? m[1]! : s).trim(); };
@@ -649,6 +655,59 @@ export function addViewSchemaEntry(source: string, name: string, def: Record<str
 
 /** View `index` showing the records of a data file (`source`), or its sub-pages again (null). What was about the other kind of rows goes. */
 export function setViewRows(source: string, index: number, file: string | null): string {
-  const gone = { query: null, columns: null, newFields: null, records: null, titleColumn: null, sort: null, colors: null, relationFiles: null };
+  const gone = { query: null, columns: null, cardColumns: null, newFields: null, records: null, titleColumn: null, sort: null, colors: null, relationFiles: null };
   return updateViewSource(source, index, file === null ? { ...gone, source: null, query: 'under:$this' } : { ...gone, source: file });
+}
+
+/** How many properties a gallery card starts with. */
+export const CARD_COLUMNS = 3;
+/** The properties a gallery card starts with, out of all that a view shows. */
+export const cardColumnsOf = (columns: string[]): string[] => columns.filter((c) => c.toLowerCase() !== 'title').slice(0, CARD_COLUMNS);
+
+/**
+ * The views of a block that show the data file view `index` shows, made to show the pages its records became: `under` is where
+ * the pages are (`$this`, or a path), `rename` the property a column became (`title`, or null when it was left out; it gets the
+ * column's name as the file or as a filter writes it), and `all` every property. Filters, sorting, grouping, formats, summaries
+ * and colours go on working; views of other files stay as they are.
+ */
+export function sourceToPages(source: string, index: number, under: string, rename: (column: string) => string | null, all: string[]): string {
+  const doc = YAML.parseDocument(protectShortcodes(source));
+  const parsed = parseViewSet(source);
+  if (doc.errors.length > 0 || !parsed.ok) return source;
+  const { views } = parsed.set;
+  const from = views[index];
+  if (!from?.source) return source;
+  const place = `under:${under.startsWith('$') ? under : quoteValue(under)}`;
+  const names = (list: string[]): string[] => [...new Set(list.map((c) => rename(c)).filter((c): c is string => c !== null))];
+  const query = (text: string): string => tokenize(text).map((t) => {
+    if (t.key === null) return t.raw;
+    const [key, part] = [t.key.split('.')[0]!, t.key.includes('.') ? t.key.slice(t.key.indexOf('.')) : ''];
+    const to = rename(t.key) ?? rename(key);
+    return to === null ? t.raw : t.raw.replace(`${t.key}:`, () => `${rename(t.key!) !== null ? to : to + part}:`);
+  }).join(' ');
+  views.forEach((v, i) => {
+    if (v.source !== from.source || v.records !== from.records) return;
+    const map = viewMap(doc, i)!;
+    const own = typeof map.get('query') === 'string' ? (map.get('query') as string).trim() : '';
+    const sc = shortcodeOf(own);
+    const said = sc ? `!${/^[\w-]+$/.test(sc.name) ? sc.name : `"${sc.name}"`}` : null;
+    const columns = v.columns ? names(v.columns) : ['title', ...all];
+    applyPatch(doc, map, {
+      source: null, records: null, titleColumn: null,
+      query: [said, place, asUnit(query(sc ? sc.rest : own))].filter(Boolean).join(' '),
+      columns,
+      cardColumns: v.cardColumns ? names(v.cardColumns) : v.type === 'gallery' && !v.columns ? cardColumnsOf(all) : null,
+      ...(v.newFields ? { newFields: names(v.newFields) } : {}),
+      ...(v.sort ? { sort: v.sort.split(',').map((x) => x.trim()).flatMap((x) => { const to = rename(x.replace(/^-/, '')); return to === null ? [] : [`${x.startsWith('-') ? '-' : ''}${to}`]; }).join(',') } : {}),
+      ...Object.fromEntries((['group', 'date', 'cover'] as const).flatMap((k) => (v[k] ? [[k, rename(v[k]!)]] : []))),
+      ...(v.colors ? { colors: v.colors.map((c) => ({ ...c, when: query(c.when) })) } : {}),
+    });
+    for (const k of ['formats', 'footer'] as const) {
+      if (!v[k]) continue;
+      const kept = Object.entries(v[k]!).flatMap(([c, how]) => { const to = rename(c); return to === null ? [] : [[to.toLowerCase(), how]]; });
+      if (kept.length > 0) map.set(k, doc.createNode(Object.fromEntries(kept)));
+      else map.delete(k);
+    }
+  });
+  return dump(doc);
 }

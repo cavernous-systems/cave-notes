@@ -47,7 +47,7 @@ export function helpForViewError(error: string): ErrorHelp {
     };
   }
   if (/^Several views are written as a list/.test(text) || /"views:"/.test(text)) return { page: VIEWS, heading: 'Several views in one block' };
-  if (/"(columns|newFields|computed|formats|footer|colors|limit|pageSize|wrap|freeze)"/.test(text) || /colour rule/.test(text)) return { page: VIEWS, heading: 'View settings' };
+  if (/"(columns|cardColumns|newFields|computed|formats|footer|colors|limit|pageSize|wrap|freeze)"/.test(text) || /colour rule/.test(text)) return { page: VIEWS, heading: 'View settings' };
   return { page: VIEWS, heading: 'View settings' };
 }
 
