@@ -80,6 +80,7 @@ export const RESERVED_VIEW: Record<string, string> = {
   date: 'Calendars: the date attribute that places a page on a day.',
   cover: 'Galleries: an attribute holding an image path.',
   columns: 'Which properties show, in order.',
+  cardColumns: 'Galleries: which properties stand on a card, in order. Without it, the shown properties (columns). Opening a card shows all of them.',
   newFields: 'The fields the + New row asks for, in order. Without it, the row asks for the shown properties (columns).',
   limit: 'The most rows to load.',
   pageSize: 'Rows per page (0 shows everything up to the limit).',

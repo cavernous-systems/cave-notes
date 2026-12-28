@@ -76,7 +76,7 @@ export interface ServiceOptions {
 
 /** What cannot be done in the built-in documentation (reading, searching and the view state of the tree still work). */
 const READ_ONLY_METHODS = new Set([
-  'setNoteTypes', 'duplicatePage', 'copyPageIn', 'createPageNumbered', 'setWorkspaceYaml', 'setExportStyles', 'reorderPage', 'setAppearance',
+  'setNoteTypes', 'duplicatePage', 'copyPageIn', 'createPageNumbered', 'createPages', 'setWorkspaceYaml', 'setExportStyles', 'reorderPage', 'setAppearance',
   'writePage', 'createPage', 'promoteVirtual', 'planMove', 'applyPlan', 'undoLast', 'afterDelete', 'saveQuery', 'setAttribute', 'setFileAttributes', 'moveFile', 'mergeTemplateInto', 'editRelation',
   'setPageTitle', 'importFile', 'saveDataFile', 'createSnippet', 'importExternal', 'saveEmbed', 'snapshot', 'mergeConflictCopies', 'ensureConfigFolder',
   // replacing across pages writes them; deleting starts here (the app then moves the files to the trash)
@@ -2246,6 +2246,46 @@ export class WorkspaceService implements WorkerApi {
     for (const ext of [...new Set([defaultNoteExt(), '.md', '.txt'])]) if (await exists(rel(`${stem}${ext}`))) return true;
     void o;
     return false;
+  }
+
+  /**
+   * Make many pages below `parent` at once (an import): they are indexed together, which for hundreds of pages takes a small part
+   * of the time. A name that is taken gets `.1`, `.2` …. Gives the pages that were made; when one could not be, `error` says why and
+   * none are made after it.
+   */
+  async createPages(parent: string | null, pages: Array<{ title: string; content: string }>): Promise<{ created: string[]; error: string | null }> {
+    const o = this.open;
+    const created: string[] = [];
+    let error: string | null = null;
+    try {
+      await this.confine(parent === null ? '' : pageFolder(parent));
+      const want = await defaultTemplateName(o.root, parent);
+      const template = want ? await findTemplate(o.root, parent, want, this.appTemplates) : null;
+      /** the last number given to a name, so that a hundred pages of one name do not each count from 1 */
+      const last = new Map<string, number>();
+      for (const page of pages) {
+        const stem = safeStem(page.title);
+        let name = stem;
+        if (last.has(stem) || (await this.pageNameTaken(parent, stem))) {
+          let n = (last.get(stem) ?? 0) + 1;
+          while (await this.pageNameTaken(parent, `${stem}.${n}`)) n++;
+          last.set(stem, n);
+          name = `${stem}.${n}`;
+        }
+        const text = template ? mergeWithTemplate(instantiate(template.text, titleOfTyped(page.title, stem), template.plugin !== undefined), page.content) : page.content;
+        created.push(await o.tree.createPage(parent, name, text));
+      }
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    }
+    if (created.length > 0) {
+      await o.index.refresh(created);
+      for (const c of created) await this.stampTodayDefaults(o, c);
+      o.lookup = null;
+      this.emit('tree:changed', { parents: [parent] });
+      this.emit('index:updated', { path: null });
+    }
+    return { created, error };
   }
 
   /** A page that gets the first free `Name.1`, `Name.2` … as its file name while its own text keeps the plain title. */

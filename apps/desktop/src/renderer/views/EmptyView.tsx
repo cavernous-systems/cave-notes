@@ -16,7 +16,7 @@ export function EmptyView({ explanation, onFix, onUseFile }: { explanation: Empt
             {f.label}
           </button>
         ))}
-        {onUseFile && <button type="button" class="pill-button small" data-use-file onClick={onUseFile}>Show a CSV file instead…</button>}
+        {onUseFile && <button type="button" class="pill-button small" data-use-file onClick={onUseFile}>Show a spreadsheet or CSV file instead…</button>}
       </div>
     </div>
   );

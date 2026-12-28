@@ -1,5 +1,7 @@
 import type { ViewBlockApi, ViewBlockHost, ViewFileEditorHost } from '@cave-notes/editor';
-import { schemaWithoutColumn, setViewRows, withViewSchema, BUILTIN, BUILTIN_COLUMNS, VIEW_TYPES, addViewToSource, applyFix, explainEmpty, helpForQueryNote, helpForViewError, clausesOf, duplicateViewInSource, fieldsFor, helpForData, ownQueryOf, type FieldInfo, parseViewSet, pickColumns, viewColumns, withComputed, relationAliases, removeViewFromSource, resolveQuery, shortcodeOf, toCsv, updateViewSource, viewFileConfig, viewFileWithFrontmatter, withViewFileConfig, type Row, type ViewConfig, type ViewType } from '@cave-notes/ui-views';
+import {
+  setColumnOption, sourceToPages, cardColumnsOf, schemaWithoutColumn, setViewRows, withViewSchema, BUILTIN, BUILTIN_COLUMNS, VIEW_TYPES, addViewToSource, applyFix, explainEmpty, helpForQueryNote, helpForViewError, clausesOf, duplicateViewInSource, fieldsFor, helpForData, ownQueryOf, type FieldInfo, parseViewSet, pickColumns, viewColumns, withComputed, relationAliases, removeViewFromSource, resolveQuery, shortcodeOf, toCsv, updateViewSource, viewFileConfig, viewFileWithFrontmatter, withViewFileConfig, type Row, type ViewConfig, type ViewType,
+} from '@cave-notes/ui-views';
 import { type JSX, render } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AttributeKey, DataColumnInfo, DataSource } from '../../shared/api';
@@ -15,7 +17,8 @@ import { ViewError } from './ViewError';
 import { FilterBuilder } from './FilterBuilder';
 import { ColorRules, NewRow, Pager, PropsPanel, SelectionBar, SortEditor } from './ViewExtras';
 import { mountHtmlFrame } from './htmlFrame';
-import { startCsvImport } from './csvImport';
+import { startCsvImport, startTableToNotes } from './csvImport';
+import { SPREADSHEET_ACCEPT } from './sheetPick';
 
 /** How long after a page is made with New a view drawn anew gives its New button the focus (see `ctl.newFocus`). */
 const NEW_FOCUS_MS = 5000;
@@ -31,7 +34,7 @@ const TYPE_INFO: Record<ViewType, { label: string; icon: IconName }> = {
 const BODIES: Record<ViewType, (p: BodyProps) => JSX.Element> = { table: TableBody, list: ListBody, gallery: GalleryBody, kanban: KanbanBody, calendar: CalendarBody };
 
 /** Sensible starting properties when switching to a view that needs one. */
-function defaultsFor(type: ViewType, config: ViewConfig, keys: AttributeKey[]): Partial<Record<keyof ViewConfig, string>> {
+function defaultsFor(type: ViewType, config: ViewConfig, keys: AttributeKey[]): Partial<Record<keyof ViewConfig, string | string[]>> {
   if (type === 'kanban' && !config.group) {
     const k = keys.find((x) => x.values?.length && !x.list) ?? keys.find((x) => !x.list && x.type === 'string');
     return k ? { group: k.key } : {};
@@ -40,6 +43,8 @@ function defaultsFor(type: ViewType, config: ViewConfig, keys: AttributeKey[]): 
     const k = keys.find((x) => x.type === 'date');
     return k ? { date: k.key } : {};
   }
+  // a table can have any number of columns, a card shows a few of them and the rest when it is opened
+  if (type === 'gallery' && !config.cardColumns && !config.source && cardColumnsOf(config.columns ?? []).length < (config.columns ?? []).filter((c) => c !== 'title').length) return { cardColumns: cardColumnsOf(config.columns!) };
   return {};
 }
 
@@ -106,6 +111,7 @@ function withFileColumns(config: ViewConfig, file: NonNullable<Data['file']>): V
   return {
     ...config,
     columns: shown.length > 0 ? shown : all,
+    ...(config.cardColumns ? { cardColumns: config.cardColumns.map(real) } : config.type === 'gallery' && !config.columns ? { cardColumns: cardColumnsOf(shown) } : {}),
     ...(config.newFields ? { newFields: config.newFields.map(real) } : {}),
     ...(config.group ? { group: real(config.group) } : {}),
     ...(config.date ? { date: real(config.date) } : {}),
@@ -440,6 +446,21 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
   /** Each record of a CSV becomes a page in this view, after a dialog that guesses what each column is (see csvImport.tsx). */
   const fileInput = useRef<HTMLInputElement>(null);
   const importCsv = (file: File): Promise<void> => startCsvImport(ctl, file, { query, config, update: (patch) => update(patch) });
+  /** Make each record of the data file a note, and show those. */
+  const toNotes = (): void => {
+    if (!dataSource || !file || !page) return;
+    const place = resolveQuery({ query: 'under:$this' }, { page });
+    void ctl.queryView(place, null, 1, 0).then((r) => startTableToNotes(ctl, {
+      page,
+      source: dataSource,
+      file: file.path,
+      columns: file.columns.map((c) => c.name),
+      titleColumn: file.titleColumn,
+      hasPages: r.rows.length > 0,
+      settings: (under, rename, all) => ({ before: source, after: sourceToPages(source, idx, under, rename, all) }),
+      update: (text) => api.updateSource(text),
+    })).catch((e: unknown) => ctl.toast(e instanceof Error ? e.message : String(e)));
+  };
   const panelButton = (id: 'filter' | 'props' | 'sort' | 'colors', content: JSX.Element): JSX.Element => (
     <button class={`pill-button small vb-panel-button ${panel === id ? 'on' : ''}`} data-panel={id} aria-expanded={panel === id} onClick={() => setPanel(panel === id ? null : id)}>
       {content}
@@ -448,7 +469,7 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
   /** Change what the rows are: pages, or the records of a data file. */
   const chooseRows = (): void => {
     const from = self ?? page;
-    if (from) ctl.chooseViewRows(from, written!.source ?? null, (next) => { setPanel(null); api.updateSource(setViewRows(source, idx, next)); });
+    if (from) ctl.chooseViewRows(from, written!.source ?? null, (next, formats) => { setPanel(null); api.updateSource(Object.entries(formats ?? {}).reduce((s, [c, f]) => setColumnOption(s, idx, 'formats', c, f), setViewRows(source, idx, next))); });
   };
   const strays = isData && file ? schemaWithoutColumn(file.columns.map((c) => c.name), schema) : [];
   const views = set!.views;
@@ -550,8 +571,8 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
         {data.rows.length > 0 && config.type !== 'calendar' && (
           <input class="vb-input vb-quick" type="search" aria-label="Filter the rows shown" placeholder="Filter rows" value={quick} onKeyDown={(e) => e.stopPropagation()} onInput={(e) => setQuick((e.currentTarget as HTMLInputElement).value)} />
         )}
-        <input ref={fileInput} type="file" accept=".csv,text/csv" hidden data-import-csv onChange={(e) => { const f = (e.currentTarget as HTMLInputElement).files?.[0]; (e.currentTarget as HTMLInputElement).value = ''; if (f) void importCsv(f); }} />
-        {!api.readOnly && !isData && <button class="icon-button small vb-csv" title="Import records from a CSV file" aria-label="Import from CSV" onClick={() => fileInput.current?.click()}><Icon name="upload" size={13} /></button>}
+        <input ref={fileInput} type="file" accept={`.csv,text/csv,${SPREADSHEET_ACCEPT}`} hidden data-import-csv onChange={(e) => { const f = (e.currentTarget as HTMLInputElement).files?.[0]; (e.currentTarget as HTMLInputElement).value = ''; if (f) void importCsv(f); }} />
+        {!api.readOnly && !isData && <button class="icon-button small vb-csv" title="Import records from a spreadsheet or CSV file" aria-label="Import from a spreadsheet or CSV file" onClick={() => fileInput.current?.click()}><Icon name="upload" size={13} /></button>}
         <button class="icon-button small vb-csv" title="Export all rows as CSV" aria-label="Export as CSV" data-export-csv onClick={() => void exportCsv()}><Icon name="download" size={13} /></button>
         <button class="icon-button small" title="Edit settings as text" aria-label="Edit view settings" onClick={() => api.edit()}>
           <Icon name="code" size={13} />
@@ -609,6 +630,7 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
             </div>
             <span class="vb-spacer" />
             {!api.readOnly && page && <button class="pill-button small" data-view-rows title="Show pages, or the records of a CSV or other data file" onClick={chooseRows}>Rows: {isData ? (file?.path ?? written!.source!).split('/').pop() : 'pages'}…</button>}
+            {!api.readOnly && self === undefined && page && isData && file && file.columns.length > 0 && data.rows.length > 0 && <button class="pill-button small" data-to-notes title="Make each record a note with its own page, and show those" onClick={toNotes}>Turn into notes…</button>}
             <button class="pill-button small" data-add-view title="Add another view of these pages as a tab" onClick={addView}>+ View</button>
             <button class="pill-button small" data-duplicate-view title="Copy this view, with all its settings, as a new tab" onClick={() => { api.updateSource(duplicateViewInSource(source, idx)); setActiveIdx(idx + 1); }}>Duplicate view</button>
             {views.length > 1 && (
@@ -683,6 +705,14 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
             available={isData ? keys.map((k) => k.key) : [...new Set([...BUILTIN_COLUMNS, ...keys.map((k) => k.key), ...saved.relations.flatMap((r) => { const back = r.backname ?? r.reverse; return back ? [r.name, back] : [r.name]; })])]}
             onChange={(columns) => update({ columns })}
           />
+          {config.type === 'gallery' ? <>
+            <p class="vb-props-title">On the cards</p>
+            <PropsPanel
+              shown={config.cardColumns ?? cols.filter((c) => c !== 'title')}
+              available={cols.filter((c) => c !== 'title')}
+              onChange={(cardColumns) => update({ cardColumns })}
+            />
+          </> : <></>}
           <p class="vb-props-title">Fields when making a new {isData ? 'record' : 'page'}</p>
           <PropsPanel
             shown={config.newFields && config.newFields.length ? config.newFields : cols}

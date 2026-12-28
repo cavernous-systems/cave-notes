@@ -40,6 +40,9 @@ export interface ColumnPlan {
   /** for a date column with ranges (`a → b`): how many; the end dates can go to a property of their own */
   ranges: number;
   endTo: string | null;
+  /** dates such as 04/03/2026 are read with the day first; `slashes`: the column has dates written like that */
+  dayFirst?: boolean;
+  slashes?: boolean;
 }
 
 /** A property the workspace has (from the index): its name, what the schema says, and its choices. */
@@ -77,9 +80,10 @@ function timeOf(s: string | undefined): string | null {
 
 /**
  * A date as `YYYY-MM-DD` (with ` HH:MM` when it has a time), or null: ISO dates, Notion's `December 14, 2026` (with a
- * time, `December 14, 2026 3:30 PM`), `Dec 14 2026`, `14 December 2026`, `12/14/2026` and `2026/12/14`.
+ * time, `December 14, 2026 3:30 PM`), `Dec 14 2026`, `14 December 2026`, `12/14/2026` (or, with `dayFirst`, `14/12/2026`),
+ * `14.12.2026` and `2026/12/14`.
  */
-export function parseDate(raw: string): string | null {
+export function parseDate(raw: string, dayFirst = false): string | null {
   const s = raw.trim().replace(/\s*\((?:GMT|UTC|EST|EDT|CST|PST)[^)]*\)\s*$/i, '');
   let y = 0;
   let mo = -1;
@@ -89,7 +93,8 @@ export function parseDate(raw: string): string | null {
   if (m) [y, mo, d, rest] = [Number(m[1]), Number(m[2]) - 1, Number(m[3]), m[4]?.replace(/\.\d+$/, '')];
   else if ((m = /^([A-Za-z]{3,}\.?)\s+(\d{1,2}),?\s+(\d{4})(?:,?\s+(?:at\s+)?(.+))?$/.exec(s))) [mo, d, y, rest] = [monthOf(m[1]!), Number(m[2]), Number(m[3]), m[4]];
   else if ((m = /^(\d{1,2})\s+([A-Za-z]{3,}\.?),?\s+(\d{4})(?:,?\s+(.+))?$/.exec(s))) [d, mo, y, rest] = [Number(m[1]), monthOf(m[2]!), Number(m[3]), m[4]];
-  else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,?\s+(.+))?$/.exec(s))) [mo, d, y, rest] = [Number(m[1]) - 1, Number(m[2]), Number(m[3]), m[4]];
+  else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,?\s+(.+))?$/.exec(s))) [mo, d, y, rest] = dayFirst ? [Number(m[2]) - 1, Number(m[1]), Number(m[3]), m[4]] : [Number(m[1]) - 1, Number(m[2]), Number(m[3]), m[4]];
+  else if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s+(.+))?$/.exec(s))) [d, mo, y, rest] = [Number(m[1]), Number(m[2]) - 1, Number(m[3]), m[4]];
   else if ((m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})(?:,?\s+(.+))?$/.exec(s))) [y, mo, d, rest] = [Number(m[1]), Number(m[2]) - 1, Number(m[3]), m[4]];
   else return null;
   if (mo < 0 || mo > 11 || d < 1 || d > 31 || y < 1000) return null;
@@ -101,6 +106,14 @@ export function parseDate(raw: string): string | null {
   if (!t) return null;
   // midnight is how exports write a date that has no time
   return t === '00:00' ? date : `${date} ${t}`;
+}
+
+const SLASHED = /^\d{1,2}\/\d{1,2}\/\d{4}\b/;
+/** Whether the dates of a column (03/04/2026) have the day first: when more of them are dates that way. Undecided, the month is first. */
+export function dayFirstOf(values: string[]): boolean {
+  const dates = values.map((v) => v.trim()).filter((v) => SLASHED.test(v)).map((v) => splitRange(v)?.[0] ?? v);
+  const fit = (first: boolean): number => dates.filter((v) => parseDate(v, first) !== null).length;
+  return fit(true) > fit(false);
 }
 
 /** Notion writes a date range as `start → end`. */
@@ -157,8 +170,11 @@ export function guessKind(values: string[]): { kind: ImportKind; choices: string
   const all = (f: (v: string) => boolean): boolean => filled.every(f);
   if (all((v) => parseLinks(v) !== null)) return { kind: 'links', choices: [] };
   if (all((v) => parseCheckbox(v) !== null) && filled.some((v) => !/^[01]$/.test(v))) return { kind: 'checkbox', choices: [] };
-  if (all((v) => parseNumber(v) !== null)) return { kind: 'number', choices: [] };
-  if (all((v) => parseDate(splitRange(v)?.[0] ?? v) !== null)) return { kind: 'date', choices: [] };
+  // 00420 and a card number of 16 digits are codes: as numbers they would lose their zeros, or their last digits
+  const code = (v: string): boolean => /^[-+]?0\d/.test(v) || (/^\d+$/.test(v) && v.length > 15);
+  if (all((v) => parseNumber(v) !== null) && !filled.some(code)) return { kind: 'number', choices: [] };
+  const dayFirst = dayFirstOf(filled);
+  if (all((v) => parseDate(splitRange(v)?.[0] ?? v, dayFirst) !== null)) return { kind: 'date', choices: [] };
   // choices: short values that come back again and again
   const short = all((v) => v.length <= 40 && !/\n/.test(v) && !/^https?:\/\//i.test(v) && !/@\w+\.\w/.test(v));
   if (!short || filled.length < 3) return { kind: 'text', choices: [] };
@@ -236,16 +252,17 @@ function titleColumn(columns: string[]): number {
 }
 
 /** A plan for every column of a file: where it goes and as what kind, with what the dialog shows. */
-export function planImport(columns: string[], records: Array<Record<string, string>>, known: KnownProperty[], opts: { hideTitle?: boolean } = {}): ColumnPlan[] {
-  const titleAt = opts.hideTitle ? -1 : titleColumn(columns);
+export function planImport(columns: string[], records: Array<Record<string, string>>, known: KnownProperty[], opts: { hideTitle?: boolean; /** the column of the titles, when it is known */ title?: string | null; /** nothing is left out by itself */ keepAll?: boolean } = {}): ColumnPlan[] {
+  const titleAt = opts.hideTitle ? -1 : opts.title && columns.includes(opts.title) ? columns.indexOf(opts.title) : titleColumn(columns);
   const taken = new Set<string>();
   const names = new Set<string>();
   return columns.map((column, i) => {
     const values = records.map((r) => r[column] ?? '');
     const filled = values.filter((v) => v.trim() !== '');
     const samples = [...new Set(filled)].slice(0, 3);
-    const ranges = filled.filter((v) => splitRange(v) && parseDate(splitRange(v)![0]) !== null).length;
-    const base = { column, samples, filled: filled.length, misfits: 0, ranges, endTo: null };
+    const dayFirst = dayFirstOf(values);
+    const ranges = filled.filter((v) => splitRange(v) && parseDate(splitRange(v)![0], dayFirst) !== null).length;
+    const base = { column, samples, filled: filled.length, misfits: 0, ranges, endTo: null, ...(filled.some((v) => SLASHED.test(v.trim())) ? { slashes: true, dayFirst } : {}) };
     if (i === titleAt) return { ...base, target: { to: 'title' }, kind: 'text', choices: [] };
     const match = matchProperty(column, values, known, taken);
     if (match && match.to === 'existing') {
@@ -263,7 +280,7 @@ export function planImport(columns: string[], records: Array<Record<string, stri
     let name = propertyName(column);
     while (names.has(name) || known.some((k) => k.key === name)) name = `${name}_2`;
     names.add(name);
-    const target: ImportTarget = BOOKKEEPING.test(column.trim()) || filled.length === 0 ? { to: 'skip' } : { to: 'new', name };
+    const target: ImportTarget = !opts.keepAll && (BOOKKEEPING.test(column.trim()) || filled.length === 0) ? { to: 'skip' } : { to: 'new', name };
     return withMisfits({ ...base, target, kind: g.kind, choices: g.choices }, values);
   });
 }
@@ -278,7 +295,7 @@ export function withMisfits(plan: ColumnPlan, values: string[]): ColumnPlan {
  * One cell as a property value of its column's kind. A value that does not fit stays as its text (`fits: false`); a
  * select's value that is not among the choices fits only when `addChoices` (it is added to them).
  */
-export function convertValue(plan: Pick<ColumnPlan, 'kind' | 'choices'>, raw: string, addChoices = true): { value: PlainValue | null; end: string | null; fits: boolean } {
+export function convertValue(plan: Pick<ColumnPlan, 'kind' | 'choices' | 'dayFirst'>, raw: string, addChoices = true): { value: PlainValue | null; end: string | null; fits: boolean } {
   const t = raw.trim();
   if (t === '') return { value: null, end: null, fits: true };
   switch (plan.kind) {
@@ -288,9 +305,9 @@ export function convertValue(plan: Pick<ColumnPlan, 'kind' | 'choices'>, raw: st
     }
     case 'date': {
       const r = splitRange(t);
-      const d = parseDate(r ? r[0] : t);
+      const d = parseDate(r ? r[0] : t, plan.dayFirst);
       if (d === null) return { value: t, end: null, fits: false };
-      return { value: d, end: r ? parseDate(r[1]) : null, fits: true };
+      return { value: d, end: r ? parseDate(r[1], plan.dayFirst) : null, fits: true };
     }
     case 'checkbox': {
       const b = parseCheckbox(t);
