@@ -54,31 +54,30 @@ const absPrefixOf = (root) => path.resolve(root).split(path.sep).filter(Boolean)
 const MAX_ALTERNATIVES = 256;
 
 /**
- * A glob as a list of steps, one list per `{a,b}` alternative: `{ lit }`, `{ one }` (`?`), `{ star }` (`*`), `{ any }`
- * (`**`), `{ dirs }` (`**` + `/`: any number of folders, also none) and `{ cls }` (`[...]`, tested one character at a time).
- * Returns null when the line cannot be read (a class that is not valid, too many alternatives).
+ * A glob as a list of steps: `{ lit }`, `{ one }` (`?`), `{ star }` (`*`), `{ any }` (`**`), `{ dirs }` (`**` + `/`: any number
+ * of folders, also none), `{ cls }` (`[...]`, tested one character at a time) and `{ alts }` (`{a,b}`: a list of steps for each).
+ * With it, how many alternatives the groups make together. Null when the line cannot be read (a class that is not valid, too
+ * many alternatives).
  */
 function globSteps(glob) {
-  let alts = [[]];
-  const add = (step) => {
-    for (const a of alts) a.push(step);
-  };
+  const steps = [];
+  let count = 1;
   for (let i = 0; i < glob.length; i++) {
     const c = glob[i];
     if (c === '*') {
       if (glob[i + 1] === '*') {
         if (glob[i + 2] === '/') {
-          add({ dirs: true });
+          steps.push({ dirs: true });
           i += 2;
         } else {
-          add({ any: true });
+          steps.push({ any: true });
           i += 1;
         }
-      } else add({ star: true });
-    } else if (c === '?') add({ one: true });
+      } else steps.push({ star: true });
+    } else if (c === '?') steps.push({ one: true });
     else if (c === '[') {
       const end = glob.indexOf(']', i + 2);
-      if (end === -1) add({ lit: '[' });
+      if (end === -1) steps.push({ lit: '[' });
       else {
         const body = glob.slice(i + 1, end).replace(/^!/, '^').replace(/\\/g, '\\\\');
         let cls;
@@ -87,88 +86,112 @@ function globSteps(glob) {
         } catch {
           return null;
         }
-        add({ cls });
+        steps.push({ cls });
         i = end;
       }
     } else if (c === '{') {
       const end = glob.indexOf('}', i + 1);
-      if (end === -1) add({ lit: '{' });
+      if (end === -1) steps.push({ lit: '{' });
       else {
-        const parts = glob.slice(i + 1, end).split(',').map(globSteps);
-        if (parts.some((p) => p === null)) return null;
-        const next = [];
-        for (const a of alts) for (const part of parts) for (const b of part) next.push([...a, ...b]);
-        if (next.length > MAX_ALTERNATIVES) return null;
-        alts = next;
+        const alts = glob.slice(i + 1, end).split(',').map(globSteps);
+        if (alts.some((p) => p === null)) return null;
+        count *= alts.reduce((n, p) => n + p.count, 0);
+        if (count > MAX_ALTERNATIVES) return null;
+        steps.push({ alts: alts.map((p) => p.steps) });
         i = end;
       }
     } else if (c === '\\' && i + 1 < glob.length) {
-      add({ lit: glob[i + 1] });
+      steps.push({ lit: glob[i + 1] });
       i += 1;
-    } else add({ lit: c });
+    } else steps.push({ lit: c });
   }
-  return alts;
+  return { steps, count };
 }
 
 /**
- * Whether `text` matches the steps, by walking every way through them at once (a small automaton). The time grows with
- * the length of the text times the number of steps, whatever the line is: a regular expression built from a line such as
- * `**a**a**a**a**c` can take minutes on a long path, and a `.caveignore` may come from anywhere a workspace is synced from.
+ * The steps as numbered states (a small automaton). The alternatives of a group are ways through it that come together again
+ * after it, so groups one after the other add up and do not multiply: `{a,b,c}{a,b,c}{a,b,c}` is 9 states and not 27 lines.
+ * State 0 is the end of the line; `to` is the state after a step.
+ */
+function automaton(steps) {
+  const states = [{ end: true }];
+  const add = (state) => states.push(state) - 1;
+  const build = (list, to) => {
+    let at = to;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const st = list[i];
+      if (st.alts) at = add({ ways: [...new Set(st.alts.map((a) => build(a, at)))] });
+      else if (st.dirs) at = add({ dirs: true, to: at, inside: add({ inside: true, to: at }) });
+      else at = add({ ...st, to: at });
+    }
+    return at;
+  };
+  const start = build(steps, 0);
+  return { states, start };
+}
+
+/**
+ * Whether `text` matches, by walking every way through the states at once. The time grows with the length of the text times
+ * the length of the line, whatever the line is: a regular expression built from a line such as `**a**a**a**a**c` can take
+ * minutes on a long path, and a `.caveignore` may come from anywhere a workspace is synced from.
  * `anywhere`: the match may also start just after any `/` (a line without a slash in it names a file or folder at any depth).
  */
-function stepsMatch(steps, text, anywhere) {
-  const n = steps.length;
-  // states 0..n: before step i (n: matched); n+1+i: inside the folders of a `dirs` step i
-  const close = (set) => {
-    const stack = [...set];
-    while (stack.length) {
+function matches({ states, start }, text, anywhere) {
+  const seen = new Int32Array(states.length).fill(-1); // the place in the text a state was last reached at
+  let now = [];
+  let next = [];
+  /** Reach a state, and all that can be reached from it without a character. */
+  const reach = (list, first, k) => {
+    const stack = [first];
+    while (stack.length > 0) {
       const s = stack.pop();
-      if (s < n && (steps[s].star || steps[s].any || steps[s].dirs) && !set.has(s + 1)) {
-        set.add(s + 1);
-        stack.push(s + 1);
-      }
-    }
-    return set;
-  };
-  let now = close(new Set([0]));
-  for (let k = 0; k < text.length; k++) {
-    const c = text[k];
-    const next = new Set();
-    for (const s of now) {
-      if (s > n) {
-        const i = s - n - 1;
-        next.add(s);
-        if (c === '/') next.add(i + 1);
+      if (seen[s] === k) continue;
+      seen[s] = k;
+      const st = states[s];
+      if (st.ways) {
+        stack.push(...st.ways);
         continue;
       }
-      if (s === n) continue;
-      const st = steps[s];
+      list.push(s);
+      if (st.star || st.any || st.dirs) stack.push(st.to);
+    }
+  };
+  reach(now, start, 0);
+  for (let k = 0; k < text.length; k++) {
+    const c = text[k];
+    next.length = 0;
+    for (const s of now) {
+      const st = states[s];
+      if (st.end) continue;
       if (st.lit !== undefined) {
-        if (c === st.lit) next.add(s + 1);
-      } else if (st.one) {
-        if (c !== '/') next.add(s + 1);
-      } else if (st.cls) {
-        if (c !== '/' && st.cls.test(c)) next.add(s + 1);
-      } else if (st.star) {
-        if (c !== '/') next.add(s);
-      } else if (st.any) next.add(s);
-      else if (st.dirs) {
-        next.add(n + 1 + s);
-        if (c === '/') next.add(s + 1);
+        if (c === st.lit) reach(next, st.to, k + 1);
+      } else if (st.any) reach(next, s, k + 1);
+      else if (st.dirs || st.inside) {
+        reach(next, st.dirs ? st.inside : s, k + 1);
+        if (c === '/') reach(next, st.to, k + 1);
+      } else if (c !== '/') {
+        if (st.star) reach(next, s, k + 1);
+        else if (st.one || st.cls.test(c)) reach(next, st.to, k + 1);
       }
     }
-    if (anywhere && c === '/') next.add(0);
-    now = close(next);
-    if (now.size === 0 && !(anywhere && text.includes('/', k + 1))) return false;
+    if (anywhere && c === '/') reach(next, start, k + 1);
+    [now, next] = [next, now];
+    if (now.length === 0) {
+      // nothing goes on from here: on to the next name, when the match may start there
+      const slash = anywhere ? text.indexOf('/', k + 1) : -1;
+      if (slash < 0) return false;
+      k = slash - 1;
+    }
   }
-  return now.has(n);
+  return seen[0] === text.length;
 }
 
 /** A matcher for one line's glob, with the `test(text)` of a regular expression. Null when the line cannot be read. */
 function globMatcher(glob, anchored) {
-  const alts = globSteps(glob);
-  if (alts === null) return null;
-  return { source: glob, test: (text) => alts.some((steps) => stepsMatch(steps, text, !anchored)) };
+  const read = globSteps(glob);
+  if (read === null) return null;
+  const auto = automaton(read.steps);
+  return { source: glob, test: (text) => matches(auto, text, !anchored) };
 }
 
 /** `@notes` in a line (not after a backslash, and not the start of a longer word). */

@@ -24,7 +24,7 @@ export async function importAll(bytes) {
   return cells;
 }
 /** The same in a thread of its own with little memory, stopped after `ms`: a file must not be able to hang or kill the app. */
-function inThread(bytes, ms = 15_000, mb = 1500) {
+function inThread(bytes, ms = 15_000, mb = 800) {
   return new Promise((resolve) => {
     const w = new Worker(new URL('./worker.js', import.meta.url), { workerData: bytes, resourceLimits: { maxOldGenerationSizeMb: mb } });
     const t0 = Date.now();
@@ -99,6 +99,7 @@ for (const [how, make] of Object.entries(HOSTILE)) {
     const r = await inThread(await make());
     t.diagnostic(`${r.kind} in ${r.ms} ms${r.message ? `: ${r.message}` : ''}`);
     if (how.startsWith('a real')) assert.equal(r.message, '299999 records'.replace('299999', r.message?.startsWith('300000') ? '300000' : '299999'));
+    if (how.startsWith('sixty')) assert.equal(r.kind, 'refused');
     assert.ok(r.kind === 'read' || r.kind === 'refused', `${how}: ${r.kind} ${r.message ?? ''}`);
   });
 }

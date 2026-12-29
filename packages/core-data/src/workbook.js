@@ -20,6 +20,8 @@ const MOST_UNPACKED = 400 * 1024 * 1024;
 const MOST_IN_ALL = 600 * 1024 * 1024;
 const MOST_CELLS = 3_000_000;
 const MOST_COLUMNS = 16384;
+/** Cells and the empty places before them, all rows together: a row is a list up to its last cell, so rows that reach far take memory with nothing in them. */
+const MOST_PLACES = 30_000_000;
 const MOST_MERGES = 200_000;
 
 export const tooBig = () => new DataError('This spreadsheet is too large to import. Copy the part you need into a smaller file.');
@@ -217,6 +219,7 @@ class Sheet {
     /** the ranges the file itself calls tables */
     this.tables = [];
     this.count = 0;
+    this.places = 0;
   }
 
   merge(m) {
@@ -236,7 +239,13 @@ class Sheet {
     if (++this.count > MOST_CELLS) throw tooBig();
     let row = this.rows.get(r);
     if (!row) this.rows.set(r, (row = []));
+    this.reach(row, c);
     row[c] = cell;
+  }
+
+  /** Before a cell is put in a row: counted while the sheet is read, not after it is all in memory. */
+  reach(row, c) {
+    if (c >= row.length && (this.places += c + 1 - row.length) > MOST_PLACES) throw tooBig();
   }
 }
 

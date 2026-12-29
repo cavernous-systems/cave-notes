@@ -13,5 +13,7 @@ at several levels, and a `.caveignore` speaks only for what is below its folder.
 Found so far: lines were turned into regular expressions, and some (`**a**a**a**a**c`, `**/**/**/**/x` and the like)
 took minutes or longer on a long path, freezing the file watcher and the index. A `.caveignore` can arrive with a synced
 workspace, so this was within anyone's reach who shares a folder with you. Lines are now matched by a small automaton whose
-time grows only with the length of the path times the length of the line (`{a,b}` groups may give at most 256
-alternatives; a line with more is skipped, as a line that is not valid is).
+time grows only with the length of the path times the length of the line. Later, `{a,b}` groups one after the other were found
+to multiply (five of three made 243 lines, each tried on every step of the path): the ways through a group now come together
+after it, so groups add up. They may still give at most 256 alternatives together; a line with more is skipped, as a line that
+is not valid is.

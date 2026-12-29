@@ -38,7 +38,7 @@ test('parseIgnore: any text, no throw; matching stays fast on long paths', () =>
     opts(),
   );
   const long = Array.from({ length: 60 }, (_, i) => `a${i % 3 ? 'a' : 'b'}`).join('/') + '/file.txt';
-  for (const l of ['**/**/**/**/**/**/**/**/**/**/x', '*a*a*a*a*a*a*a*a*a*a*a*b', '**a**a**a**a**a**a**a**a**c', '{a,a,a}{a,a,a}{a,a,a}{a,a,a}{a,a,a}x', '**/*/**/*/**/*/**/*/**/q']) {
+  for (const l of ['**/**/**/**/**/**/**/**/**/**/x', '*a*a*a*a*a*a*a*a*a*a*a*b', '**a**a**a**a**a**a**a**a**c', '{a,a,a}{a,a,a}{a,a,a}{a,a,a}{a,a,a}x', '{*,?,[a-z]}{*,?,[a-z]}{*,?,[a-z]}{*,?,[a-z]}{*,?,[a-z]}x', '{**,**/,*}{**,**/,*}{**,**/,*}{**,**/,*}{**,**/,*}q', '**/*/**/*/**/*/**/*/**/q']) {
     const rules = parseIgnore(l);
     const t0 = performance.now();
     decide(single(rules), long, false);

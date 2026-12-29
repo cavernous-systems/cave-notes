@@ -66,21 +66,33 @@ export function SheetPicker({ book, onPick }: { book: OpenBook; /** the table as
     let live = true;
     setSheet(null);
     setError(null);
-    book.sheets[at]!.read().then(
-      (s) => {
+    // (looking for the tables can fail as well as reading: a sheet can turn out to be too large only then)
+    book.sheets[at]!.read().then((s) => ({ s, found: findTables(s) })).then(
+      ({ s, found }) => {
         if (!live) return;
-        const found = findTables(s);
         setSheet(s);
         setTables(found);
         setTableAt(0);
         take(found[0]);
       },
-      (e: unknown) => live && setError(e instanceof DataError ? e.message : 'This sheet could not be read. The file may be damaged.'),
+      (e: unknown) => {
+        if (!live) return;
+        setTables([]);
+        take(undefined);
+        setError(e instanceof DataError ? e.message : 'This sheet could not be read. The file may be damaged.');
+      },
     );
     return () => { live = false; };
   }, [book, at]);
 
-  const table = useMemo(() => (sheet && choice ? readTable(sheet, choice.range, { headerRows: choice.headerRows, ...extras }) : null), [sheet, choice, extras]);
+  const [table, unread] = useMemo((): [SheetTable | null, string | null] => {
+    if (!sheet || !choice) return [null, null];
+    try {
+      return [readTable(sheet, choice.range, { headerRows: choice.headerRows, ...extras }), null];
+    } catch (e) {
+      return [null, e instanceof DataError ? e.message : 'This table could not be read. The file may be damaged.'];
+    }
+  }, [sheet, choice, extras]);
   const usable = !!table && table.columns.length > 0 && table.records.length > 0;
   // (before anything can be clicked: the button must not go on with a table that is no longer chosen)
   useLayoutEffect(() => {
@@ -145,7 +157,7 @@ export function SheetPicker({ book, onPick }: { book: OpenBook; /** the table as
           </label>
         )}
       </div>
-      {error ? <p class="field-error" role="alert">{error}</p>
+      {(error ?? unread) ? <p class="field-error" role="alert">{error ?? unread}</p>
         : !sheet ? <p class="sheet-note">Reading the sheet…</p>
         : !usable ? <p class="sheet-note" data-sheet-empty>{tables.length === 0 ? 'This sheet is empty.' : 'There are no records in these cells.'}</p>
         : (

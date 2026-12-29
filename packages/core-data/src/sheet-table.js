@@ -7,7 +7,8 @@ import { columnNames } from './values.js';
  * ranges, the best first; `readTable` reads one as columns and records and says what it left out, so the person can check.
  */
 
-const MOST_SPAN = 60_000_000;
+/** Places in the table that is read, filled or not. */
+const MOST_GRID = 20_000_000;
 const MOST_MERGED_ROWS = 5_000_000;
 
 const own = (cells) => cells ? cells.filter((x) => x) : []; // (holes are skipped)
@@ -16,10 +17,7 @@ const textOf = (cell) => cell?.v ?? '';
 /** The sheet's rows with what a cell merged downwards says repeated in the rows it covers. */
 function filledRows(sheet) {
   if (sheet.filled) return sheet.filled;
-  // (rows that all reach a far column are work for every column on the way)
-  let span = 0;
-  for (const cells of sheet.rows.values()) if ((span += cells.length) > MOST_SPAN) throw tooBig();
-  const rows = new Map([...sheet.rows].map(([r, cells]) => [r, cells.slice()]));
+  const rows = new Map(sheet.rows); // (the same lists; one is copied only when something is put in it)
   const order = [...rows.keys()].sort((a, b) => a - b);
   const at = (r) => { let [a, b] = [0, order.length]; while (a < b) { const k = (a + b) >> 1; order[k] < r ? (a = k + 1) : (b = k); } return a; };
   /** the cells merged over more than one column, by the rows they are in */
@@ -31,7 +29,11 @@ function filledRows(sheet) {
       if (++work > MOST_MERGED_ROWS) throw tooBig(); // merged cells never lie over each other in a real sheet, so this is not one
       const r = order[i];
       if (m.c2 > m.c1) { const have = wide.get(r); have ? have.push(m) : wide.set(r, [m]); }
-      if (from && r > m.r1 && !rows.get(r)[m.c1]) rows.get(r)[m.c1] = { ...from, fill: true };
+      if (from && r > m.r1 && !rows.get(r)[m.c1]) {
+        if (rows.get(r) === sheet.rows.get(r)) rows.set(r, rows.get(r).slice());
+        sheet.reach(rows.get(r), m.c1);
+        rows.get(r)[m.c1] = { ...from, fill: true };
+      }
     }
   }
   sheet.wide = wide;
@@ -227,7 +229,16 @@ export function readTable(sheet, range, { headerRows = 1, sideways = false, keep
   const notes = { totals: [], headings: [], repeated: [], hidden: 0, filled: 0, errors: 0, uncalculated: 0, links: 0, outside: 0, unnamed: 0 };
   let cols = [];
   for (let c = range.c1; c <= range.c2; c++) cols.push(c);
-  let lines = order.filter((r) => r >= range.r1 && r <= range.r2).map((r) => ({ at: r + 1, row: r, cells: cols.map((c) => rows.get(r)[c] ?? null) }));
+  const inside = order.filter((r) => r >= range.r1 && r <= range.r2);
+  // columns with nothing in them are left out before the table is built, and not after: a wide sheet can be nearly all empty.
+  // (Kept are those under a group's name, which gives them one; `span` is how wide the table is with all of them.)
+  const span = cols.filter((c) => keepHidden || !sheet.hiddenCols.has(c)).length;
+  const some = new Set(sideways ? [range.c1] : []);
+  for (const r of inside) rows.get(r).forEach((x, c) => { if (x) some.add(c); });
+  for (const r of inside.slice(0, headerRows)) for (const m of sheet.wide.get(r) ?? []) for (let c = Math.max(m.c1, range.c1); c <= Math.min(m.c2, range.c2); c++) some.add(c);
+  cols = cols.filter((c) => some.has(c));
+  if (inside.length * cols.length > MOST_GRID) throw tooBig();
+  let lines = inside.map((r) => ({ at: r + 1, row: r, cells: cols.map((c) => rows.get(r)[c] ?? null) }));
   for (const r of order) if (r < range.r1 || r > range.r2) notes.outside++;
 
   const hiddenLines = lines.filter((l) => sheet.hiddenRows.has(l.row)).length;
@@ -256,7 +267,7 @@ export function readTable(sheet, range, { headerRows = 1, sideways = false, keep
   }));
   let names = cols.map((_c, i) => [...new Set(headText.map((t) => t[i]).filter(Boolean))].join(' '));
 
-  const width = cols.length;
+  const width = sideways ? cols.length : span;
   const filled = (l) => l.cells.filter((x) => x && !x.fill);
   body = body.filter((l) => filled(l).length > 0);
   const last = headText[headText.length - 1];
@@ -267,7 +278,7 @@ export function readTable(sheet, range, { headerRows = 1, sideways = false, keep
   });
   if (!sideways) {
     body = body.filter((l) => {
-      if (!isTotal(l.cells, 0, width - 1)) return true;
+      if (!isTotal(l.cells, 0, cols.length - 1)) return true;
       notes.totals.push(l.at);
       return keepTotals;
     });
