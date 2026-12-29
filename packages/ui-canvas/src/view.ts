@@ -1,3 +1,4 @@
+import { ROUTE_NAMES, nextRoute, routeOf, type Route } from './route';
 import { SIDES, type Canvas, type CanvasEdge, type CanvasNode, type FileNode, type LinkNode, type Side, type TextNode } from './model';
 import {
   DEFAULT_LINE_WIDTH, lineStyleOf, lineWidthOf,
@@ -94,7 +95,7 @@ type Mode =
   | { kind: 'idle' }
   | { kind: 'pan'; from: Point; vp: Viewport; click?: string }
   | { kind: 'move'; ids: string[]; start: Point; base: Canvas; moved: boolean }
-  | { kind: 'resize'; id: string; handle: string; start: Point; rect: Rect; base: Canvas }
+  | { kind: 'resize'; id: string; handle: string; start: Point; rect: Rect; base: Canvas; at?: Point }
   | { kind: 'connect'; from: string; side: Side; at: Point; target: Target | null }
   | { kind: 'reconnect'; edge: string; end: 'from' | 'to'; at: Point; target: Target | null }
   | { kind: 'rubber'; from: Point; to: Point; add: boolean; base: Set<string> };
@@ -186,6 +187,8 @@ export class CanvasView {
   /** how many times in a row the same copy was pasted without a place, so each paste lands further along */
   private pasteRun = { json: '', n: 0 };
   private sizeObserver: ResizeObserver | null = null;
+  /** The drawn arrows, by id (kept from one drawing to the next). */
+  private edgeEls = new Map<string, { g: SVGElement; hit: SVGElement }>();
 
   /**
    * `zoomBar: false` leaves out the canvas's own zoom bar (zoom in and out, show everything, view mode), for an app that puts
@@ -482,6 +485,17 @@ export class CanvasView {
   cycleArrowheads(): void {
     if (this.readOnly) return;
     this.commit(cycleArrows(this.canvas, [...this.selection]));
+  }
+
+  /** The selected arrows take the next way of running (curved, around the cards, around another way): all as the first one. */
+  cycleRoute(): void {
+    if (this.readOnly) return;
+    const edges = this.canvas.edges.filter((e) => this.selection.has(e.id));
+    if (edges.length === 0) return;
+    const next = nextRoute(routeOf(edges[0] as unknown as Record<string, unknown>));
+    let c = this.canvas;
+    for (const e of edges) c = updateEdge(c, e.id, { route: next === 'curve' ? undefined : next });
+    this.commit(c);
   }
 
   align(how: 'left' | 'right' | 'top' | 'bottom' | 'hcenter' | 'vcenter'): void {
@@ -994,15 +1008,25 @@ export class CanvasView {
     const front: SVGElement[] = [];
     const top: SVGElement[] = [];
     const moving = this.mode.kind === 'reconnect' ? this.mode.edge : null;
+    const seenEdges = new Set<string>();
     for (const e of this.canvas.edges) {
       const ends = this.edgeEnds(e);
       if (!ends) continue;
       const color = cssColor(e.color) ?? 'var(--cv-edge, #8a8a8a)';
       const selected = this.selection.has(e.id);
-      const g = d.createElementNS(ns, 'g');
+      // each arrow keeps its element and the band that takes the pointer from one drawing to the next: a press on an arrow
+      // redraws it, and were the element under the pointer replaced, the browser would see no click (nor a double click)
+      let rec = this.edgeEls.get(e.id);
+      if (!rec) {
+        rec = { g: d.createElementNS(ns, 'g'), hit: d.createElementNS(ns, 'path') };
+        this.edgeEls.set(e.id, rec);
+      }
+      seenEdges.add(e.id);
+      const g = rec.g;
+      const parts: SVGElement[] = [];
       g.setAttribute('class', `cv-edge${selected ? ' cv-selected' : ''}${moving === e.id ? ' cv-edge-moving' : ''}`);
       g.dataset.edge = e.id;
-      const hit = d.createElementNS(ns, 'path');
+      const hit = rec.hit;
       hit.setAttribute('d', ends.geo.d);
       hit.setAttribute('class', 'cv-edge-hit');
       const path = d.createElementNS(ns, 'path');
@@ -1044,21 +1068,22 @@ export class CanvasView {
           head.setAttribute('class', 'cv-edge-halo-head');
           head.setAttribute('stroke-width', String(6 / (0.8 * lw)));
           mk.append(head);
-          g.append(mk);
+          parts.push(mk);
           if (heads.to) halo.setAttribute('marker-end', `url(#${id})`);
           if (heads.from) halo.setAttribute('marker-start', `url(#${id})`);
         }
-        g.append(halo);
+        parts.push(halo);
       }
-      g.append(hit, path);
+      parts.push(hit, path);
       if (typeof e.label === 'string' && e.label !== '' && this.labeling !== e.id) {
         const t = d.createElementNS(ns, 'text');
         t.setAttribute('class', 'cv-edge-label');
         t.setAttribute('x', String(ends.geo.mid.x));
         t.setAttribute('y', String(ends.geo.mid.y));
         t.textContent = e.label;
-        g.append(t);
+        parts.push(t);
       }
+      setChildren(g, parts);
       // the ends of a selected arrow can be picked up and put on another card or another side; they lie above the cards (in a
       // layer of their own, in a group that names the arrow), so a card or its dots beside an end never take the press
       if (selected && this.selection.size === 1 && !this.readOnly) {
@@ -1131,8 +1156,9 @@ export class CanvasView {
         frag.push(line);
       }
     }
-    this.edgeLayer.replaceChildren(...frag);
-    this.frontLayer.replaceChildren(...front);
+    for (const id of [...this.edgeEls.keys()]) if (!seenEdges.has(id)) this.edgeEls.delete(id);
+    setChildren(this.edgeLayer, frag);
+    setChildren(this.frontLayer, front);
     this.endSvg.replaceChildren(...top);
   }
 
@@ -1158,7 +1184,7 @@ export class CanvasView {
     const edgesOnly = edges.length > 0 && nodes.length === 0;
     const style = edgesOnly ? this.selectedLineStyle : this.selectedBorderStyle;
     const oneGroup = nodes.length === 1 && edges.length === 0 && nodes[0]!.type === 'group' ? nodes[0]! : null;
-    const sig = `${nodes.length > 0}/${nodes.length > 1}/${edges.length > 0}/${edgesOnly ? edges[0]?.id : ''}/${heads ? `${heads.from}${heads.to}` : ''}/${style}/${oneGroup?.id ?? ''}`;
+    const sig = `${nodes.length > 0}/${nodes.length > 1}/${edges.length > 0}/${edgesOnly ? edges[0]?.id : ''}/${heads ? `${heads.from}${heads.to}` : ''}/${style}/${oneGroup?.id ?? ''}/${edgesOnly ? routeOf(edges[0] as unknown as Record<string, unknown>) : ''}`;
     if (sig === this.toolbarSig) {
       this.placeToolbar(nodes, edges);
       return;
@@ -1198,6 +1224,8 @@ export class CanvasView {
     if (edges.length > 0 && nodes.length === 0) {
       tb.append(btn('Aa', 'Label', () => this.editEdgeLabel(edges[0] as CanvasEdge)));
       tb.append(btn(arrowGlyph(edges[0] as CanvasEdge), 'Arrowheads: click to change (one end, the other, both, none)', () => this.cycleArrowheads()));
+      const route = routeOf(edges[0] as unknown as Record<string, unknown>);
+      tb.append(btn(ROUTE_GLYPH[route], `Path: ${ROUTE_NAMES[route]} (click for the next: curved; around the cards, crossing the fewest; around another way)`, () => this.cycleRoute(), 'cv-route'));
     }
     // the line of the arrows, or the border of the cards: solid, dashed, dotted (borders: none too); a click goes to the next
     const glyph: Record<string, string> = { solid: '━', dashed: '╍', dotted: '┅', none: '⬚' };
@@ -1668,6 +1696,12 @@ export class CanvasView {
       this.addFiles(paths, toCanvasPoint(this.vp, this.pointOf(e)));
     });
     r.addEventListener('keydown', (e) => this.key(e));
+    // Shift or Ctrl pressed or let go during a resize: it changes at once, without waiting for the pointer to move
+    const held = (e: KeyboardEvent): void => {
+      if (this.mode.kind === 'resize' && /^(Shift|Control|Meta)$/.test(e.key)) this.resizeTo(this.mode, e);
+    };
+    r.addEventListener('keydown', held);
+    r.addEventListener('keyup', held);
     r.addEventListener('pointermove', (e) => {
       this.hover = this.pointOf(e);
       // over the edge of a card: it can be picked up there, so the pointer says so
@@ -1874,6 +1908,14 @@ export class CanvasView {
     this.mode = { kind: 'pan', from: p, vp: { ...this.vp } };
   }
 
+  /** A resize, to where the pointer is, held as the keys down say: Shift keeps the shape, Ctrl the middle. */
+  private resizeTo(m: Extract<Mode, { kind: 'resize' }>, keys: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }): void {
+    if (!m.at) return;
+    const hold = { ratio: keys.shiftKey, center: keys.ctrlKey || keys.metaKey };
+    this.canvas = resizeKeepingEnds(m.base, m.id, resized(m.rect, m.handle, m.at.x - m.start.x, m.at.y - m.start.y, this.dragGrid, hold));
+    this.render();
+  }
+
   private move(ev: PointerEvent): void {
     const p = this.pointOf(ev);
     if (this.pointers.has(ev.pointerId)) this.pointers.set(ev.pointerId, p);
@@ -1913,8 +1955,8 @@ export class CanvasView {
       this.canvas = moveEdges(moveNodes(m.base, ids, sdx, sdy), edgeIds, sdx, sdy);
       this.render();
     } else if (m.kind === 'resize') {
-      this.canvas = resizeKeepingEnds(m.base, m.id, resized(m.rect, m.handle, cp.x - m.start.x, cp.y - m.start.y, this.dragGrid));
-      this.render();
+      m.at = cp;
+      this.resizeTo(m, ev);
     } else if (m.kind === 'connect') {
       m.at = cp;
       m.target = this.connectTarget(cp, m.from, m.side);
@@ -2143,7 +2185,7 @@ export class CanvasView {
     }
     if (edges.length > 0 && nodes.length === 0) {
       const e = edges[0] as CanvasEdge;
-      items.push({ label: 'Edit Label', run: () => this.editEdgeLabel(e) }, { label: `Arrowheads (${arrowGlyph(e)}): Next`, run: () => this.cycleArrowheads() });
+      items.push({ label: 'Edit Label', run: () => this.editEdgeLabel(e) }, { label: `Arrowheads (${arrowGlyph(e)}): Next`, run: () => this.cycleArrowheads() }, { label: `Path (${ROUTE_NAMES[routeOf(e as unknown as Record<string, unknown>)]}): Next`, run: () => this.cycleRoute() });
       sep();
       items.push({ label: 'Line', head: true });
       const cur = this.selectedLineStyle;
@@ -2329,14 +2371,34 @@ function sideChoice(a: Rect, b: Rect): { from: Side; to: Side } {
   return dy >= 0 ? { from: 'bottom', to: 'top' } : { from: 'top', to: 'bottom' };
 }
 
+/**
+ * Make an element's children these, in this order, without taking out any that stay: a press whose element is taken out of the
+ * page, even for a moment, is no click to the browser.
+ */
+function setChildren(parent: Element, kids: readonly Element[]): void {
+  const keep = new Set<Node>(kids);
+  for (const c of [...parent.childNodes]) if (!keep.has(c)) c.remove();
+  kids.forEach((k, i) => {
+    const at = parent.childNodes[i] ?? null;
+    if (at !== k) parent.insertBefore(k, at);
+  });
+}
+
 /** The side of a node nearest a point. */
 export function nearestSide(n: Rect, p: Point): Side {
   const d: Record<Side, number> = { left: Math.abs(p.x - n.x), right: Math.abs(p.x - (n.x + n.width)), top: Math.abs(p.y - n.y), bottom: Math.abs(p.y - (n.y + n.height)) };
   return (Object.keys(d) as Side[]).reduce((best, s) => (d[s] < d[best] ? s : best), 'left' as Side);
 }
 
+/** How a resize is held: `ratio` keeps the shape (Shift), `center` keeps the middle where it is (Ctrl). */
+export interface ResizeHold {
+  ratio?: boolean;
+  center?: boolean;
+}
+
 /** The box a node has after one of its handles is dragged by (dx, dy). */
-export function resized(r: Rect, handle: string, dx: number, dy: number, grid = 0): Rect {
+export function resized(r: Rect, handle: string, dx: number, dy: number, grid = 0, hold: ResizeHold = {}): Rect {
+  if (hold.ratio || hold.center) return heldResize(r, handle, dx, dy, grid, hold);
   let { x, y, width, height } = r;
   if (handle.includes('e')) width += dx;
   if (handle.includes('s')) height += dy;
@@ -2350,6 +2412,47 @@ export function resized(r: Rect, handle: string, dx: number, dy: number, grid = 
   }
   return { x, y, width, height };
 }
+
+/**
+ * A resize that keeps the shape, the middle, or both. The side that is dragged lands on the grid; with the shape kept, the other
+ * size follows from it (on the grid only when the shape allows).
+ */
+function heldResize(r: Rect, handle: string, dx: number, dy: number, grid: number, hold: ResizeHold): Rect {
+  const snap = (v: number): number => (grid > 0 ? Math.round(v / grid) * grid : v);
+  const min = grid > 0 ? grid : 8;
+  const horiz = handle.includes('e') || handle.includes('w');
+  const vert = handle.includes('n') || handle.includes('s');
+  const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+  // the size along each axis that is dragged: from the edge that stays, or (keeping the middle) twice the way from the middle
+  const along = (start: number, size: number, mid: number, far: boolean, near: boolean, d: number): number => {
+    if (far) {
+      const edge = snap(start + size + d);
+      return hold.center ? 2 * (edge - mid) : edge - start;
+    }
+    if (near) {
+      const edge = snap(start + d);
+      return hold.center ? 2 * (mid - edge) : start + size - edge;
+    }
+    return size;
+  };
+  let w = Math.max(min, along(r.x, r.width, cx, handle.includes('e'), handle.includes('w'), dx));
+  let h = Math.max(min, along(r.y, r.height, cy, handle.includes('s'), handle.includes('n'), dy));
+  if (hold.ratio && r.width > 0 && r.height > 0) {
+    // a corner: the axis that grew (or shrank) the more leads; a side leads by itself
+    const sx = w / r.width, sy = h / r.height;
+    const byWidth = horiz && (!vert || Math.abs(sx - 1) >= Math.abs(sy - 1));
+    const k = Math.max(byWidth ? sx : sy, min / r.width, min / r.height);
+    w = r.width * k;
+    h = r.height * k;
+  }
+  // where it lies: the middle kept, or the side (or corner) opposite the handle; a side that is not dragged keeps its middle
+  const place = (start: number, size: number, mid: number, far: boolean, near: boolean, n: number): number =>
+    hold.center || (!far && !near) ? (far || near || hold.ratio ? mid - n / 2 : start) : far ? start : start + size - n;
+  return { x: place(r.x, r.width, cx, handle.includes('e'), handle.includes('w'), w), y: place(r.y, r.height, cy, handle.includes('s'), handle.includes('n'), h), width: w, height: h };
+}
+
+/** The look of each way an arrow can run, on its button. */
+const ROUTE_GLYPH: Readonly<Record<Route, string>> = { curve: '∿', around: '⊓', 'around-2': '⊔' };
 
 /** Black or white, whichever reads better on a `#rrggbb` colour (null when it is not one). */
 export function inkOn(css: string): string | null {

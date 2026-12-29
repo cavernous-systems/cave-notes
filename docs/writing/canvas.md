@@ -49,7 +49,7 @@ There are four kinds of cards.
 |---|---|
 | Select | click; **Shift**-click adds; **Shift**-drag draws a box; **Ctrl+A** selects all |
 | Move | drag a card, or its border (also while you are writing in it: the pointer turns into a move cross on the border); the arrow keys nudge (**Shift**: further) |
-| Resize | drag a handle at a corner or side |
+| Resize | drag a handle at a corner or side. Hold **Shift** to keep its shape, **Ctrl** to keep its middle where it is (both together do both). The side you drag still lands on the grid when snapping is on; with Shift, the other size follows from it |
 | Snap to a grid | the **⊞** button on the left turns snapping on and off while you move and resize. The grid is the dots of the background: a card you drag or resize lands on the dots or halfway between them. The button remembers how you left it |
 | Duplicate, delete | **Ctrl+D**; **Delete** |
 | Bring to the front, send to the back | right-click ▸ **Bring to Front** / **Bring Forward** / **Send Backward** / **Send to Back** (`Ctrl+]` / `Ctrl+Shift+]` / `Ctrl+Shift+[` / `Ctrl+[`). Cards are drawn in the order of the file, later ones on top. Arrows are drawn beneath the cards and above the groups, but beneath the groups' names; **Bring to Front** on an arrow puts it over the cards and group names (a field `front`), **Send to Back** beneath them again, and **Bring Forward** / **Send Backward** step it past one arrow at a time (and over or under the cards from the last one) |
@@ -83,6 +83,12 @@ The picture is stored by its path, so it follows nothing: if the file is moved o
 - **Copy, paste, duplicate:** an arrow can be copied and pasted by itself (**Ctrl+C**, **Ctrl+V**, **Ctrl+D**). An end that was on a card that is not copied with it becomes a free end, where it was.
 - **Several arrows at one place:** a dot can start any number of arrows, also a second one the same way between the same cards. Arrows that follow exactly the same path are drawn side by side, so each can be seen and picked. Arrows that leave (or reach) the same side of a card for different places meet it at one shared point, unless you set an arrow's **Ends** to *Side by side with other arrows* (in the sidebar, or the right-click menu): then it meets the card at a point of its own beside the others. The choice is stored in a field of the arrow, `separateEnds`, that Obsidian ignores. Arrows side by side are put in the order of where they go; to change it, select one and drag the dot at its end along the side, past the arrow beside it, and let go there: it now comes from the other side of that arrow, and the order stays (in fields `fromOrder` / `toOrder` of the arrows there).
 - **Label it:** double-click the arrow, or **Edit Label** in the right-click menu.
+- **Path:** select the arrow and press the path button in the little bar above it (or choose **Path** in the sidebar, or **Path: Next** in the right-click menu). Each press goes to the next of three:
+  - `∿` **curved**: the curve between the sides it is joined at, as always;
+  - `⊓` **around the cards**: square bends, the way that crosses the fewest cards (none, where there is a way round), leaving and reaching its cards by whichever sides make that way best;
+  - `⊔` **around another way**: the best way round by other sides.
+
+  The way round is worked out again whenever the cards move, so it keeps clear of them. Groups do not count as in the way. Putting an end of the arrow on a side by hand makes it curved again, so that it keeps that side. The path is kept in the file as a field `route` (`around` or `around-2`), which other programs leave alone and draw as an ordinary arrow.
 - **Arrowheads:** select the arrow and press the arrow button in the little bar above it, or the arrowheads button in the sidebar. Each press goes to the next of four looks: `→` an arrowhead at the far end, `←` at the near end, `↔` at both, `—` at neither.
 - **Colour:** the little bar above a selected arrow or card offers the six preset colours; the sidebar offers any colour.
 - **Line:** solid, dashed or dotted: the line button of the bar above a selected arrow goes through them, the right-click menu has them under **Line**, and the sidebar also sets how thick it is drawn. A card's border is changed the same ways (solid, dashed, dotted or none).

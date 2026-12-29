@@ -1,3 +1,4 @@
+import { routedGeometry, routeOf } from './route';
 import { type Canvas, type CanvasEdge, type CanvasNode, type FileNode, type GroupNode, type LinkNode, type Side, type TextNode, isJoined, newId } from './model';
 
 /**
@@ -183,6 +184,7 @@ function endOf(canvas: Canvas, e: CanvasEdge, end: 'from' | 'to'): { node: Canva
 
 /** Where an arrow runs on a canvas, whatever its ends are joined to; null when an end has nowhere to be. */
 export function edgeGeometryOf(canvas: Canvas, e: CanvasEdge): EdgeGeometry | null {
+  if (routeOf(e as unknown as Record<string, unknown>) !== 'curve') return routedGeometry(canvas, e);
   const a = endOf(canvas, e, 'from');
   const b = endOf(canvas, e, 'to');
   if (!a || !b) return null;
@@ -226,6 +228,8 @@ function endsOf(canvas: Canvas, e: CanvasEdge): { from: End; to: End } | null {
 export function layoutEdges(canvas: Canvas): Map<string, EdgeGeometry> {
   const ends = new Map<string, { from: End; to: End }>();
   for (const e of canvas.edges) {
+    // an arrow that goes around the cards picks its own sides (see `route.ts`), and is laid out by itself
+    if (routeOf(e as unknown as Record<string, unknown>) !== 'curve') continue;
     const x = endsOf(canvas, e);
     if (x) ends.set(e.id, x);
   }
@@ -283,7 +287,11 @@ export function layoutEdges(canvas: Canvas): Map<string, EdgeGeometry> {
   const out = new Map<string, EdgeGeometry>();
   for (const e of canvas.edges) {
     const x = ends.get(e.id);
-    if (!x) continue;
+    if (!x) {
+      const routed = routedGeometry(canvas, e);
+      if (routed) out.set(e.id, routed);
+      continue;
+    }
     const place = (end: 'from' | 'to'): Point & { side: Side | null } => {
       const p = x[end];
       const off = shift.get(`${e.id}:${end}`) ?? 0;
@@ -703,7 +711,8 @@ export function reconnectEdge(canvas: Canvas, id: string, end: 'from' | 'to', no
   if (node === other) return canvas;
   const same = end === 'from' ? e.fromNode === node && e.fromSide === side : e.toNode === node && e.toSide === side;
   if (same) return canvas;
-  return updateEdge(canvas, id, end === 'from' ? { fromNode: node, fromSide: side, fromPos: undefined, fromOrder: undefined, straight: undefined, fromX: undefined, fromY: undefined } : { toNode: node, toSide: side, toPos: undefined, toOrder: undefined, straight: undefined, toX: undefined, toY: undefined });
+  // (an end put on a side by hand: the arrow is a curve again, so that it keeps that side)
+  return updateEdge(canvas, id, end === 'from' ? { fromNode: node, fromSide: side, fromPos: undefined, fromOrder: undefined, straight: undefined, fromX: undefined, fromY: undefined, route: undefined } : { toNode: node, toSide: side, toPos: undefined, toOrder: undefined, straight: undefined, toX: undefined, toY: undefined, route: undefined });
 }
 
 export function removeEdges(canvas: Canvas, ids: readonly string[]): Canvas {

@@ -1,4 +1,4 @@
-import { BORDER_STYLES, DEFAULT_LINE_WIDTH, LINE_STYLES, lineStyleOf, lineWidthOf, NODE_KIND, PRESET_COLORS, PRESET_NAMES, SHAPES, SHAPE_NAMES, arrowGlyph, borderStyleOf, cssColor, describeNode, objectTree, separateEnds, shapeOf, type CanvasEdge, type CanvasNode, type CanvasView } from '@cave-notes/ui-canvas';
+import { BORDER_STYLES, DEFAULT_LINE_WIDTH, LINE_STYLES, ROUTES, ROUTE_NAMES, routeOf, lineStyleOf, lineWidthOf, NODE_KIND, PRESET_COLORS, PRESET_NAMES, SHAPES, SHAPE_NAMES, arrowGlyph, borderStyleOf, cssColor, describeNode, objectTree, separateEnds, shapeOf, type CanvasEdge, type CanvasNode, type CanvasView } from '@cave-notes/ui-canvas';
 import type { JSX } from 'preact';
 import type { Controller } from '../controller';
 
@@ -189,6 +189,12 @@ function EdgeProps({ cv, edge, count, off, note }: { cv: CanvasView; edge: Canva
         <span>Arrowheads</span>
         <button type="button" class="pill-button small" disabled={off} onClick={() => cv.cycleArrowheads()} title="One end, the other end, both, none">{arrowGlyph(edge)} Change</button>
       </div>
+      <label class="cv-field" title="Curved between the sides it is joined at; or with square bends around the cards, the way that crosses the fewest (or the best other way), worked out again as the cards move">
+        <span>Path</span>
+        <select disabled={off} value={routeOf(edge as unknown as Record<string, unknown>)} onChange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; cv.patchSelectedEdges({ route: v === 'curve' ? undefined : v }); }}>
+          {ROUTES.map((r) => <option key={r} value={r}>{ROUTE_NAMES[r][0]!.toUpperCase() + ROUTE_NAMES[r].slice(1)}</option>)}
+        </select>
+      </label>
       <label class="cv-field" title="Where several arrows meet a card at the same side: at one shared point, or each at a point of its own. Arrows that follow exactly the same path are always side by side.">
         <span>Ends</span>
         <select disabled={off} value={separateEnds(edge) ? 'apart' : 'shared'} onChange={(e) => cv.setSeparateEnds((e.currentTarget as HTMLSelectElement).value === 'apart')}>

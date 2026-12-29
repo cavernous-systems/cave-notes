@@ -173,6 +173,23 @@ describe('resizing and connecting', () => {
     expect(labels).not.toContain('Add Note Card Here');
   });
 
+  it('the bar of a selected arrow changes its path: curved, around the cards, around another way', () => {
+    view.destroy();
+    open({ ...make(), edges: [{ id: 'e', fromNode: 'a', fromSide: 'right', toNode: 'b', toSide: 'left' }] });
+    view.select(['e']);
+    const route = (): HTMLElement => parent.querySelector<HTMLElement>('.cv-toolbar .cv-route')!;
+    expect(route().title).toMatch(/^Path: curved/);
+    route().click();
+    expect(changes.at(-1)!.edges[0]!.route).toBe('around');
+    expect(route().title).toMatch(/^Path: around the cards \(/);
+    // drawn with square bends now: no curve in its path
+    expect(parent.querySelector('.cv-edge-line')!.getAttribute('d')).not.toMatch(/ C /);
+    route().click();
+    expect(changes.at(-1)!.edges[0]!.route).toBe('around-2');
+    route().click();
+    expect(changes.at(-1)!.edges[0]!.route).toBeUndefined();
+  });
+
   it('the bar of a selected arrow changes its line: solid, dashed, dotted', () => {
     view.destroy();
     open({ ...make(), edges: [{ id: 'e', fromNode: 'a', fromSide: 'right', toNode: 'b', toSide: 'left' }] });
