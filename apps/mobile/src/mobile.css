@@ -15,7 +15,6 @@ body {
 .cave-gate h1 { font-size: 22px; margin: 0; }
 .cave-gate p { margin: 0; line-height: 1.45; opacity: .85; }
 .cave-gate button { padding: 14px; font-size: 16px; border-radius: 12px; border: 0; background: var(--accent, #3584e4); color: #fff; }
-.cave-gate .quiet { background: transparent; color: inherit; border: 1px solid rgba(128,128,128,.4); font-size: 13px; padding: 10px; }
 
 /* query tables are wider than a phone: the block scrolls sideways instead of cutting the columns off */
 .view-block { overflow-x: auto; overflow-y: hidden; }

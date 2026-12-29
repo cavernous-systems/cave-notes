@@ -975,8 +975,21 @@ export interface UpdateStatus {
   checkingLater?: boolean;
 }
 
+/** One deletion in the phone's trash. */
+export interface TrashItem {
+  id: string;
+  /** file or folder name of the page */
+  name: string;
+  /** the folder it was in, from the top of the workspace ('' the top itself; null when not known) */
+  folder: string | null;
+  /** ISO time it was deleted */
+  when: string;
+}
+
 export interface MainApi {
   chooseWorkspace(): Promise<string | null>;
+  /** Make a new folder for notes in the phone's Documents and give its path; null when that name is taken (or there is no such place: a computer). */
+  newNotebook(name: string): Promise<string | null>;
   getSettings(): Promise<Settings>;
   setSettings(patch: Partial<Settings>): Promise<Settings>;
   /** A workspace is now open in a tab: allow its files to be shown and trashed. Returns the id used in cave-asset URLs. */
@@ -1036,6 +1049,10 @@ export interface MainApi {
   trash(absPaths: string[]): Promise<void>;
   /** Put things that were just moved to the trash back where they were (Linux). Gives the paths that were restored. */
   restoreTrash(absPaths: string[]): Promise<string[]>;
+  /** What was deleted from a workspace and can be put back, newest first (a phone, whose trash is the app's own; empty elsewhere). */
+  listTrash(root: string): Promise<TrashItem[]>;
+  /** Put one of those back; gives the paths that are back. */
+  restoreTrashItem(id: string, root: string): Promise<string[]>;
   setTitle(title: string): Promise<void>;
   setTheme(theme: 'dark' | 'light'): Promise<void>;
   closeNow(): Promise<void>;
@@ -1295,7 +1312,7 @@ export interface RawBridge {
 }
 
 export const MAIN_METHODS = [
-  'chooseWorkspace', 'getSettings', 'setSettings', 'attachWorkspace', 'detachWorkspace', 'openPath', 'appConfigFolder', 'showInFolder', 'openExternal', 'updateStatus', 'checkForUpdate', 'checkForLaterUpdate', 'installUpdate', 'restartApp', 'bootInfo', 'restoreTrash', 'rendererReady', 'inspectAt', 'toggleDevTools', 'customCss', 'customCssFile', 'previousVersions',
+  'chooseWorkspace', 'getSettings', 'setSettings', 'attachWorkspace', 'detachWorkspace', 'openPath', 'appConfigFolder', 'showInFolder', 'openExternal', 'updateStatus', 'checkForUpdate', 'checkForLaterUpdate', 'installUpdate', 'restartApp', 'bootInfo', 'restoreTrash', 'listTrash', 'restoreTrashItem', 'newNotebook', 'rendererReady', 'inspectAt', 'toggleDevTools', 'customCss', 'customCssFile', 'previousVersions',
   'workspaceStatus', 'promoteFolder', 'removeWorkspace', 'scanWorkspaces', 'ignoredWorkspaces', 'listIgnoreFiles', 'suggestIgnoreFolders', 'saveIgnoreFile', 'deleteIgnoreFile', 'addIgnoreFolder', 'trash', 'setTitle', 'setTheme', 'closeNow', 'getWindowInit', 'setWindowTabs', 'newWindow', 'moveTabToWindow', 'revealPath', 'fileIcon', 'runScript', 'stopScript', 'forgetScriptApprovals', 'permissionAnswer', 'permissionReview', 'permissionsPending', 'permissionStatus', 'approvePlugin', 'noteScripts', 'frameUrl', 'htmlScriptsKnown', 'allowHtmlScripts', 'setHeaderColor', 'exportSettings', 'exportDocument', 'saveDataFile', 'exportPresentation', 'exportPdfParts', 'getDisplays', 'presentStart', 'presentGo', 'presentStop', 'getGlobalExportStyles', 'setGlobalExportStyles', 'bundledFonts', 'saveFonts', 'installFonts', 'importSettings', 'isFile', 'quickReadFile', 'quickWriteFile', 'docsFolder', 'saveDocsZip', 'getGlobalStyleFiles', 'pickImportFiles', 'readPluginSource', 'pluginStore', 'pluginStorePackage', 'logSources', 'readLog',
 ] as const satisfies ReadonlyArray<keyof MainApi>;
 

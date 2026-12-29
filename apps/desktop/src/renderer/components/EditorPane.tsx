@@ -16,6 +16,8 @@ import { stripExt } from '../paths';
 import { PagePropsButton } from './PageProps';
 import { ALL_ICON_NAMES, Icon, WorkspaceIcon } from './icons';
 import { narrow } from '../layout';
+import { PagesPane } from './MobileDrawer';
+import { AddButton } from './PhoneMenu';
 
 /**
  * On a canvas page, the zoom controls zoom the canvas (the canvas has no zoom bar of its own in a page): out, the level (a
@@ -294,6 +296,10 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
       onRunAutomation: (ruleId) => void ctl.runAutomationButton(ruleId),
       onPreviewSlide: (line) => ctl.previewSlideAt(line),
       ...(ctl.caps.shell ? { codeRun: { run: (req: Parameters<typeof ctl.runCodeBlock>[0]) => ctl.runCodeBlock(req), stop: () => ctl.stopCodeBlock() } } : {}),
+      ...(ctl.caps.softKeyboard ? { touch: { onProperties: () => {
+        const cur = ctl.current.value;
+        if (cur?.exists && !ctl.activeDocs.value) ctl.dialog.value = { kind: 'page-props', path: cur.path };
+      } } } : {}),
       onLinkMenu: (link, e) => ctl.openLinkMenu(link, e),
       onDropFiles: (files, pos) => void ctl.dropFiles(files, pos),
       onPasteImages: (images, from, to) => void ctl.pasteImages(images, from, to),
@@ -463,7 +469,7 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
             <Icon name="menu" />
           </button>
         )}
-        {showEditor && cur?.exists && /\.canvas$/i.test(cur.path) && ctl.canvasView.value ? <CanvasZoom ctl={ctl} /> : showEditor && (
+        {showEditor && cur?.exists && /\.canvas$/i.test(cur.path) && ctl.canvasView.value ? <CanvasZoom ctl={ctl} /> : showEditor && !narrow.value && (
           <div class="zoom-controls" role="group" aria-label="Zoom this tab">
             <button class="corner-button" title="Zoom out (this tab; pinch or Ctrl+wheel too)" aria-label="Zoom out" disabled={ctl.zoom <= 0.5} onClick={() => ctl.zoomStep(-1)}>
               <WorkspaceIcon name="minus" size={16} />
@@ -477,7 +483,7 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
           </div>
         )}
         {showEditor && !!cur?.exists && !ctl.quick.value && <PagePropsButton ctl={ctl} />}
-        {showEditor && !!cur?.exists && !ctl.quick.value && !/\.(canvas|view)$/i.test(cur.path) && <JumpButtons ctl={ctl} path={cur.path} source={ctl.sourceView.value} />}
+        {showEditor && !narrow.value && !!cur?.exists && !ctl.quick.value && !/\.(canvas|view)$/i.test(cur.path) && <JumpButtons ctl={ctl} path={cur.path} source={ctl.sourceView.value} />}
       </div>
       {ctl.pagesLoading.value > 0 && (
         <div class="page-spinner" role="status" aria-label="Opening the page">
@@ -505,7 +511,7 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
 
       <div class={`editor-host ${showEditor ? '' : 'hidden'}`} ref={host} />
       <div class="page-indicators">
-        {showEditor && !!cur?.exists && !ctl.quick.value && ctl.canShowSource(cur.path) && (
+        {showEditor && !!cur?.exists && !ctl.quick.value && (!narrow.value || ctl.sourceView.value) && ctl.canShowSource(cur.path) && (
           <button
             class={`corner-button source-view-button ${ctl.sourceView.value ? 'active' : ''}`}
             title={/\.view$/i.test(cur.path)
@@ -520,7 +526,7 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
           </button>
         )}
         <AutomationIndicator ctl={ctl} />
-        <AttributeIndicator ctl={ctl} />
+        {!narrow.value && <AttributeIndicator ctl={ctl} />}
       </div>
 
       {menu && (
@@ -544,7 +550,10 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
 
       {((cur && !ctl.activeSingle.value) || (ctl.presenter.value && ctl.presenterDock() === 'bottom')) && <ChildrenBar ctl={ctl} />}
 
-      {!cur && !switching && (
+      {narrow.value && cur && !ctl.quick.value && !ctl.settings.value.showLeft && <AddButton ctl={ctl} />}
+
+      {!cur && !switching && narrow.value && ctl.workspace.value && !ctl.activeSingle.value && !ctl.quick.value && <PagesPane ctl={ctl} rootKey={ctl.workspace.value.root} />}
+      {!cur && !switching && !(narrow.value && ctl.workspace.value && !ctl.activeSingle.value) && (
         <StatusPage icon="cave" title="Select a Page" description="Choose a page from the sidebar, or create a new one.">
           <button class="pill-button suggested" onClick={() => void ctl.newPageIn(null)}>
             New Page

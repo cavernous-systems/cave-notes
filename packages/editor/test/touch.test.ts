@@ -249,3 +249,30 @@ suite('touch: select all', () => {
     expect(ed.view.state.selection.main).toMatchObject({ from: 0, to: ed.text().length });
   });
 });
+
+suite('tasks and properties on a touch screen', () => {
+  const touch = (onProperties = (): void => undefined): Partial<ConstructorParameters<typeof NoteEditor>[0]> => ({ touch: { onProperties } });
+  const boxes = (ed: NoteEditor): number => {
+    ed.view.focus();
+    ed.view.dispatch({ selection: ed.view.state.selection }); // the marker shows only in an editor with the focus
+    return ed.view.contentDOM.querySelectorAll('.cm-task-checkbox').length;
+  };
+
+  it('keeps the checkbox while its text is edited; with a mouse the marker shows', () => {
+    expect(boxes(make('- [ ] Milk‸\n- [x] Eggs', touch()))).toBe(2);
+    expect(boxes(make('- [ ] Milk‸\n- [x] Eggs'))).toBe(1);
+  });
+
+  it('shows the marker with the cursor in it, and keeps the box of an empty task', () => {
+    expect(boxes(make('- [‸ ] Milk', touch()))).toBe(0);
+    expect(boxes(make('- [x] Eggs\n- [ ] ‸', touch()))).toBe(2);
+  });
+
+  it('opens the properties as fields instead of their YAML', () => {
+    const open = vi.fn();
+    const ed = make('---\ndone: false\n---\n# Page‸', touch(open));
+    ed.view.contentDOM.querySelector('.cm-properties-wrap')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(ed.view.contentDOM.querySelector('.cm-properties-wrap')).not.toBeNull();
+  });
+});

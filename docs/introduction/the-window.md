@@ -46,4 +46,4 @@ At the bottom it counts the words of the page (or of the selection) and, when th
 
 `F1` opens Help: this documentation, the keyboard shortcuts, the logs and **About**. `Ctrl+,` opens [Preferences](../workspaces/preferences.md), with a tab for the app and one for the workspace.
 
-On a phone the sidebars and the menu fold into one drawer; see [The Android app](../the-app/android.md).
+On a phone the page list has a button of its own and everything else is in one menu; see [The Android app](../the-app/android.md).

@@ -69,7 +69,7 @@ Build facts that cost time to learn: the default Java on the build machine may b
 so the config is `capacitor.config.json` (delete any stray `.ts` copy: Syncthing may bring it back). The repo lives inside a
 Syncthing folder: `node_modules` and `android/app/build` should be in the ignore list.
 
-Open the app with the URL hash `#dev` (the "Developer check page" button on the first screen) to get the old M0/M2 check page:
+Open the app with the URL hash `#dev` (or tap the title of the first screen, the one that asks for access to files, seven times) to get the old M0/M2 check page:
 the editor on a real folder plus the "Service check (M2)" panel that times opening, indexing, search and snapshot restore.
 
 ## 3. What exists now (map)

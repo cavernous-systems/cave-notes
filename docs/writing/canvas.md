@@ -91,7 +91,7 @@ Edges leave from the middle of a side of a card.
 
 ## The sidebar
 
-With a canvas open, the right sidebar's first tab is **Objects** (instead of Outline; on a phone, the drawer's tab says Objects too).
+With a canvas open, the right sidebar's first tab is **Objects** (instead of Outline; on a phone, **Objects** is in the More menu, ⋮).
 
 **The list** shows everything on the canvas, a group first and the cards inside it beneath it, then the arrows. Click one to select it on the canvas (the canvas scrolls to it if it is out of sight); **Shift**- or **Ctrl**-click selects several. What is selected on the canvas is highlighted in the list.
 

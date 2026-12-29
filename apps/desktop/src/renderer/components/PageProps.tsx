@@ -60,7 +60,7 @@ export function PagePropsDialog({ ctl, path }: { ctl: Controller; path: string }
   const nameBox = useRef<HTMLInputElement>(null);
   useEffect(() => {
     void ctl.ensureFacetKeys();
-    nameBox.current?.focus();
+    if (!ctl.caps.softKeyboard) nameBox.current?.focus(); // (on a phone it would bring the keyboard up over the list)
   }, []);
   const list = ctl.current.value?.path === path ? ctl.pageProperties() : [];
   const keys = ctl.facetKeys.value;

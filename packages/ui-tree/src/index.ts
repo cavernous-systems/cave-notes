@@ -293,6 +293,13 @@ export class TreeModel {
    */
   async refresh(parents: Array<string | null>): Promise<void> {
     const unique = [...new Set(parents.map((p) => this.key(p)))];
+    // A page shown without sub-pages has no list of them to read again; that it has one now is known from the list it is in itself.
+    for (const k of [...unique]) {
+      const node = k === ROOT ? undefined : this.nodes.get(k);
+      if (!node || node.hasChildren || this.children.has(k)) continue;
+      const above = this.key(this.parentPath(k));
+      if (!unique.includes(above)) unique.push(above);
+    }
     for (const k of unique) {
       if (!this.children.has(k)) continue;
       const parent = k === ROOT ? null : k;

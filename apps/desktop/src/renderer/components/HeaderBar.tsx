@@ -3,9 +3,10 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Controller } from '../controller';
 import { Icon } from './icons';
-import { narrow, drawerPane } from '../layout';
+import { narrow } from '../layout';
 import { FloatingMenu, MenuItem, Popover } from './Overlays';
 import { pageTitleOf } from '../paths';
+import { PhoneButtons } from './PhoneMenu';
 import { PhoneTabCount, TabBar } from './TabBar';
 
 const ws0 = (ctl: Controller): string => ctl.workspace.value?.root ?? '';
@@ -24,7 +25,7 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
   const [pres, setPres] = useState(false);
   const root = ws0(ctl);
   const asked = ctl.pluginsMenu.value;
-  useEffect(() => { if (asked !== null) setPlug(true); }, [asked]);
+  useEffect(() => { if (asked !== null && !(narrow.value && ctl.workspace.value && !ctl.activeSingle.value)) setPlug(true); }, [asked]);
   const shut = (): void => { setPlug(false); ctl.pluginsMenu.value = null; };
   useEffect(() => {
     void ctl.refreshPlugins();
@@ -33,7 +34,7 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
   const ws = ctl.workspace.value;
   const single = ctl.activeSingle.value;
   const close = (): void => setMenu(false);
-  // a narrow window has one drawer for the pages, the outline, the links and the menu (a single page has no drawer)
+  // a narrow window has one drawer in place of the sidebars, and one menu for the buttons there is no room for (a single page has no drawer)
   const drawer = narrow.value && !!ws && !single;
   const run = (fn: () => void) => (): void => {
     close();
@@ -55,14 +56,15 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
             {hist && <HistoryMenu ctl={ctl} dir={hist.dir} x={hist.x} y={hist.y} onClose={() => setHist(null)} />}
           </div>
           )}
-          {ws && !single && (
-            <>
-              {!drawer && (
-                <button class={`icon-button ${s.showLeft ? 'active' : ''}`} title={drawer ? 'Pages, outline, links and menu' : 'Pages (F9)'} aria-label={drawer ? 'Open the menu' : 'Toggle page sidebar'} aria-pressed={s.showLeft} onClick={() => { if (drawer && !s.showLeft) drawerPane.value = 'pages'; ctl.toggleLeft(); }}>
-                  <Icon name={drawer ? 'menu' : 'sidebar-left'} />
-                </button>
-              )}
-            </>
+          {drawer && !ctl.caps.keyboardAndMouse && ctl.canGoBack.value && (
+            <button class="icon-button" title="Back to the page before" aria-label="Back" onClick={() => void ctl.stepHistory(-1)}>
+              <Icon name="chevron" class="flip" />
+            </button>
+          )}
+          {ws && !single && !drawer && (
+            <button class={`icon-button ${s.showLeft ? 'active' : ''}`} title="Pages (F9)" aria-label="Toggle page sidebar" aria-pressed={s.showLeft} onClick={() => ctl.toggleLeft()}>
+              <Icon name="sidebar-left" />
+            </button>
           )}
         </div>
 
@@ -74,7 +76,7 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
               <Icon name="sidebar-right" />
             </button>
           )}
-          {ws && ctl.slideMode.value && <div class="menu-anchor">
+          {ws && !drawer && ctl.slideMode.value && <div class="menu-anchor">
             <button class={`icon-button ${pres ? 'active' : ''}`} title={ctl.slideMode.value === 'page' ? 'Present this page as slides' : 'Present the slides of this page (its ::: slide blocks)'} aria-label="Present" aria-haspopup="menu" aria-expanded={pres} onClick={() => setPres(!pres)}>
               <Icon name="presentation" />
             </button>
@@ -85,10 +87,10 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
               {ctl.caps.exportDocuments && <MenuItem icon="file-code" label="Export as HTML…" onClick={() => { setPres(false); void ctl.exportPresentation('html'); }} />}
             </Popover>
           </div>}
-          {ws && <button class="icon-button" title="History: undo, redo, automations and recent messages" aria-label="History" onClick={() => ctl.openActivity()}>
+          {ws && !drawer && <button class="icon-button" title="History: undo, redo, automations and recent messages" aria-label="History" onClick={() => ctl.openActivity()}>
             <Icon name="history" />
           </button>}
-          <div class="menu-anchor">
+          {!drawer && (ws || !narrow.value) && <div class="menu-anchor">
             <button class={`icon-button ${plug ? 'active' : ''}`} title="Plugins and automations" aria-label="Plugins" aria-haspopup="menu" aria-expanded={plug} onClick={() => { if (!plug) { void ctl.refreshPlugins(); setPlug(true); } else shut(); }}>
               <Icon name="zap" />
               {ctl.waitingCount() > 0 && <span class="dot" aria-hidden="true" />}
@@ -96,13 +98,9 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
             <Popover open={plug} onClose={shut}>
               <PluginsMenu ctl={ctl} close={shut} />
             </Popover>
-          </div>
-          {narrow.value && <PhoneTabCount ctl={ctl} />}
-          {drawer && (
-            <button class={`icon-button ${s.showLeft ? 'active' : ''}`} title="Pages, outline, links and menu" aria-label="Open the menu" aria-pressed={s.showLeft} onClick={() => { if (!s.showLeft) drawerPane.value = 'pages'; ctl.toggleLeft(); }}>
-              <Icon name="menu" />
-            </button>
-          )}
+          </div>}
+          {narrow.value && !drawer && ctl.tabs.value.length > 0 && <PhoneTabCount ctl={ctl} />}
+          {drawer && <PhoneButtons ctl={ctl} />}
           {!drawer && <div class="menu-anchor">
             <button class={`icon-button ${menu ? 'active' : ''}`} title="Main menu" aria-label="Main menu" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
               <Icon name="menu" />
@@ -117,7 +115,7 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
   );
 }
 
-/** The entries of the main menu: in the pop-up of the header bar, and as a pane of the drawer in a narrow window. */
+/** The entries of the main menu (in a narrow window with a workspace open, PhoneButtons has a menu of its own). */
 export function MainMenuItems({ ctl, run }: { ctl: Controller; run: (fn: () => void) => () => void }): JSX.Element {
   const ws = ctl.workspace.value;
   const single = ctl.activeSingle.value;

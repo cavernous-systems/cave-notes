@@ -6,11 +6,14 @@ import type { createPluginFs } from './pluginFs';
 
 type Fs = ReturnType<typeof createPluginFs>;
 
-/** What differs from the desktop's starting point: a phone does not go looking through all of its storage for workspaces unasked. */
-const ANDROID_DEFAULTS: Partial<Settings> = { scanAuto: false, showLeft: false, showRight: false, deviceName: '' };
+/** What differs from the desktop's starting point: a phone does not go looking through all of its storage for workspaces unasked, and a new page goes to the top level unless another place is picked. */
+const ANDROID_DEFAULTS: Partial<Settings> = { scanAuto: false, showLeft: false, showRight: false, deviceName: '', newPageDefault: 'top' };
+
+/** A first run: nobody has answered the setup screen yet. (Settings that have anything in them count as set up already, and these do.) */
+const FIRST_RUN: Partial<Settings> = { ...ANDROID_DEFAULTS, setupDone: false };
 
 export class AndroidSettings {
-  private value: Settings = normalizeSettings({ ...ANDROID_DEFAULTS });
+  private value: Settings = normalizeSettings({ ...FIRST_RUN });
   private timer: ReturnType<typeof setTimeout> | null = null;
   private saving: Promise<void> = Promise.resolve();
 
@@ -23,9 +26,10 @@ export class AndroidSettings {
   async load(): Promise<void> {
     try {
       const raw = JSON.parse((await this.fs.readFile(this.file, 'utf8')) as string) as Partial<Settings>;
-      this.value = normalizeSettings({ ...ANDROID_DEFAULTS, ...raw });
+      // the page list starts closed: it would lie over the page that is opened again
+      this.value = { ...normalizeSettings({ ...ANDROID_DEFAULTS, ...raw }), showLeft: false };
     } catch {
-      this.value = normalizeSettings({ ...ANDROID_DEFAULTS });
+      this.value = normalizeSettings({ ...FIRST_RUN });
     }
   }
 

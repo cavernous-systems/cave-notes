@@ -153,6 +153,17 @@ describe('TreeModel', () => {
     expect(m.expanded.has('Theology/Soteriology.md')).toBe(false);
   });
 
+  it('refresh shows the first sub-page of a page that had none', async () => {
+    const f = fake(SAMPLE);
+    const m = new TreeModel({ load: f.load });
+    await m.init();
+    f.set('Notes.md', ['First']);
+    await m.refresh(['Notes.md']);
+    expect(m.rows.find((r) => r.path === 'Notes.md')?.hasChildren).toBe(true);
+    await m.expand('Notes.md');
+    expect(paths(m)).toContain('Notes/First.md');
+  });
+
   it('refresh ignores parents that were never loaded', async () => {
     const f = fake(SAMPLE);
     const m = new TreeModel({ load: f.load });

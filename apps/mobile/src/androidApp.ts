@@ -14,9 +14,10 @@ import { sha256Hex, unpackZip } from '@cave-notes/service/webZip';
 import { AndroidUpdater } from './androidUpdate';
 import { CaveFs, pluginBusy } from './caveFs';
 import { withTimeout } from './timeout';
-import { chooseFolder } from './folderPicker';
+import { chooseFolder, DOCUMENTS, folderNameProblem } from './folderPicker';
 import { limitFs } from './limitFs';
 import { PhoneLog } from './phoneLog';
+import { PhoneTrash } from './phoneTrash';
 import { createPluginFs } from './pluginFs';
 
 /** What this app can do today. Flags go to true as the matching feature is built (see apps/mobile/PLAN.md). */
@@ -237,6 +238,7 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
   });
   // about once a day, a little after the app starts (so that starting stays quick)
   setTimeout(() => void updater.maybeCheck(settings.get().setupDone ? settings.get().updateMode : 'off').catch(() => undefined), 20000);
+  const trash = new PhoneTrash(fs, `${paths.files}/trash`);
   const base: Partial<MainApi> = {
     async updateStatus() {
       return updater.status();
@@ -258,9 +260,18 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
     },
     async approvePlugin() {}, // (there is nothing to approve: no scripts and no programs)
     async chooseWorkspace() {
-      const picked = await chooseFolder(settings.get().lastWorkspace, 'Open a folder as a workspace');
+      const picked = await chooseFolder(settings.get().lastWorkspace, 'Choose the folder with your notes');
       plog.line('INFO', 'open', picked ? `folder chosen: ${picked}` : 'folder picker closed without a choice');
       return picked;
+    },
+    async newNotebook(name) {
+      const problem = folderNameProblem(name);
+      if (problem) throw new Error(problem);
+      const dir = `${DOCUMENTS}/${name}`;
+      if (await fs.stat(dir).then(() => true, () => false)) return null;
+      await fs.mkdir(dir, { recursive: true });
+      plog.line('INFO', 'open', `new notebook: ${dir}`);
+      return dir;
     },
     async getSettings() {
       return settings.get();
@@ -319,15 +330,18 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
       const s = settings.get();
       return ignoredWorkspaces(roots, s.scanFolders, s.scanIgnore);
     },
+    // the system has no trash for these folders, so what is deleted is kept in the app's own folder, from where it can be put back
     async trash(absPaths) {
-      // the system has no trash for these folders, so keep what is deleted in the app's own folder for a while
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      for (const p of absPaths) {
-        const dest = `${paths.files}/trash/${stamp}/${p.replace(/^.*\//, '')}`;
-        await fs.mkdir(dest.replace(/\/[^/]*$/, ''), { recursive: true });
-        await fs.cp(p, dest, { recursive: true });
-        await fs.rm(p, { recursive: true, force: true });
-      }
+      await trash.put(absPaths);
+    },
+    async restoreTrash(absPaths) {
+      return trash.restorePaths(absPaths);
+    },
+    async listTrash(root) {
+      return trash.list(root);
+    },
+    async restoreTrashItem(id, root) {
+      return trash.restore(id, root);
     },
     async setTitle(title) {
       document.title = title;
@@ -392,9 +406,9 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
     },
     async forgetScriptApprovals() {},
     // the window asks these at start (and custom CSS every few seconds): the plain answers for a phone, where there is no
-    // safe mode, no trash the app can put back from, no custom CSS files and no background automations to report on
+    // safe mode, no custom CSS files and no background automations to report on
     async bootInfo() {
-      return { safeMode: false, canRestoreTrash: false };
+      return { safeMode: false, canRestoreTrash: true };
     },
     async rendererReady() {},
     async customCss() {

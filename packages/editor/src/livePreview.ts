@@ -33,6 +33,12 @@ export interface LivePreviewOptions {
  */
 export const fullRender = Facet.define<boolean, boolean>({ combine: (v) => v.some(Boolean) });
 
+/**
+ * True on a touch screen: the checkbox of a task stays a checkbox while its text is being edited (there is no hovering or
+ * arrow key to get out of the line with, only a line of code where the box was). Its `- [ ]` shows with the cursor in it.
+ */
+export const touchTasks = Facet.define<boolean, boolean>({ combine: (v) => v.some(Boolean) });
+
 /** Re-run decorations after external data (link statuses) changed. */
 export const refreshPreview = StateEffect.define<null>();
 
@@ -229,6 +235,10 @@ export function computeDecorations(
     const n = doc.lineAt(pos).number;
     return sel.some((r) => doc.lineAt(r.from).number <= n && doc.lineAt(r.to).number >= n);
   };
+  const keepTasks = state.facet(touchTasks);
+  /** Whether the raw marker of a list item shows: on the line being edited, but for a task on a touch screen only in the marker itself. */
+  const rawMarker = (from: number, task: SyntaxNode | null | undefined): boolean =>
+    activeLine(from) && !(keepTasks && task && !sel.some((r) => r.from <= task.to && r.to >= doc.lineAt(from).from));
   /** The lines an item has laid out (see decorateListItem). */
   const itemLines = new Set<number>();
   const add = (d: Decoration, from: number, to?: number): void => {
@@ -369,7 +379,7 @@ export function computeDecorations(
             // Every other state of a marker is covered by the "cm-list-prefix cm-list-mark" box that decorateListItem draws
             // (a second mark over part of the same text would split that box in two, and each half would take the minimum width).
             const parent = node.parent?.parent?.name;
-            if (parent === 'BulletList' && !activeLine(from)) {
+            if (parent === 'BulletList' && !rawMarker(from, node.parent?.getChild('Task')?.getChild('TaskMarker'))) {
               // a task item is drawn with its checkbox alone: no bullet in front of it
               if (node.parent?.getChild('Task')) hide(from, to);
               else add(Decoration.replace({ widget: new BulletWidget(bulletGlyph(node.parent!)) }), from, to);
@@ -379,7 +389,7 @@ export function computeDecorations(
           case 'TaskMarker': {
             const checked = /\[[xX]\]/.test(doc.sliceString(from, to));
             if (checked) add(line('cm-task-done'), doc.lineAt(from).from);
-            if (!activeLine(from)) add(Decoration.replace({ widget: new CheckboxWidget(checked, from) }), from, to);
+            if (!rawMarker(from, node)) add(Decoration.replace({ widget: new CheckboxWidget(checked, from) }), from, to);
             return;
           }
           case 'StrongEmphasis':
@@ -621,7 +631,7 @@ export function computeDecorations(
       return e;
     };
     const wMarker = w - (task ? 1.5 : 0);
-    if (activeLine(first.from)) {
+    if (rawMarker(first.from, task)) {
       // raw text on the line being edited: one box over "- [ ] " keeps the text where it is
       add(mark('cm-list-prefix cm-list-mark', { style: `min-width:${em(w)}` }), markNode.from, spacesAfter((task ?? markNode).to));
     } else {

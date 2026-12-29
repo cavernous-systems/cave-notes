@@ -1606,6 +1606,16 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
       }
       return canRestoreTrash() ? restoreFromTrash(absPaths) : [];
     },
+    async newNotebook() {
+      return null;
+    },
+    // the computer has a trash of its own to look in
+    async listTrash() {
+      return [];
+    },
+    async restoreTrashItem() {
+      return [];
+    },
     async setTitle(title) {
       w?.setTitle(title ? `${title} — Cave Notes` : 'Cave Notes');
     },

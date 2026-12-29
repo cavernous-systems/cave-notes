@@ -130,7 +130,7 @@ The right sidebar then has two tabs for the view:
 - **Preview** shows the chosen record: its title and where it is, **Open** and an open-in-a-new-tab button, every property (change them here as in the view), and the text of its page, read-only. Click a link in the text to follow it. Choose another record and the pane follows, so you can go down a table reading each page without leaving it.
 - **Find** searches every record of the view, not just those on screen: all the pages of a paged view, all the groups, whatever the **Filter rows** box shows. Words are looked for in the pages' text, titles and property values. Filters work too, the same as in search: `status:done` narrows to the view's records that have that status. Results are listed in the view's order with the matching words picked out. Click one to choose it: the view turns to the page where it is and scrolls to it, and Preview shows it. Double-click a result to open its page. Find never changes the view's own filter.
 
-In a [view file](#view-files) the sidebar has only these two tabs, as a view has no headings or links of its own. On a page with views, Preview and Find are beside Outline and Links. They're about the view you last clicked in (or the first one on the page), and Find names it at the top. On a phone they're tabs of the drawer.
+In a [view file](#view-files) the sidebar has only these two tabs, as a view has no headings or links of its own. On a page with views, Preview and Find are beside Outline and Links. They're about the view you last clicked in (or the first one on the page), and Find names it at the top. On a phone they're in the More menu (⋮).
 
 ### Importing a CSV file
 

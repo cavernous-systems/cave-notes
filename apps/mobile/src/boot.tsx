@@ -5,10 +5,10 @@ import { render } from 'preact';
 import '../../desktop/src/renderer/styles/adwaita.css';
 import { App } from '../../desktop/src/renderer/components/App';
 import { Controller } from '../../desktop/src/renderer/controller';
-import { narrow } from '../../desktop/src/renderer/layout';
 import { lookupSynonyms } from '../../desktop/src/renderer/thesaurus';
 import './mobile.css';
 import { createAndroidDeps } from './androidApp';
+import { goBack } from './back';
 import { CaveFs } from './caveFs';
 import { startSpike } from './spike';
 
@@ -26,13 +26,15 @@ function showGate(): Promise<void> {
     root.innerHTML = `
       <div class="cave-gate">
         <h1>Cave Notes</h1>
-        <p>Your notes are ordinary files in a folder on this phone (the same folder Syncthing keeps in step with your other computers).
-        To read and save them, Cave Notes needs the “All files access” permission.</p>
+        <p>Your notes are kept as ordinary files on this phone, so they stay yours. Cave Notes needs your permission to read and save them.</p>
+        <p>Tap the button, turn on the switch for Cave Notes, then come back here.</p>
         <button id="gate-grant">Allow access to files</button>
-        <button id="gate-dev" class="quiet">Developer check page</button>
       </div>`;
     (document.getElementById('gate-grant') as HTMLElement).onclick = () => void CaveFs.requestAccess();
-    (document.getElementById('gate-dev') as HTMLElement).onclick = () => {
+    // the developer check page (see PLAN.md) is for testing a phone's file access: seven taps on the title, so nobody ends up there by mistake
+    let taps = 0;
+    (root.querySelector('.cave-gate h1') as HTMLElement).onclick = () => {
+      if (++taps < 7) return;
       location.hash = '#dev';
       location.reload();
     };
@@ -82,10 +84,7 @@ async function start(): Promise<void> {
   void ctl.init();
   // the Back button: close what is open first, then step back through the pages, and only then leave the app
   void CapApp.addListener('backButton', () => {
-    if (ctl.dialog.value) ctl.closeDialog();
-    else if (narrow.value && ctl.settings.value.showLeft) ctl.toggleLeft();
-    else if (ctl.canGoBack.value) void ctl.stepHistory(-1);
-    else void CapApp.minimizeApp();
+    if (!goBack(ctl)) void CapApp.minimizeApp();
   });
 }
 

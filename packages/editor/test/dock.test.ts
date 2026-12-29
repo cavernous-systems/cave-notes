@@ -36,16 +36,25 @@ suite('the docked (touch) toolbar', () => {
     const menu = document.querySelector('.cm-format-menu.cm-format-dock')!;
     expect(menu.querySelectorAll(':scope > .cm-format-row')).toHaveLength(1);
     const launchers = [...menu.querySelectorAll<HTMLElement>('.cm-dock-launch')];
-    expect(launchers.map((b) => b.getAttribute('aria-label'))).toEqual(['Format', 'Blocks', 'Lists', 'Insert', 'Select']);
+    expect(launchers.map((b) => b.getAttribute('aria-label'))).toEqual(['Undo', 'Format', 'Blocks', 'Lists', 'Insert', 'Select']);
     const panel = (name: string): HTMLElement => menu.querySelector<HTMLElement>(`.cm-dock-panel[aria-label="${name}"]`)!;
     expect(panel('Format').style.display).toBe('none');
-    launchers[0]!.click();
+    launchers[1]!.click();
     expect(panel('Format').style.display).toBe('');
     expect(panel('Format').querySelector('[data-format="bold"]')).not.toBeNull();
     expect(panel('Format').querySelector('[data-format="comment"]')).not.toBeNull();
-    launchers[2]!.click();
+    launchers[3]!.click();
     expect(panel('Format').style.display).toBe('none');
     expect(panel('Lists').querySelector('[data-format="indent"]')).not.toBeNull();
+    closeFormatMenu();
+  });
+
+  it('takes back the last change with one tap on Undo', () => {
+    const ed = make('Some text here');
+    ed.view.dispatch({ changes: { from: 0, to: 4, insert: 'Any' }, userEvent: 'input' });
+    showFormatMenu(ed.view, 0, 0, undefined, undefined, { dock: true });
+    document.querySelector<HTMLElement>('.cm-dock-launch[aria-label="Undo"]')!.click();
+    expect(ed.text()).toBe('Some text here');
     closeFormatMenu();
   });
 

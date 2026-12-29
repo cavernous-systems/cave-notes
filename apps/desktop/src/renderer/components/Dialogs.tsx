@@ -1,3 +1,4 @@
+import { keyHints } from '../layout';
 import { Fragment, type ComponentChildren, type JSX } from 'preact';
 import { frameObserver } from '@cave-notes/editor';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -140,6 +141,8 @@ function PromptDialog({ ctl, d }: { ctl: Controller; d: Extract<DialogSpec, { ki
     input.current?.focus();
     input.current?.select();
   }, []);
+  // another place was picked: the same dialog for that place (what was typed stays), with the templates on offer there
+  useEffect(() => setChoice(d.select?.value ?? ''), [d]);
   const submit = async (): Promise<void> => {
     if (busy) return;
     setBusy(true);
@@ -171,6 +174,14 @@ function PromptDialog({ ctl, d }: { ctl: Controller; d: Extract<DialogSpec, { ki
           }}
         />
       </label>
+      {d.where && d.where.options.length > 1 && (
+        <label class="field">
+          <span>Where</span>
+          <select value={d.where.value} onChange={(e) => d.where!.pick((e.currentTarget as HTMLSelectElement).value)}>
+            {d.where.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </label>
+      )}
       {d.select && (
         <label class="field">
           <span>{d.select.label}</span>
@@ -476,8 +487,12 @@ function FolderList({ title, empty, folders, onAdd, onRemove }: { title: string;
 }
 
 
+/** What the app runs on, for texts that name it. */
+const device = (): string => (keyHints.value ? 'computer' : 'phone');
+
 /** How a window starts when a workspace is opened fresh or pulled into a window of its own: the sidebars and (where there are windows) the size. */
-function WindowDefaultsEditor({ ctl, value, onChange, own }: { ctl: Controller; value: WindowDefaults | null | undefined; onChange: (next: WindowDefaults | null) => void; own: boolean }): JSX.Element {
+function WindowDefaultsEditor({ ctl, value, onChange, own }: { ctl: Controller; value: WindowDefaults | null | undefined; onChange: (next: WindowDefaults | null) => void; own: boolean }): JSX.Element | null {
+  if (!ctl.caps.windows) return null; // (a phone has no windows, and no sidebars to start open)
   const v = value ?? {};
   const set = (patch: Partial<WindowDefaults>): void => {
     const next: WindowDefaults = { ...v, ...patch };
@@ -506,15 +521,12 @@ function WindowDefaultsEditor({ ctl, value, onChange, own }: { ctl: Controller; 
       <p class="pref-hint">How the window starts when this is opened fresh, or pulled into a window of its own for the first time. It never changes a window that is brought back from last time, which keeps its own sidebars and size.</p>
       {side('left', 'Page sidebar')}
       {side('right', 'Outline sidebar')}
-      {ctl.caps.windows && (
         <div class="pref-row window-sizes">
           {num('width', 'Width')}
           {num('height', 'Height')}
           <button class="pill-button small" onClick={() => set({ width: Math.round(window.outerWidth), height: Math.round(window.outerHeight) })}>Use this window’s size</button>
           <button class="pill-button small" disabled={!value} onClick={() => onChange(null)}>Reset</button>
         </div>
-      )}
-      {!ctl.caps.windows && <button class="pill-button small" disabled={!value} onClick={() => onChange(null)}>Reset</button>}
     </>
   );
 }
@@ -627,7 +639,7 @@ function IgnoreFilesPage({ ctl }: { ctl: Controller }): JSX.Element {
     <section class="ignore-files">
       <h3>Ignore files</h3>
       <p class="pref-hint">
-        A <code>.caveignore</code> tells Cave Notes to pretend that some files, folders or workspaces are not there. There can be one for the whole computer (kept in the app’s config folder), one at the top of a workspace, and one in any folder, inside or outside a workspace. They are all listed here. Changes take effect at once.
+        A <code>.caveignore</code> tells Cave Notes to pretend that some files, folders or workspaces are not there. There can be one for the whole {device()} (kept in the app’s config folder), one at the top of a workspace, and one in any folder, inside or outside a workspace. They are all listed here. Changes take effect at once.
       </p>
       {files === null ? (
         <p class="pref-hint">Looking for .caveignore files…</p>
@@ -799,7 +811,7 @@ function PluginSettingsBody({ ctl, plugin }: { ctl: Controller; plugin: Installe
         );
       })}
       {error?.name === null && <p class="field-error" role="alert">{error.text}</p>}
-      <p class="pref-hint">{plugin.where === 'app' ? 'These settings are for every workspace on this computer.' : 'These settings are kept in this workspace, so they follow your notes to other computers.'}</p>
+      <p class="pref-hint">{plugin.where === 'app' ? `These settings are for every workspace on this ${device()}.` : 'These settings are kept in this workspace, so they follow your notes to other computers.'}</p>
       <div class="dialog-actions start">
         <button type="button" class="pill-button" disabled={!changed} onClick={() => void save(null, null)}>Reset to Defaults</button>
       </div>
@@ -826,7 +838,7 @@ function DictionaryEditor({ ctl }: { ctl: Controller }): JSX.Element {
       </div>
       {words.length > 8 && <input type="search" class="dict-find" value={find} placeholder="Search the dictionary" aria-label="Search the dictionary" spellcheck={false} onInput={(e) => setFind((e.currentTarget as HTMLInputElement).value)} />}
       {words.length === 0 ? (
-        <span class="pref-hint">No words yet. Right-click a misspelt word in a page and choose Add to Dictionary, or add words here.</span>
+        <span class="pref-hint">{keyHints.value ? 'No words yet. Right-click a misspelt word in a page and choose Add to Dictionary, or add words here.' : 'No words yet.'}</span>
       ) : (
         <>
           <ul class="dict-list" aria-label="Dictionary words">
@@ -846,6 +858,7 @@ function DictionaryEditor({ ctl }: { ctl: Controller }): JSX.Element {
 }
 
 function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app' | 'workspace'; page?: string }): JSX.Element {
+  const phone = ctl.caps.softKeyboard;
   const s = ctl.settings.value;
   const ws = ctl.workspace.value;
   const [tab, setTab] = useState<'app' | 'workspace'>(first === 'workspace' && ws ? 'workspace' : 'app');
@@ -919,21 +932,21 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
         <section>
           <h3>Spelling</h3>
           <Switch label="Fix accidental double capitals" hint="A word typed as THis becomes This when you end it. A word like HIs is left alone, because it may be an abbreviation with an s (PCs, IDs). Undo straight afterwards brings back what you typed." checked={s.fixCapitals} onChange={(v) => ctl.setPreferences({ fixCapitals: v })} />
-          <Switch label="Check spelling" hint="Misspelt words are underlined in the editor. Right-click one for corrections, or to add it to your dictionary." checked={s.spellcheck} onChange={(v) => ctl.setPreferences({ spellcheck: v })} />
-          <Switch label="Suggest synonyms" hint="Right-click a single word for other words to put in its place. Articles, prepositions and the like are skipped, and so are words in code and links." checked={s.synonyms} onChange={(v) => ctl.setPreferences({ synonyms: v })} />
+          <Switch label="Check spelling" hint={phone ? 'Misspelt words are underlined in the editor.' : 'Misspelt words are underlined in the editor. Right-click one for corrections, or to add it to your dictionary.'} checked={s.spellcheck} onChange={(v) => ctl.setPreferences({ spellcheck: v })} />
+          {!phone && <Switch label="Suggest synonyms" hint="Right-click a single word for other words to put in its place. Articles, prepositions and the like are skipped, and so are words in code and links." checked={s.synonyms} onChange={(v) => ctl.setPreferences({ synonyms: v })} />}
           <DictionaryEditor ctl={ctl} />
         </section>
         <section>
           <h3>Lists</h3>
-          <p class="pref-hint">A hierarchical list uses a different marker at each level. Right-click in a list to make it hierarchical.</p>
-          <Switch label="Nested items take the style of their level" hint="When you indent or outdent an item (Tab, Shift+Tab) its marker changes to the one for its new level. Otherwise only lists you made hierarchical do." checked={s.hierarchicalLists} onChange={(v) => ctl.setPreferences({ hierarchicalLists: v })} />
+          <p class="pref-hint">A hierarchical list uses a different marker at each level.{phone ? '' : ' Right-click in a list to make it hierarchical.'}</p>
+          <Switch label="Nested items take the style of their level" hint="When you indent or outdent an item its marker changes to the one for its new level. Otherwise only lists you made hierarchical do." checked={s.hierarchicalLists} onChange={(v) => ctl.setPreferences({ hierarchicalLists: v })} />
           <ListStyleField label="Numbered list levels" hint="Separate with commas. Choose from 1. a. A. i. I. (or 1) a) …). Levels past the last repeat the list." value={s.orderedListStyles.join(', ')} onCommit={(t) => ctl.setPreferences({ orderedListStyles: t.split(/[,\s]+/).filter(Boolean) })} />
           <ListStyleField label="Bullet levels" hint="One symbol per level, separated by commas or spaces, for example • ◦ ▪" value={s.bulletGlyphs.join(', ')} onCommit={(t) => ctl.setPreferences({ bulletGlyphs: t.split(/[,\s]+/).filter(Boolean) })} />
         </section>
         <section>
           <h3>Code and plain text</h3>
-          <Switch label="Wrap long lines" hint="In code blocks and plain-text files. Off, long lines scroll sideways. Alt+Z switches it." checked={s.wrapCode} onChange={(v) => ctl.setPreferences({ wrapCode: v })} />
-          <Switch label="Wrap long lines of Markdown source" hint="When a page is shown as its Markdown source (the button at the top left of the page). Alt+Z switches it while the source is shown." checked={s.wrapSource} onChange={(v) => ctl.setPreferences({ wrapSource: v })} />
+          <Switch label="Wrap long lines" hint={`In code blocks and plain-text files. Off, long lines scroll sideways.${phone ? '' : ' Alt+Z switches it.'}`} checked={s.wrapCode} onChange={(v) => ctl.setPreferences({ wrapCode: v })} />
+          <Switch label="Wrap long lines of Markdown source" hint={phone ? 'When a page is shown as Markdown (in the More menu, under More for this page).' : 'When a page is shown as its Markdown source (the button at the top left of the page). Alt+Z switches it while the source is shown.'} checked={s.wrapSource} onChange={(v) => ctl.setPreferences({ wrapSource: v })} />
         </section>
         </>
       ),
@@ -958,7 +971,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
         </section>
         <section>
           <h3>New pages</h3>
-          <p class="pref-hint">The “+” button and Ctrl+N put a new page…</p>
+          <p class="pref-hint">{phone ? 'The + button suggests this place for a new page:' : 'The “+” button and Ctrl+N put a new page…'}</p>
           <div class="pref-choices" role="radiogroup" aria-label="Where new pages go">
             {NEW_PAGE_CHOICES.map((c) => (
               <label key={c.value} class={`pref-choice ${s.newPageDefault === c.value ? 'on' : ''}`}>
@@ -968,7 +981,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
               </label>
             ))}
           </div>
-          <p class="pref-hint">The arrow next to “+” offers all three whenever you want a different one.</p>
+          <p class="pref-hint">{phone ? 'You can pick another place each time.' : 'The arrow next to “+” offers all three whenever you want a different one.'}</p>
         </section>
         <section>
           <h3>Page tree</h3>
@@ -1004,14 +1017,14 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
           <h3>Outline</h3>
           <Switch label="Show numbered lists" hint="List the items of numbered lists in the outline sidebar, under their heading, in a lighter colour." checked={s.outlineOrderedLists} onChange={(v) => ctl.setPreferences({ outlineOrderedLists: v })} />
         </section>
-        <section>
+        {!phone && <section>
           <h3>Files dragged in from outside</h3>
           <p class="pref-hint">Dropping files from your file manager onto the page tree or the sub-page bar…</p>
           <label class="pref-row"><span class="pref-label">Files on the same drive</span>
             <select value={s.dropAction} onChange={(e) => ctl.setPreferences({ dropAction: (e.currentTarget as HTMLSelectElement).value as 'move' | 'copy' })}><option value="move">Move them</option><option value="copy">Copy them</option></select></label>
           <label class="pref-row"><span class="pref-label">Files from another drive</span>
             <select value={s.dropActionOtherDrive} onChange={(e) => ctl.setPreferences({ dropActionOtherDrive: (e.currentTarget as HTMLSelectElement).value as 'same' | 'move' | 'copy' })}><option value="same">Same as above</option><option value="move">Move them</option><option value="copy">Copy them</option></select></label>
-        </section>
+        </section>}
         </>
       ),
     },
@@ -1053,15 +1066,15 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
           <Switch label="Open them in a new tab" hint="Otherwise the workspace you choose replaces the one in the current tab." checked={s.nestedInNewTab} disabled={!s.showNestedWorkspaces} onChange={(v) => ctl.setPreferences({ nestedInNewTab: v })} />
           <Switch label="Hide folders that have no notes from the page tree" hint="A folder of images or other files is a page of its own, shown in the tree and in the sub-page bar. Turn this on to keep such folders out of the tree; the sub-page bar still shows them." checked={s.hideBareFolders} onChange={(v) => ctl.setPreferences({ hideBareFolders: v })} />
           <Switch label="Look for workspaces now and then" hint="Cave Notes searches your folders in the background and adds the workspaces it finds to the lists you open workspaces from." checked={s.scanAuto} onChange={(v) => ctl.setPreferences({ scanAuto: v })} />
-          <Switch label="Keep all workspaces indexed" hint="Every workspace on this computer is opened quietly in the background, the one you are in first, and kept up to date. Views and relations that reach into another workspace then show what is there now. Each one uses some memory; switch this off if you have many." checked={s.indexAllWorkspaces} onChange={(v) => ctl.setPreferences({ indexAllWorkspaces: v })} />
-          <FolderList title="Folders to search" empty="Your home folder" folders={s.scanFolders} onAdd={() => void ctl.addScanFolder('scanFolders')} onRemove={(d) => ctl.removeScanFolder('scanFolders', d)} />
+          <Switch label="Keep all workspaces indexed" hint={`Every workspace on this ${device()} is opened quietly in the background, the one you are in first, and kept up to date. Views and relations that reach into another workspace then show what is there now. Each one uses some memory; switch this off if you have many.`} checked={s.indexAllWorkspaces} onChange={(v) => ctl.setPreferences({ indexAllWorkspaces: v })} />
+          <FolderList title="Folders to search" empty={phone ? 'All of the phone’s storage' : 'Your home folder'} folders={s.scanFolders} onAdd={() => void ctl.addScanFolder('scanFolders')} onRemove={(d) => ctl.removeScanFolder('scanFolders', d)} />
           <FolderList title="Folders to leave out" empty="None" folders={s.scanIgnore} onAdd={() => void ctl.addScanFolder('scanIgnore')} onRemove={(d) => ctl.removeScanFolder('scanIgnore', d)} />
           <div class="dialog-actions start">
             <button class="pill-button" onClick={() => { setScanned('Searching…'); void ctl.scanNow().then((n) => setScanned(`${n} workspace${n === 1 ? '' : 's'} found.`)); }}>Search Now</button>
             {scanned && <span class="pref-hint">{scanned}</span>}
           </div>
         </section>
-        <section>
+        {ctl.caps.windows && <section>
           <h3>Opening from outside</h3>
           <p class="pref-hint">A folder or Markdown file opened from your file manager or the command line while Cave Notes is already running opens…</p>
           <div class="pref-choices" role="radiogroup" aria-label="Where outside files and folders open">
@@ -1073,7 +1086,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
               </label>
             ))}
           </div>
-        </section>
+        </section>}
         <section>
           <h3>Settings shared between workspaces</h3>
           <label class="pref-field">
@@ -1158,7 +1171,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
           <div class="pref-row">
             <span class="pref-text">
               <span class="pref-label">Turn rules on or off</span>
-              <span class="pref-hint">Every rule of the workspace in front, with a switch for this computer.</span>
+              <span class="pref-hint">Every rule of the workspace in front, with a switch for this {device()}.</span>
             </span>
             <button type="button" class="pill-button" onClick={() => void ctl.openPlugins('automations')}>Automations…</button>
           </div>
@@ -1171,8 +1184,8 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
             <button type="button" class="pill-button" onClick={() => void ctl.forgetScriptApprovals()} title="Forgets every program, script and plugin you allowed or refused, and takes back full access given with your password. Each asks again the next time.">Forget all approvals and refusals</button>
           </div>
           <label class="pref-row">
-            <span class="pref-label">Name of this computer in rules</span>
-            <input type="text" value={s.deviceName} placeholder="the computer's own name" onChange={(e) => ctl.setPreferences({ deviceName: (e.currentTarget as HTMLInputElement).value })} />
+            <span class="pref-label">Name of this {device()} in rules</span>
+            <input type="text" value={s.deviceName} placeholder={`the ${device()}’s own name`} onChange={(e) => ctl.setPreferences({ deviceName: (e.currentTarget as HTMLInputElement).value })} />
           </label>
         </section>
         </>
@@ -1268,7 +1281,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
         </section>}
         <section>
           <h3>Settings file</h3>
-          <p class="pref-hint">Save these preferences to a file, or load them from one (to carry them to another computer). Open tabs, windows and recent folders are not included.</p>
+          <p class="pref-hint">Save these preferences to a file, or load them from one (to carry them to another device). Open tabs, windows and recent folders are not included.</p>
           <div class="dialog-actions start">
             <button class="pill-button" onClick={() => void ctl.exportSettings()}>Export…</button>
             <button class="pill-button" onClick={() => void ctl.importSettings()}>Import…</button>
@@ -1644,7 +1657,7 @@ function WorkspacePrefs({ ctl, root, appTypes, initial }: { ctl: Controller; roo
           body: (
             <section>
               <h3>Who changes this workspace?</h3>
-              <p class="pref-hint">Plugins, automations and custom CSS come with a workspace when it is synced or shared. This says whether to use what others changed without asking. The answer is kept on this computer, and holds for this workspace only.</p>
+              <p class="pref-hint">Plugins, automations and custom CSS come with a workspace when it is synced or shared. This says whether to use what others changed without asking. The answer is kept on this {device()}, and holds for this workspace only.</p>
               <TrustChoice ctl={ctl} />
               <p class="pref-hint">Whatever you choose, each new program asks before it runs, and pages are always synced.</p>
             </section>
@@ -1745,7 +1758,7 @@ function HistoryDialog({ ctl, path }: { ctl: Controller; path: string }): JSX.El
   const WHY: Record<string, string> = { saved: 'Saved here', disk: 'Changed on disk', merged: 'Merged', 'conflict-copy': 'Conflict copy', discarded: 'Set aside', 'before-restore': 'Before a restore' };
   return (
     <Modal title="Page History" onClose={() => ctl.closeDialog()} wide>
-      <p class="dialog-body">Earlier versions of “{stripExt(path).split('/').pop()}” kept on this computer, outside the workspace. Restoring one is an ordinary edit you can undo.</p>
+      <p class="dialog-body">Earlier versions of “{stripExt(path).split('/').pop()}” kept on this {device()}, outside the workspace. Restoring one is an ordinary edit you can undo.</p>
       {entries === null ? null : entries.length === 0 ? (
         <p class="dialog-body">Nothing is remembered for this page yet.</p>
       ) : (
@@ -2874,7 +2887,7 @@ function ImportDialog({ ctl, what, store }: { ctl: Controller; what: 'plugin' | 
           </ul>
         )}
         {!canAdd && <p class="pref-hint">Open a workspace or a file first.</p>}
-        {canAdd && !hasWs && <p class="pref-hint">No workspace is open in this tab, so the plugin goes in the app: every workspace on this computer has it.</p>}
+        {canAdd && !hasWs && <p class="pref-hint">No workspace is open in this tab, so the plugin goes in the app: every workspace on this {device()} has it.</p>}
         {error && <p class="pref-error" role="alert">{error}</p>}
         <div class="dialog-actions">
           <button type="button" class="pill-button" onClick={() => ctl.closeDialog()}>Cancel</button>
@@ -3089,9 +3102,9 @@ function AboutBody({ ctl }: { ctl: Controller }): JSX.Element {
       <p class="about-version-line">Version <strong class="about-version-number">{version || 'unknown'}</strong></p>
       {ctl.caps.appUpdates && <UpdateRow ctl={ctl} />}
       {ctl.caps.appUpdates && !ctl.caps.windows && <ChannelChoice ctl={ctl} />}
-      <p class="dialog-body">Hierarchical notes in Markdown: every page is a plain file, pages nest inside pages, and the outline, links and search follow the structure you build. Your notes stay on your computer, in folders you can open with any other program.</p>
+      <p class="dialog-body">Hierarchical notes in Markdown: every page is a plain file, pages nest inside pages, and the outline, links and search follow the structure you build. Your notes stay on your {device()}, in folders you can open with any other program.</p>
       <h3 class="look-h">Synonyms</h3>
-      <p class="pref-hint">Right-click a single word in the editor for other words to put in its place. The suggestions come from these two word lists, with WordNet’s most common meanings first.</p>
+      <p class="pref-hint">{keyHints.value ? 'Right-click a single word in the editor for other words to put in its place. The suggestions come from these two word lists, with WordNet’s most common meanings first.' : 'On a computer, Cave Notes suggests other words for a word. The suggestions come from these two word lists.'}</p>
       <ul class="about-credits">{THESAURUS_CREDITS.map((c) => <CreditRow key={c.name} ctl={ctl} c={c} />)}</ul>
       <details class="about-notice">
         <summary>WordNet licence</summary>
@@ -3109,7 +3122,7 @@ function DocsBody({ ctl }: { ctl: Controller }): JSX.Element {
     <div class="help-docs">
       <p class="dialog-body">The documentation is a set of pages in a workspace of its own, read-only, that opens in a tab. Search it, follow its links, copy examples from it.</p>
       <p><button type="button" class="pill-button suggested" onClick={() => { ctl.dialog.value = null; void ctl.openDocumentation(); }}>Open the documentation</button> {!ctl.caps.softKeyboard && <button type="button" class="pill-button" title="Save every page of the documentation in one .zip, to upload to an AI chat when you want help" onClick={() => void ctl.saveDocsZip()}>Download as .zip…</button>}</p>
-      <p class="pref-hint">The .zip holds the same pages as plain Markdown files, in order. Upload it to an AI chat and ask your question about Cave Notes.</p>
+      {!ctl.caps.softKeyboard && <p class="pref-hint">The .zip holds the same pages as plain Markdown files, in order. Upload it to an AI chat and ask your question about Cave Notes.</p>}
       <h3 class="look-h">Pages</h3>
       <ul class="help-topics">
         {HELP_TOPICS.map(([file, title, what]) => (
@@ -3127,7 +3140,7 @@ function DocsBody({ ctl }: { ctl: Controller }): JSX.Element {
 function HelpDialog({ ctl, page }: { ctl: Controller; page: HelpPage }): JSX.Element {
   const pages: PrefsPage[] = [
     { id: 'docs', title: 'Documentation', body: <DocsBody ctl={ctl} /> },
-    { id: 'shortcuts', title: 'Keyboard shortcuts', body: <ShortcutsBody /> },
+    ...(!ctl.caps.softKeyboard ? [{ id: 'shortcuts', title: 'Keyboard shortcuts', body: <ShortcutsBody /> }] : []),
     { id: 'logs', title: 'Logs', body: <LogsBody ctl={ctl} /> },
     { id: 'about', title: 'About', body: <AboutBody ctl={ctl} /> },
   ];
@@ -3162,7 +3175,7 @@ function GlobalsDialog({ ctl, d }: { ctl: Controller; d: Extract<DialogSpec, { k
   const label = (root: string): string => root.split('/').filter(Boolean).pop() ?? root;
   return (
     <Modal title="Settings for all workspaces" wide onClose={() => void finish(false)}>
-      <p class="dialog-body">These workspaces offer settings to every workspace on this computer. Nothing applies until you choose where.</p>
+      <p class="dialog-body">These workspaces offer settings to every workspace on this {device()}. Nothing applies until you choose where.</p>
       {d.offers.map((o) => (
         <section key={o.source} class="globals-offer">
           <h3 class="look-h">{o.name}</h3>

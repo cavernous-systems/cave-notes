@@ -1,4 +1,5 @@
 import type { Extension } from '@codemirror/state';
+import { undo } from '@codemirror/commands';
 import { syntaxTree } from '@codemirror/language';
 import type { SyntaxNode } from '@lezer/common';
 import { EditorView } from '@codemirror/view';
@@ -18,7 +19,7 @@ import { annotationAt, toggleComment } from './critic';
  * Plain DOM so it works anywhere; it is styled with the host's CSS variables (see .cm-format-menu in theme.ts).
  */
 
-type IconKey = 'table' | 'grid' | 'code' | 'link' | 'quote' | 'codeblock' | 'bullets' | 'numbers' | 'tasks' | 'chevron' | 'check' | 'indent' | 'outdent' | 'selectall' | 'selecthtml' | 'copy' | 'footnote' | 'comment';
+type IconKey = 'table' | 'grid' | 'code' | 'link' | 'quote' | 'codeblock' | 'bullets' | 'numbers' | 'tasks' | 'chevron' | 'check' | 'indent' | 'outdent' | 'selectall' | 'selecthtml' | 'copy' | 'footnote' | 'comment' | 'undo';
 
 /** 16px grid, 1.5px strokes, currentColor: the same style as the app's own symbolic icons. */
 const ICON_PATHS: Record<IconKey, string> = {
@@ -40,6 +41,7 @@ const ICON_PATHS: Record<IconKey, string> = {
   // a page (folded corner) with its text, the short rule that starts the notes and a note at the foot (not a raised
   // number: that is superscript's)
   footnote: 'M3.5 1.5h6.5l2.5 2.5v10.5h-9z M5.5 4.5h3 M5.5 6.8h5 M5.5 10h2.2 M5.5 12.3h5',
+  undo: 'M4.2 6.2h5.1a3.2 3.2 0 0 1 0 6.4H6 M6.6 3.6L4 6.2l2.6 2.6',
   comment: 'M2.5 3.5h11v7h-5.2l-3.1 2.6v-2.6h-2.7z',
   outdent: 'M2.5 3.5h11 M8 7.5h5.5 M8 11.5h5.5 M5.3 6.2L2.5 8.5 5.3 10.8',
 };
@@ -545,7 +547,22 @@ export function showFormatMenu(view: EditorView, x: number, y: number, spelling?
       });
       return btn;
     };
+    // the one thing wanted most while typing, without a panel to open first
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'cm-format-btn cm-dock-launch';
+    back.setAttribute('aria-label', 'Undo');
+    const backFace = document.createElement('span');
+    backFace.className = 'cm-dock-face';
+    backFace.appendChild(svg('undo', 20));
+    const backName = document.createElement('span');
+    backName.className = 'cm-dock-name';
+    backName.textContent = 'Undo';
+    back.append(backFace, backName);
+    keepFocus(back);
+    back.addEventListener('click', () => void undo(view));
     const r = row(
+      back,
       launch('Format', { glyph: 'B' }, styles),
       launch('Blocks', { glyph: '¶' }, blocks),
       launch('Lists', { icon: 'bullets' }, lists),

@@ -97,6 +97,9 @@ export function frontmatterPairs(text: string): Array<[string, string]> {
   return out;
 }
 
+/** On a touch screen the properties card opens this (the properties as fields) instead of its YAML. */
+export const propertiesTap = Facet.define<() => void, (() => void) | null>({ combine: (v) => v[0] ?? null });
+
 class FrontmatterWidget extends WidgetType {
   constructor(readonly text: string) {
     super();
@@ -154,7 +157,9 @@ class FrontmatterWidget extends WidgetType {
     if (!pairs.length) box.textContent = 'Properties';
     wrap.addEventListener('mousedown', (e) => {
       e.preventDefault();
-      enterBlock(view, wrap);
+      const open = view.state.facet(propertiesTap);
+      if (open) open();
+      else enterBlock(view, wrap);
     });
     return wrap;
   }

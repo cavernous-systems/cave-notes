@@ -13,7 +13,7 @@ import type { FrontmatterHost } from './yamlLint';
 import { slashCompletionSource, slashExtras } from './slashMenu';
 import type { FootnoteOrphan } from './footnotes';
 import { addFrontmatter, attributeBar, hasFrontmatter } from './attributes';
-import { htmlDrawHost, viewBlockHost, type ViewBlockHost } from './blocks';
+import { htmlDrawHost, propertiesTap, viewBlockHost, type ViewBlockHost } from './blocks';
 import { tableExportHost, type TableExportHandler } from './tables';
 import { parseCanvas } from '@cave-notes/ui-canvas';
 import { canvasFlag, canvasMode, canvasTheme, canvasViewOf, type CanvasEditorHost } from './canvas';
@@ -35,7 +35,7 @@ import { indentGuide } from './indentGuide';
 import { type ListConfig, listConfig, listSupport } from './lists';
 import { listPaste } from './listPaste';
 import { type FollowableLink, linkAt } from './links';
-import { type LinkStatus, fullRender, livePreview, refreshPreview } from './livePreview';
+import { type LinkStatus, fullRender, livePreview, refreshPreview, touchTasks } from './livePreview';
 import { markdownSupport } from './markdown';
 import { extractOutline, findHeading, isHeading, type OutlineItem } from './outline';
 import { fixDoubleCapitals } from './capitals';
@@ -171,6 +171,8 @@ export interface EditorOptions {
   savedViews?: () => Array<{ label: string; template: string }>;
   /** “Make a snippet…” in the right-click menu when text is selected: the app asks for its name and keeps it. */
   onMakeSnippet?: (view: EditorView) => void;
+  /** A touch screen: checkboxes stay drawn on the line being edited, and a tap on the properties card calls `onProperties`. */
+  touch?: { onProperties: () => void };
   /** Hierarchical list styles (see ListConfig); can be changed later with setListOptions. */
   lists?: Partial<ListConfig>;
 }
@@ -472,6 +474,8 @@ export class NoteEditor {
         ...(o.linkStatus ? { linkStatus: o.linkStatus } : {}),
         ...(o.resolveAsset ? { resolveAsset: o.resolveAsset } : {}),
       }),
+      o.touch ? touchTasks.of(true) : [],
+      o.touch && !early ? propertiesTap.of(o.touch.onProperties) : [],
       toc(),
       noteTheme,
       codeScroll,

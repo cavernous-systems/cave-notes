@@ -38,6 +38,8 @@ export function sidebarFit(width: number, wantLeft: boolean, wantRight: boolean,
   return { left, right };
 }
 
-/** The panes of the one drawer a narrow window has: pages (files and search), the outline, the links, and the main menu. */
-export type DrawerPane = 'pages' | 'outline' | 'links' | 'preview' | 'find' | 'menu';
+/** What the one drawer of a narrow window can show: the pages (or the search), the outline, the links, or a view's records. */
+export type DrawerPane = 'pages' | 'outline' | 'links' | 'preview' | 'find';
+/** Whether menus name their keys (Ctrl+N, F2): not on a phone, which has none. */
+export const keyHints = signal(true);
 export const drawerPane = signal<DrawerPane>('pages');

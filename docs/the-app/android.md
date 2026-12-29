@@ -6,17 +6,40 @@ order: 5
 
 The Android app is the same notes app on a phone: your notes are the same Markdown files in a folder you choose, and everything is indexed on the phone. This page is about what is different on a small screen.
 
+## The first start
+
+1. **Allow access to files**, turn on the switch for Cave Notes, and come back.
+2. Answer the two questions about updates, or skip them.
+3. **Start a new notebook** asks for a name and makes a folder for it in the phone's *Documents*. If you have notes already (in a folder that Syncthing keeps in step, for instance), choose **Open a folder…** instead.
+
+## The screen
+
+The bar at the top has, from the left: **Back** (when there is a page to go back to), the name of the page, **Search**, **All pages** and **More** (⋮). The round **+** button makes a new page: type its name and pick **where** it goes, at the top level or inside the open page or one of the pages it is in. A new installation starts with the top level; **Preferences → Pages and files** changes the default.
+
+With no page open, the list of pages fills the screen.
+
+**More** (⋮) holds what is needed less often:
+
+- for the open page: the text size, its contents and links, a view's records, rename, move and delete. **More for this page…** has its properties, a copy, earlier versions and its Markdown
+- for the app: tabs and workspaces, history and undo, plugins, preferences and help
+
+The phone's own **Back** closes what is on top first (a menu, a dialog, the tabs, the page list), then goes back a page, and only then leaves the app.
+
+## Deleted pages
+
+A deleted page can be put back at once with **Undo** in the message at the foot of the screen. Later, open **All pages**, tap **…** and choose **Recently deleted…**: tap a page to put it back where it was, with its sub-pages. They are kept in the app's own storage on this phone, so they are gone if you uninstall the app or clear its data.
+
 ## Opening a workspace
 
 Opening a big folder takes a while the first time: the app reads the whole folder before it can show it. While it does, a small **progress dialog** with a circle says what it is doing. The circle turns on its own while the length of the wait is not known (listing the folder) and fills as the steps are done. The first time a folder is opened the app also builds its search index; you can use the pages while that goes on. The index is kept on the phone and saved when you leave the app, so later openings are quick.
 
 ## The page list
 
-The page list slides in from the side. **Collapsing idle branches** (Preferences → Pages) works differently here: the seconds count only while the list is **closed**. Open the list and the count stops; close it, and it starts again from zero. A branch that you have open and then put the list away is collapsed that many seconds later, never while you are looking at it.
+**All pages** slides the page list in from the side; tapping a page puts it away. The **…** at its top makes a canvas or a view, shows unlisted files and templates, and opens the workspace's preferences. **Collapsing idle branches** (Preferences → Pages) works differently here: the seconds count only while the list is **closed**. Open the list and the count stops; close it, and it starts again from zero. A branch that you have open and then put the list away is collapsed that many seconds later, never while you are looking at it.
 
 ## The toolbar
 
-When you are editing, a toolbar is docked above the keyboard. It is **one row**, and it scrolls sideways if it does not fit. Each button opens a panel of its kind of tools just above the row:
+When you are editing, a toolbar is docked above the keyboard. It is **one row**, and it scrolls sideways if it does not fit. **Undo** takes back the last change at once. Each of the others opens a panel of its kind of tools just above the row:
 
 | Button | Holds |
 |---|---|
@@ -52,11 +75,11 @@ Until the background look at what changed has finished, the workspace works as a
 
 ## Workspaces and tabs
 
-Open **Workspaces and tabs…** in the menu, or tap the tab counter at the top. The list at the bottom shows every workspace you have added: tap one to go to it (its tab if it is open, a new tab if not), **Add workspace…** picks another folder, and the ✕ on a row takes it off the list (the folder and its notes are left alone; add the folder again to bring it back). Several workspaces can be open at once, each in its own tab; each one keeps its own search index in memory, so on a big workspace close the tabs you are done with.
+Open **Tabs and workspaces…** in the More menu (⋮). **New tab** starts at the list of pages. The list at the bottom shows every workspace you have added: tap one to go to it (its tab if it is open, a new tab if not), **Add workspace…** picks another folder, and the ✕ on a row takes it off the list (the folder and its notes are left alone; add the folder again to bring it back). Several workspaces can be open at once, each in its own tab; each one keeps its own search index in memory, so on a big workspace close the tabs you are done with.
 
 ## Plugins
 
-The **Plugins** button (⚡) and the [Plugins window](../automation/plugins/menu.md#the-plugins-window) work as on a computer, with the plugin store and its updates. A plugin goes in every workspace on the phone, or in one workspace, from where it syncs with the notes.
+**Plugins…** in the More menu (⋮) and the [Plugins window](../automation/plugins/menu.md#the-plugins-window) work as on a computer, with the plugin store and its updates. A plugin goes in every workspace on the phone, or in one workspace, from where it syncs with the notes.
 
 A phone does not run **JavaScript** or **programs**. Plugins that need them are marked *Computers only* in the store. One that comes along in a synced workspace is marked *Works on a computer*, and says that it cannot run here when you choose it. Adding a plugin from a file and making your own copy of one need the desktop app.
 
@@ -82,3 +105,7 @@ The search index is also saved less often on a big workspace, and always when yo
 ## HTML, scripts and programs
 
 HTML in a page is drawn as on the desktop. An ```` ```html ```` block is drawn with its HTML and CSS, in a sealed frame, but **its scripts never run on the phone**: the frame says so. Script blocks and rules that run programs do not run on the phone either. See [HTML in a page](../writing/html.md).
+
+## Checkboxes and properties
+
+A checkbox stays a checkbox while you write on its line. Tapping the properties at the top of a page shows them as fields, with a tick box for a yes or no; **Edit as Text** in that window goes to the text itself.

@@ -21,7 +21,7 @@ import { htmlBlocks, shellBlocks } from './scripts';
 import { type FrameHost, hasScripts } from './views/htmlFrame';
 import { type Deps, capabilitiesOf, explain } from './bridge';
 import { accentRoles, headerColorFor } from './color';
-import { drawerPane, narrow } from './layout';
+import { drawerPane, keyHints, narrow } from './layout';
 import { isNoteName, pageTitleOf, parseNoteTypes, relativeLinkPath, stripExt } from './paths';
 import { exportDiagrams } from './diagrams/exportImages';
 
@@ -75,7 +75,7 @@ export type DialogSpec =
   | { kind: 'plugins'; tab: PluginsTab; show?: string }
   | { kind: 'arrivals' }
   | { kind: 'import'; what: ImportKind; /** a plugin of the store, already downloaded */ store?: { files: Record<string, Uint8Array>; /** (an update) where the plugin is */ where?: 'workspace' | 'app' } }
-  | { kind: 'prompt'; title: string; body?: string; label: string; value: string; confirm: string; /** an extra drop-down under the text box; its choice is the second argument of `submit` */ select?: { label: string; options: Array<{ label: string; value: string }>; value: string }; /** a tick box; whether it is ticked is the third argument of `submit` */ tick?: { label: string; value: boolean }; submit: (value: string, choice?: string, ticked?: boolean) => Promise<string | null> }
+  | { kind: 'prompt'; title: string; body?: string; label: string; value: string; confirm: string; /** an extra drop-down under the text box; its choice is the second argument of `submit` */ select?: { label: string; options: Array<{ label: string; value: string }>; value: string }; /** a drop-down of places; picking one shows the dialog again for that place */ where?: { options: Array<{ label: string; value: string }>; value: string; pick: (value: string) => void }; /** a tick box; whether it is ticked is the third argument of `submit` */ tick?: { label: string; value: boolean }; submit: (value: string, choice?: string, ticked?: boolean) => Promise<string | null> }
   | { kind: 'confirm'; title: string; body: string; details?: string[]; confirm: string; destructive?: boolean; /** a tick box; `apply` runs when the dialog is confirmed with it ticked */ check?: { label: string; apply: () => void }; resolve: (ok: boolean) => void }
   | { kind: 'plugin-ask'; plugin: PluginInfo | null; title: string; fields: PluginAsk[]; confirm: string; submit: (answers: Record<string, unknown>) => Promise<string | null>; /** the questions worked out again with the answers so far, for labels marked `live` */ refresh?: (answers: Record<string, unknown>) => Promise<PluginAsk[]> }
   | { kind: 'plan'; title: string; plan: LinkPlan; confirm: string; resolve: (ok: boolean) => void; intro?: string }
@@ -704,8 +704,10 @@ export class Controller {
     const cur = this.current.value;
     const ed = this.editorRef;
     if (!cur?.exists || !ed || !this.canShowSource(cur.path)) return;
-    if (!this.sourcePages.has(cur.path)) this.toggleSourceView();
-    if (!ed.isSource || ed.addAttributes()) return;
+    // a Markdown page shows its header as text as soon as the cursor is in it; a canvas or a view has to be shown as text first
+    const markdown = this.isMarkdownPage(cur.path);
+    if (!markdown && !this.sourcePages.has(cur.path)) this.toggleSourceView();
+    if ((!markdown && !ed.isSource) || ed.addAttributes()) return;
     const doc = ed.state.doc;
     for (let n = 2; n <= doc.lines; n++) {
       if (!/^(---|\.\.\.)\s*$/.test(doc.line(n).text)) continue;
@@ -781,6 +783,7 @@ export class Controller {
 
   constructor(private readonly deps: Deps) {
     this.caps = capabilitiesOf(deps);
+    keyHints.value = this.caps.keyboardAndMouse;
     this.session = new SearchSession<SearchResult>({
       run: (q, o) => this.ws.search(q, { limit: o.limit }),
       onChange: (st) => {
@@ -905,10 +908,45 @@ export class Controller {
       if (back.length < trash.length) this.toast(back.length === 0 ? 'The trash no longer has them, so they could not be put back. Look in your file manager’s trash.' : 'Some could not be put back; they are still in the trash.');
       else this.toast('Put back.');
       if (back.length > 0) {
+        if (this.caps.softKeyboard) await this.ws.rescan(); // nothing watches the folder on a phone
         await this.tree.refresh(this.tree.loadedParents());
         this.viewTick.value++;
         if (reopen) window.setTimeout(() => void this.openPage(reopen, { reveal: true }), 800); // the index notices the files first
       }
+    } catch (e) {
+      this.toast(explain(e));
+    }
+  }
+
+  /** The phone's list of deleted pages: the one that is picked goes back where it was. */
+  async openRecentlyDeleted(): Promise<void> {
+    const root = this.activeRoot();
+    if (!root) return;
+    try {
+      const items = await this.main.listTrash(root);
+      if (items.length === 0) {
+        this.toast('Nothing has been deleted here.');
+        return;
+      }
+      const id = await new Promise<string | null>((resolve) => {
+        this.dialog.value = {
+          kind: 'choose',
+          title: 'Recently deleted',
+          body: 'Tap a page to put it back.',
+          options: items.slice(0, 100).map((i) => ({ label: stripExt(i.name), detail: [i.folder ? `in ${i.folder}` : '', new Date(i.when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' · '), value: i.id })),
+          resolve,
+        };
+      });
+      if (!id) return;
+      const back = await this.main.restoreTrashItem(id, root);
+      if (back.length === 0) {
+        this.toast('It could not be put back: there is a page with that name now. Rename that one first.');
+        return;
+      }
+      await this.ws.rescan();
+      await this.tree.refresh([null, ...this.tree.loadedParents()]);
+      this.viewTick.value++;
+      this.toast('Put back.');
     } catch (e) {
       this.toast(explain(e));
     }
@@ -2138,6 +2176,30 @@ export class Controller {
       this.relist(root);
       await this.openFolder(root);
     }
+  }
+
+  /** A phone's first workspace without choosing a folder: only a name is asked, and the folder is made in Documents. */
+  newNotebook(): void {
+    this.dialog.value = {
+      kind: 'prompt',
+      title: 'New Notebook',
+      body: 'It is kept in the Documents folder of this phone.',
+      label: 'Name',
+      value: 'My Notes',
+      confirm: 'Create',
+      submit: async (name) => {
+        try {
+          const root = await this.main.newNotebook(name.trim());
+          if (!root) return 'There is a folder with that name already. Choose another name, or open that folder instead.';
+          this.relist(root);
+          this.closeDialog();
+          await this.openFolder(root);
+          return null;
+        } catch (e) {
+          return explain(e);
+        }
+      },
+    };
   }
 
   /** Open a folder as a workspace in a tab of its own (or go to its tab when it is already open). */
@@ -5822,7 +5884,9 @@ export class Controller {
 
   openSearch(prefill?: string): void {
     if (!this.workspace.value || (this.active?.config && !this.active.docs)) return; // the settings folder is not indexed
-    if (!this.settings.value.showLeft) this.patchSettings({ showLeft: true });
+    // a phone with no page open has the page list on the screen already, and the search takes its place there
+    if (!this.settings.value.showLeft && !(narrow.value && !this.current.value)) this.patchSettings({ showLeft: true });
+    if (narrow.value) drawerPane.value = 'pages';
     this.searchOpen.value = true;
     this.searchFocusTick.value++;
     if (prefill !== undefined) this.setSearchQuery(prefill, true);
@@ -6093,8 +6157,7 @@ export class Controller {
         if (!typed) return 'Enter a name.';
         try {
           const created = await this.ws.createPage(parent, `${typed}.canvas`, from?.content);
-          if (parent) await this.tree.expand(parent);
-          await this.tree.refresh([parent]);
+          await this.showCreatedIn(parent);
           if (from) await this.openInNewTab(created);
           else await this.openPage(created, { reveal: true });
           return null;
@@ -6134,8 +6197,7 @@ export class Controller {
           } catch (e) {
             this.toast(explain(e));
           }
-          if (parent) await this.tree.expand(parent);
-          await this.tree.refresh([parent]);
+          await this.showCreatedIn(parent);
           await this.openPage(created, { reveal: true });
           return null;
         } catch (e) {
@@ -6208,6 +6270,12 @@ export class Controller {
     else void this.ws.readDataText(page, source).then((r) => open(r.ok ? r.file : null), () => open(null));
   }
 
+  /** Show in the tree what was just made inside `parent` (null: at the top level). */
+  private async showCreatedIn(parent: string | null): Promise<void> {
+    await this.tree.refresh([parent]); // first: a page that had no sub-pages can only be opened once its row knows of this one
+    if (parent) await this.tree.expand(parent);
+  }
+
   async newPageIn(target: string | null): Promise<void> {
     if (this.refuseInDocs()) return;
     if (!this.workspace.value) return;
@@ -6226,11 +6294,21 @@ export class Controller {
         ...(this.caps.windows ? [{ label: 'Add a template from a file…', value: '__import__' }] : []),
       ],
     };
+    // the one button for a new page of a narrow window asks where: at the top, or in the open page or one of the pages it is in
+    const places: string[] = [];
+    if (narrow.value) for (let p: string | null = this.current.value?.path ?? target; p; p = this.tree.parentPath(p)) places.unshift(p);
+    if (target && !places.includes(target)) places.push(target);
+    const spots = !narrow.value ? undefined : {
+      value: target ?? '',
+      options: [{ label: 'At the top level', value: '' }, ...places.map((p) => ({ label: `Inside “${stripExt(p).split('/').pop()}”`, value: p }))],
+      pick: (v: string) => void this.newPageIn(v || null),
+    };
     this.dialog.value = {
       kind: 'prompt',
       title: 'New Page',
       ...(select ? { select } : {}),
-      body: target ? `It will be created inside “${where}”.` : 'It will be created at the top level.',
+      ...(spots ? { where: spots } : {}),
+      body: spots && spots.options.length > 1 ? undefined : target ? `It will be created inside “${where}”.` : 'It will be created at the top level.',
       label: 'Name',
       value: '',
       confirm: 'Create',
@@ -6238,8 +6316,8 @@ export class Controller {
         if (!name.trim()) return 'Enter a name.';
         try {
           const created = await this.ws.createPage(target, name, undefined, choice === '__none__' ? null : choice ? choice : undefined);
-          if (target) await this.tree.expand(target);
-          await this.tree.refresh([target]);
+          if (narrow.value && this.settings.value.showLeft) this.toggleLeft(); // the page list would lie over the new page
+          await this.showCreatedIn(target);
           await this.openPage(created, { reveal: true, cursor: 'end' });
           return null;
         } catch (e) {
@@ -7346,6 +7424,7 @@ export class Controller {
   // ---------------------------------------------------------------- find in the tree
 
   openTreeFind(first = ''): void {
+    if (narrow.value) return this.openSearch(first || undefined); // a narrow window has the one search
     if (!this.treeFind.value) {
       this.treeFind.value = { query: '', hits: [], index: 0 };
       this.findOpened = new Set();

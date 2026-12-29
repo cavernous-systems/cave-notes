@@ -64,7 +64,7 @@ function Setup({ ctl }: { ctl: Controller }): JSX.Element {
       <div class="status-page setup">
         <Icon name="cave" size={72} class="status-icon" />
         <h1>Welcome to Cave Notes</h1>
-        <p>Choose what it may do by itself. You can change all of this later in Preferences.</p>
+        <p>{ctl.caps.softKeyboard ? 'Two quick choices. You can change them later in Preferences.' : 'Choose what it may do by itself. You can change all of this later in Preferences.'}</p>
         <section>
           <h3 class="look-h">Updates</h3>
           {ctl.caps.appUpdates && <Switch label={ctl.caps.windows ? 'Update Cave Notes automatically' : 'Look for new versions of Cave Notes'} hint={ctl.caps.windows ? 'Looks for a new version about once a day.' : 'About once a day. You download and install it yourself.'} checked={a.appUpdates} onChange={set('appUpdates')} />}
@@ -86,15 +86,17 @@ function Setup({ ctl }: { ctl: Controller }): JSX.Element {
 
 function Welcome({ ctl }: { ctl: Controller }): JSX.Element {
   const recent = ctl.workspaceChoices();
+  const phone = ctl.caps.softKeyboard;
   return (
     <div class="welcome">
-      <StatusPage icon="cave" title="Cave Notes" description="Notes as pages in folders. Open a folder to use as your workspace; every page is a Markdown file and every sub-page lives in a folder of the same name.">
-        <button class="pill-button suggested large" onClick={() => void ctl.chooseWorkspace()}>
-          Open Folder…
+      <StatusPage icon="cave" title="Cave Notes" description={phone ? 'Where should your notes be kept? Start a new notebook, or open a folder that has notes in it already.' : 'Notes as pages in folders. Open a folder to use as your workspace; every page is a Markdown file and every sub-page lives in a folder of the same name.'}>
+        {phone && <button class="pill-button suggested large" onClick={() => ctl.newNotebook()}>Start a new notebook</button>}
+        <button class={`pill-button large ${phone ? '' : 'suggested'}`} onClick={() => void ctl.chooseWorkspace()}>
+          {phone ? 'Open a folder…' : 'Open Folder…'}
         </button>
         {recent.length > 0 && (
           <div class="recent">
-            <h3>Workspaces</h3>
+            <h3>{phone ? 'Your notebooks and folders' : 'Workspaces'}</h3>
             <div class="recent-list">
               {recent.map((r) => (
                 <div key={r} class="recent-item">
@@ -125,7 +127,8 @@ export function App({ ctl }: { ctl: Controller }): JSX.Element {
   const isNarrow = narrow.value;
   // as columns, only the sidebars that leave the page room; as drawers (a phone) they all stay
   const fit = sidebarFit(viewportWidth.value, s.showLeft, s.showRight, s.leftWidth, s.rightWidth);
-  const showLeft = isNarrow ? s.showLeft : fit.left;
+  // (with no page open a narrow window shows the page list itself, in place of the page: see EditorPane)
+  const showLeft = isNarrow ? s.showLeft && !!ctl.current.value : fit.left;
   // (a narrow window has no right sidebar: its outline and links are panes of the one drawer)
   const showRight = isNarrow ? false : fit.right;
 
@@ -224,7 +227,7 @@ export function App({ ctl }: { ctl: Controller }): JSX.Element {
         ctl.caps.pluginStore && !s.setupDone ? <Setup ctl={ctl} /> : <Welcome ctl={ctl} />
       ) : (
         <div class="panes">
-          {isNarrow && s.showLeft && !ctl.activeSingle.value && <div class="scrim" onClick={() => ctl.toggleLeft()} />}
+          {isNarrow && showLeft && !ctl.activeSingle.value && <div class="scrim" onClick={() => ctl.toggleLeft()} />}
           {showLeft && !ctl.activeSingle.value && (
             <>
               <aside
@@ -238,7 +241,7 @@ export function App({ ctl }: { ctl: Controller }): JSX.Element {
                   e.preventDefault();
                   ctl.openTreeFind(e.key);
                 }}
-                style={isNarrow ? undefined : { width: `${s.leftWidth}px` }} aria-label={isNarrow ? 'Pages, outline, links and menu' : 'Pages'}>
+                style={isNarrow ? undefined : { width: `${s.leftWidth}px` }} aria-label={isNarrow ? 'Pages' : 'Pages'}>
                 {isNarrow ? (
                   <MobileDrawer ctl={ctl} rootKey={ws.root} />
                 ) : (

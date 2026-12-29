@@ -986,7 +986,7 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
   .panes { position: relative; overflow: hidden; }
   .scrim { position: absolute; inset: 0; z-index: 15; background: rgba(0, 0, 0, 0.45); }
   .sidebar.drawer { position: absolute; top: 0; bottom: 0; z-index: 20; width: min(88vw, 22rem); box-shadow: 0 0 30px var(--shadow); }
-  /* the one drawer (pages, outline, links, menu) comes in from the right, under the menu button, whichever sidebar it is made from */
+  /* the one drawer (pages, outline, links) comes in from the right, under its button, whichever sidebar it is made from */
   .sidebar.drawer.left { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--sidebar-border); }
   .sidebar.drawer.right { right: 0; }
   .sidebar.drawer { animation: drawer-in 0.18s ease-out; }
@@ -1109,17 +1109,25 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 .index-bar-detail-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .index-bar-detail-path { color: var(--dim-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
 
-/* ---- the one drawer of a narrow window: pages, outline, links and the main menu ---- */
-.mobile-drawer { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.drawer-tabs { margin: 8px; flex: none; }
-.drawer-tabs button { min-width: 0; padding: 6px 4px; }
-.drawer-tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.drawer-tabs .drawer-close { flex: none; width: 34px; }
+/* ---- a narrow window: the page list (as a drawer, or on its own when no page is open), the More menu, the new-page button ---- */
+.mobile-drawer, .phone-pages { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.editor-pane > .phone-pages { position: absolute; inset: 0; z-index: 14; background: var(--view-bg); }
+.drawer-head { flex: none; display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 16px; }
+.drawer-head strong { flex: 1; min-width: 0; font-size: 1.15em; }
+.phone-menu { max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
+.phone-text-size { display: flex; align-items: center; padding: 0 0 4px 12px; }
+.phone-text-size span { flex: 1; }
+.phone-text-size .icon-button { width: 52px; font-size: 14px; font-weight: 600; }
+.phone-text-size .icon-button:disabled { opacity: .35; }
+.phone-add { position: absolute; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 13; width: 56px; height: 56px; display: grid; place-items: center; border: 0; border-radius: 18px; background: var(--accent-bg); color: var(--accent-fg); box-shadow: 0 3px 12px var(--shadow); cursor: pointer; }
+.dialog .field select { font: inherit; padding: 6px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card-bg); color: inherit; }
+@media (pointer: coarse) { .dialog .field select { min-height: 44px; } }
+.phone-add:active { filter: brightness(1.15); }
+.phone-pages .tree { padding-bottom: 88px; }
+.phone-pages:has(> .index-bars) > .phone-add { bottom: 40px; }
+.editor-pane.has-children > .phone-add { bottom: calc(var(--bar-h) + 16px); }
+.editor-pane:has(> .children-bar.expanded) > .phone-add { bottom: calc(var(--bar-h-open) + 16px); }
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 16px; overscroll-behavior: contain; }
-.drawer-menu { display: flex; flex-direction: column; }
-.drawer-menu .menu-item { width: 100%; }
-.drawer-menu .menu-shortcut { display: none; }
-@media (max-width: 380px) { .drawer-tab-label { display: none; } }
 
 @media (max-width: 720px) {
   /* leave room for a phone's notch and home bar */
@@ -1225,7 +1233,7 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 .tab-card-body { padding: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; opacity: .8; overflow: hidden; }
 .tab-card-ws { font-weight: 600; }
 .tab-card-path { overflow: hidden; text-overflow: ellipsis; word-break: break-word; }
-.workspace-list { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 2px; }
+.tab-switcher-more.workspace-list { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 2px; }
 .workspace-list-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
 .workspace-row { display: flex; align-items: center; gap: 4px; }
 .workspace-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 8px; background: none; border: 0; border-radius: 8px; color: inherit; text-align: left; font: inherit; }

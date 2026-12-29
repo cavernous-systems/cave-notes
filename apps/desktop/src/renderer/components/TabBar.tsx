@@ -216,7 +216,7 @@ function TabSwitcher({ ctl, title, onClose }: { ctl: Controller; title: (t: Tab)
       <div class="tab-switcher-head">
         <strong>{tabs.length === 1 ? '1 tab' : `${tabs.length} tabs`}</strong>
         <span class="tab-switcher-actions">
-          <button class="pill-button suggested" onClick={() => { onClose(); void ctl.newTab(); }}>New tab</button>
+          <button class="pill-button suggested" onClick={() => { onClose(); void ctl.openInNewTab(); }}>New tab</button>
         </span>
         <button class="icon-button" aria-label="Back to the page" onClick={onClose}><Icon name="close" size={18} /></button>
       </div>

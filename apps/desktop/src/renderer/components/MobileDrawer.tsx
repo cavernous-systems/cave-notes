@@ -1,40 +1,75 @@
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import type { Controller } from '../controller';
 import { type DrawerPane, drawerPane } from '../layout';
-import { MainMenuItems } from './HeaderBar';
-import { Icon, type IconName } from './icons';
+import { Icon } from './icons';
 import { IndexBars } from './IndexBars';
+import { MenuItem, Popover } from './Overlays';
+import { AddButton, drawerPanes } from './PhoneMenu';
 import { Links, Outline } from './RightSidebar';
-import { FindPane, PreviewPane, viewPanesApply } from './RecordPanes';
+import { FindPane, PreviewPane } from './RecordPanes';
 import { SearchPanel } from './SearchPanel';
-import { SidebarToolbar } from './SidebarToolbar';
 import { TreeView } from './TreeView';
 
-const PANES: Array<{ id: DrawerPane; label: string; icon: IconName }> = [
-  { id: 'pages', label: 'Pages', icon: 'folder' },
-  { id: 'outline', label: 'Outline', icon: 'sidebar-right' },
-  { id: 'links', label: 'Links', icon: 'globe' },
-  { id: 'preview', label: 'Preview', icon: 'page' },
-  { id: 'find', label: 'Find', icon: 'search' },
-  { id: 'menu', label: 'Menu', icon: 'menu' },
-];
+/** The less common things about the page list: other kinds of files, what is hidden from it, and what was deleted. */
+function ListMenu({ ctl }: { ctl: Controller }): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const config = !!ctl.activeConfig.value;
+  const docs = ctl.activeDocs.value;
+  const run = (fn: () => void) => (): void => { setOpen(false); fn(); };
+  return (
+    <div class="menu-anchor">
+      <button class={`icon-button ${open ? 'active' : ''}`} title="More for this list" aria-label="More for this list" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5" fill="currentColor" /><circle cx="8" cy="8" r="1.5" fill="currentColor" /><circle cx="13" cy="8" r="1.5" fill="currentColor" /></svg>
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)}>
+        {!docs && <MenuItem icon="canvas" label="New canvas…" onClick={run(() => void ctl.newCanvas())} />}
+        {!docs && <MenuItem icon="table" label="New view…" onClick={run(() => void ctl.newViewFile())} />}
+        {!docs && ctl.caps.softKeyboard && <MenuItem icon="trash" label="Recently deleted…" onClick={run(() => void ctl.openRecentlyDeleted())} />}
+        {!config && (
+          <>
+            <div class="menu-separator" />
+            <MenuItem icon="templates" label={ctl.showTemplates.value ? 'Hide unlisted files and templates' : 'Show unlisted files and templates'} onClick={run(() => ctl.toggleTemplates())} />
+            <MenuItem icon="folder" label="Open workspace config folder" onClick={run(() => void ctl.openConfigFolder())} />
+            <MenuItem icon="star" label="Workspace preferences…" onClick={run(() => ctl.openWorkspacePreferences())} />
+          </>
+        )}
+      </Popover>
+    </div>
+  );
+}
+
+/** The list of pages, or the search in its place, with the button for a new page over it. */
+export function PagesPane({ ctl, rootKey, onClose }: { ctl: Controller; rootKey: string; /** none when the list fills the screen */ onClose?: () => void }): JSX.Element {
+  const searching = ctl.searchOpen.value;
+  return (
+    <div class="phone-pages">
+      <div class="drawer-head">
+        <strong>{searching ? 'Search' : 'All pages'}</strong>
+        {!searching && <ListMenu ctl={ctl} />}
+        {(onClose || searching) && (
+          <button class="icon-button" aria-label={searching ? 'Close search' : 'Close'} title="Close" onClick={() => { if (searching) ctl.showFiles(); onClose?.(); }}>
+            <Icon name="close" size={16} />
+          </button>
+        )}
+      </div>
+      {searching ? <SearchPanel ctl={ctl} /> : <TreeView key={rootKey} ctl={ctl} />}
+      <IndexBars ctl={ctl} />
+      {!searching && <AddButton ctl={ctl} />}
+    </div>
+  );
+}
+
+const TITLES: Record<Exclude<DrawerPane, 'pages'>, string> = { outline: 'Contents', links: 'Links', preview: 'Preview', find: 'Find' };
 
 /**
- * The one overlay a narrow window (a phone) has for everything that is a sidebar or a menu on a wide one: the pages (files
- * and search), the outline and links of the open page, and the main menu. Choosing something that leads to the page closes it.
+ * The one overlay a narrow window (a phone) has for what is a sidebar on a wide one. It shows one thing at a time: the pages
+ * (from the button in the top bar), or the contents or links of the open page or the records of its views (from the More menu).
  */
 export function MobileDrawer({ ctl, rootKey }: { ctl: Controller; rootKey: string }): JSX.Element {
-  const config = ctl.activeConfig.value;
-  // a canvas has no headings: its tab lists the objects on it
-  const onCanvas = !!ctl.canvasView.value && /\.canvas$/i.test(ctl.current.value?.path ?? '');
-  // the outline and the links are tabs only while the page has something to show in them (the pages and the menu always are)
-  const hasOutline = onCanvas || ctl.outline.value.length > 0;
-  const hasLinks = !config && ctl.links.value.filter((l) => !(l.kind === 'page' && l.target === '')).length + ctl.backlinks.value.length > 0;
-  // Preview and Find are about a view: on a view file, or a page with views on it
-  const viewFile = /\.view$/i.test(ctl.current.value?.path ?? '');
-  const records = viewFile || viewPanesApply(ctl);
-  const panes = PANES.filter((p) => (p.id === 'outline' ? hasOutline && !viewFile : p.id === 'links' ? hasLinks && !viewFile : p.id === 'preview' || p.id === 'find' ? records : true));
-  const pane = panes.some((p) => p.id === drawerPane.value) ? drawerPane.value : 'pages';
+  const has = drawerPanes(ctl);
+  const want = drawerPane.value;
+  const pane: DrawerPane = want === 'outline' ? (has.outline ? want : 'pages') : want === 'links' ? (has.links ? want : 'pages') : want === 'preview' || want === 'find' ? (has.records ? want : 'pages') : 'pages';
   const close = (): void => {
     if (ctl.settings.value.showLeft) ctl.toggleLeft();
   };
@@ -42,59 +77,24 @@ export function MobileDrawer({ ctl, rootKey }: { ctl: Controller; rootKey: strin
   const closeAfter = (e: Event): void => {
     if ((e.target as HTMLElement).closest('button, a, [role="menuitem"]')) setTimeout(close, 0);
   };
-  const pick = (id: DrawerPane): void => {
-    drawerPane.value = id;
-    if (id === 'outline' || id === 'links' || id === 'preview' || id === 'find') ctl.setRightTab(id);
-  };
-  const run = (fn: () => void) => (): void => {
-    close();
-    fn();
-  };
+  if (pane === 'pages') {
+    return (
+      <div class="mobile-drawer">
+        <PagesPane ctl={ctl} rootKey={rootKey} onClose={close} />
+      </div>
+    );
+  }
   return (
     <div class="mobile-drawer">
-      <div class="drawer-tabs segmented" role="tablist" aria-label="Menu section">
-        {panes.map((p) => (
-          <button key={p.id} role="tab" aria-selected={pane === p.id} class={pane === p.id ? 'on' : ''} onClick={() => pick(p.id)}>
-            <Icon name={p.icon} size={16} />
-            <span class="drawer-tab-label">{p.id === 'outline' && onCanvas ? 'Objects' : p.label}</span>
-          </button>
-        ))}
-        <button class="drawer-close" aria-label="Close" onClick={close}>
+      <div class="drawer-head">
+        <strong>{pane === 'outline' && has.canvas ? 'Objects' : TITLES[pane]}</strong>
+        <button class="icon-button" aria-label="Close" title="Close" onClick={close}>
           <Icon name="close" size={16} />
         </button>
       </div>
-      {pane === 'pages' && (
-        <>
-          <SidebarToolbar ctl={ctl} />
-          {ctl.searchOpen.value ? <SearchPanel ctl={ctl} /> : <TreeView key={rootKey} ctl={ctl} />}
-          <IndexBars ctl={ctl} />
-        </>
-      )}
-      {pane === 'outline' && (
-        <div class="right-body drawer-body" onClick={closeAfter}>
-          <Outline ctl={ctl} />
-        </div>
-      )}
-      {pane === 'preview' && (
-        <div class="right-body drawer-body">
-          <PreviewPane ctl={ctl} />
-        </div>
-      )}
-      {pane === 'find' && (
-        <div class="right-body drawer-body">
-          <FindPane ctl={ctl} />
-        </div>
-      )}
-      {pane === 'links' && (
-        <div class="right-body drawer-body" onClick={closeAfter}>
-          <Links ctl={ctl} />
-        </div>
-      )}
-      {pane === 'menu' && (
-        <div class="drawer-body drawer-menu" role="menu">
-          <MainMenuItems ctl={ctl} run={run} />
-        </div>
-      )}
+      <div class="right-body drawer-body" onClick={pane === 'outline' || pane === 'links' ? closeAfter : undefined}>
+        {pane === 'outline' ? <Outline ctl={ctl} /> : pane === 'links' ? <Links ctl={ctl} /> : pane === 'preview' ? <PreviewPane ctl={ctl} /> : <FindPane ctl={ctl} />}
+      </div>
     </div>
   );
 }

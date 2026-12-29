@@ -1,3 +1,4 @@
+import { keyHints } from '../layout';
 import type { ComponentChildren, JSX } from 'preact';
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -120,7 +121,7 @@ export function MenuItem({ icon, workspaceIcon, label, shortcut, onClick, disabl
     <button class={`menu-item ${destructive ? 'destructive' : ''}`} role="menuitem" disabled={disabled} onClick={onClick}>
       <span class="menu-icon">{workspaceIcon && isIconName(workspaceIcon) ? <WorkspaceIcon name={workspaceIcon} /> : icon && <Icon name={icon} />}</span>
       <span class="menu-label">{label}</span>
-      {shortcut && <span class="menu-shortcut">{shortcut}</span>}
+      {shortcut && (keyHints.value || !/^(?:(?:Ctrl|Shift|Alt)\+|F\d+$|Del$|Enter$|Esc$)/.test(shortcut)) && <span class="menu-shortcut">{shortcut}</span>}
       {trailing && (
         <span
           class="menu-trailing"
