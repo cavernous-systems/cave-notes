@@ -102,7 +102,7 @@ function inline(parent: HTMLElement, text: string, fill?: QueryFill, exprFill?: 
  * `breaks` (the cards of a canvas): every line break of the text is a line break, and a blank line is an empty line, instead
  * of the lines of a paragraph running together and blank lines only parting paragraphs.
  */
-export function renderMini(text: string, fill?: QueryFill, viewFill?: ViewFill, exprFill?: ExprFill, run?: RunRule, images?: ImageSrc, opts: { breaks?: boolean; /** draws a chart (```vega-lite) */ chart?: ViewFill } = {}): DocumentFragment {
+export function renderMini(text: string, fill?: QueryFill, viewFill?: ViewFill, exprFill?: ExprFill, run?: RunRule, images?: ImageSrc, opts: { breaks?: boolean; /** draws a chart (```vega-lite) */ chart?: ViewFill; /** draws a ```mermaid block, in place of how the app shows it */ diagram?: ViewFill } = {}): DocumentFragment {
   const out = document.createDocumentFragment();
   // the abbreviations the text itself defines are marked in it; the lines that define them, and a `${toc()}` (which is about a whole page), are not shown
   const abbr = abbreviationsOf(text);
@@ -143,7 +143,8 @@ export function renderMini(text: string, fill?: QueryFill, viewFill?: ViewFill, 
       if (/^\s*(?:```+|~~~+)\s*mermaid\s*$/i.test(line)) {
         const box = document.createElement('div');
         box.className = 'mm-diagram mm-mini';
-        drawMermaid(box, code.join('\n'));
+        if (opts.diagram) opts.diagram(box, code.join('\n'));
+        else drawMermaid(box, code.join('\n'));
         out.append(box);
         continue;
       }

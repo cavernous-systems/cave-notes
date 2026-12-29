@@ -24,6 +24,7 @@ import { PagePropsDialog } from './PageProps';
 import { SnippetDialog } from './Snippets';
 import { ViewRowsDialog } from '../views/viewRows';
 import { SheetDialog } from '../views/sheetPick';
+import { CanvasExportDialog } from '../canvas/ExportDialog';
 import { CsvImportDialog } from '../views/csvImport';
 import { OTHER_CREDITS, THESAURUS_CREDITS, WORDNET_NOTICE, type Credit } from '../credits';
 
@@ -2604,6 +2605,8 @@ export function DialogHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       return <PresentationDialog ctl={ctl} atLine={d.atLine} />;
     case 'export':
       return <ExportDialog ctl={ctl} markdown={d.markdown} title={d.title} path={d.path} />;
+    case 'canvas-export':
+      return <CanvasExportDialog ctl={ctl} d={d} />;
     case 'transfer':
       return <TransferDialog ctl={ctl} d={d} />;
     case 'export-styles':

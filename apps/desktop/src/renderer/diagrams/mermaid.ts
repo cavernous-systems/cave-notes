@@ -47,7 +47,7 @@ const EXPORT_FONT = '"trebuchet ms", verdana, arial, sans-serif';
  * so that the picture can be made into a PNG.
  */
 let queue: Promise<unknown> = Promise.resolve();
-function serial<T>(job: (m: MermaidApi) => Promise<T>, look: 'screen' | 'export' = 'screen'): Promise<T> {
+function serial<T>(job: (m: MermaidApi) => Promise<T>, look: 'screen' | 'export' = 'screen', dark = false): Promise<T> {
   const run = queue.then(async () => {
     const m = await load();
     const forExport = look === 'export';
@@ -55,7 +55,7 @@ function serial<T>(job: (m: MermaidApi) => Promise<T>, look: 'screen' | 'export'
       startOnLoad: false,
       // no HTML from the page in labels, no scripts, no click handlers
       securityLevel: 'strict',
-      theme: !forExport && isDark() ? 'dark' : 'default',
+      theme: (forExport ? dark : isDark()) ? 'dark' : 'default',
       fontFamily: forExport ? EXPORT_FONT : getComputedStyle(document.body).fontFamily || 'sans-serif',
       htmlLabels: !forExport,
       flowchart: { htmlLabels: !forExport },
@@ -91,6 +91,25 @@ export function renderMermaid(source: string): Promise<string> {
       tidy(id);
     }
   });
+}
+
+/** Draw a diagram into `el` once, for a picture of what it is in: labels are SVG text, in the light or dark colours asked for. */
+export async function drawMermaidOnce(el: HTMLElement, source: string, dark: boolean): Promise<void> {
+  try {
+    el.innerHTML = await serial(async (m) => {
+      const id = nextId();
+      try {
+        return (await m.render(id, source)).svg;
+      } finally {
+        tidy(id);
+      }
+    }, 'export', dark);
+    const s = el.querySelector('svg');
+    s?.removeAttribute('height');
+    if (s) s.style.maxWidth = `min(100%, ${s.style.maxWidth || '100%'})`;
+  } catch (e) {
+    el.textContent = explainMermaidError(source, e).message;
+  }
 }
 
 /** A picture's natural size, from its viewBox (or its width and height). */

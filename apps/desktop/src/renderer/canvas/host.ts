@@ -14,8 +14,16 @@ const stem = (path: string): string => (path.split('/').pop() ?? path).replace(/
  * or in the same editor as any page while being edited), file cards show the page, image or file they name, and link cards
  * the address. A change to the page the canvas shows is a change to its file, handled by the editor.
  */
-export function createCanvasHost(ctl: Controller): CanvasEditorHost {
+export interface CanvasHostOptions {
+  /** told of everything that is drawn later (the text of a page) */
+  later?: (work: Promise<unknown>) => void;
+  /** draws a diagram in a card, in place of how the app shows it */
+  diagram?: (el: HTMLElement, source: string) => void;
+}
+export function createCanvasHost(ctl: Controller, opts: CanvasHostOptions = {}): CanvasEditorHost {
+  const { diagram, later } = opts;
   return {
+    ...(ctl.caps.exportDocuments ? { exportCanvas: (selection: boolean) => ctl.openCanvasExport(selection) } : {}),
     pref: {
       // never chosen: snapping to the grid is on, view mode off
       get: (key) => {
@@ -39,7 +47,7 @@ export function createCanvasHost(ctl: Controller): CanvasEditorHost {
       if (!opts.edit) {
         const draw = (text: string): void => {
           // in a card every line break is one (Markdown would run the lines of a paragraph together)
-          el.replaceChildren(renderMini(text, undefined, undefined, undefined, undefined, ctl.assetUrl, { breaks: true }));
+          el.replaceChildren(renderMini(text, undefined, undefined, undefined, undefined, ctl.assetUrl, { breaks: true, ...(diagram ? { diagram } : {}) }));
           el.classList.add('cv-md');
         };
         draw(node.text);
@@ -114,7 +122,7 @@ export function createCanvasHost(ctl: Controller): CanvasEditorHost {
       sub.textContent = node.file;
       el.append(title, sub);
       if (!expanded) return;
-      void ctl.ws.readPage(node.file).then(
+      const reading = ctl.ws.readPage(node.file).then(
         (page) => {
           if (!page.exists) {
             sub.textContent = `${node.file} (not found)`;
@@ -124,11 +132,12 @@ export function createCanvasHost(ctl: Controller): CanvasEditorHost {
           const body = page.text.replace(/^---\n[\s\S]*?\n---\n?/, '').split('\n').slice(0, FIRST_LINES).join('\n');
           const box = document.createElement('div');
           box.className = 'cv-page-preview cv-md';
-          box.append(renderMini(body));
+          box.append(renderMini(body, undefined, undefined, undefined, undefined, undefined, diagram ? { diagram } : {}));
           el.append(box);
         },
         () => {},
       );
+      later?.(reading);
     },
 
     fillLink(el, node) {
