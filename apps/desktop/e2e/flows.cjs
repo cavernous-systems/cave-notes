@@ -71,6 +71,8 @@ module.exports = async ({ win, app }) => {
     const ctl = 'window.__cave';
 
     // ---- 1. Keyboard navigation in the tree: up/down read pages, left/right walk the hierarchy
+    // on a first opening the list is alphabetical until the index knows the pages' own order
+    await waitFor(`${ctl}.tree.rows[0].path === 'Theology.md'`, 'the pages in their order');
     await js(`document.querySelector('.tree').focus()`);
     await js(`${ctl}.tree.select(null)`);
     await key('Down');
@@ -205,11 +207,13 @@ module.exports = async ({ win, app }) => {
     check('Undo brings the page and its sub-pages back', fs.existsSync(file('Theology/Soteriology.md')) && fs.existsSync(file('Theology/Soteriology/Imputation.md')));
     await js(`${ctl}.openPage('Theology/Grace.md', { reveal: true })`);
     await js(`${ctl}.setRightTab('links')`);
-    wc.sendInputEvent({ type: 'mouseDown', x: 120, y: 118, button: 'right', clickCount: 1 });
-    wc.sendInputEvent({ type: 'mouseUp', x: 120, y: 118, button: 'right', clickCount: 1 });
-    await waitFor(`document.querySelector('.context-anchor .popover')`, 'context menu', 3000);
+    const spot = await js(`(() => { const r = [...document.querySelectorAll('.tree-row')].find((e) => e.textContent.includes('Grace')).getBoundingClientRect(); return { x: Math.round(r.x + 80), y: Math.round(r.y + r.height / 2) }; })()`);
+    wc.sendInputEvent({ type: 'mouseDown', ...spot, button: 'right', clickCount: 1 });
+    wc.sendInputEvent({ type: 'mouseUp', ...spot, button: 'right', clickCount: 1 });
+    check('a right-click on a page opens its menu', await waitFor(`[...document.querySelectorAll('.popover.floating [role=menuitem]')].some((b) => /Rename/.test(b.textContent))`, 'context menu', 3000));
     await shot('17-context-menu');
     await key('Escape');
+    check('and Escape closes it', (await state(`document.querySelectorAll('.popover.floating').length`)) === 0);
 
     // ---- 10b. Tables and frontmatter render as widgets, and become raw text when entered
     await js(`${ctl}.openPage('Theology/Soteriology.md', { reveal: true })`);
@@ -217,18 +221,26 @@ module.exports = async ({ win, app }) => {
     check('a table renders as a real table', (await state(`document.querySelectorAll('.cm-table tbody tr').length`)) === 2);
     check('frontmatter shows as a compact properties card', (await state(`document.querySelector('.cm-properties') && document.querySelector('.cm-properties').textContent.includes('draft')`)) === true);
     await shot('18-table-and-properties');
-    const trect = await js(`(() => { const r = document.querySelector('.cm-table').getBoundingClientRect(); return { x: Math.round(r.x + 20), y: Math.round(r.y + 10) }; })()`);
-    wc.sendInputEvent({ type: 'mouseDown', x: trect.x, y: trect.y, button: 'left', clickCount: 1 });
-    wc.sendInputEvent({ type: 'mouseUp', x: trect.x, y: trect.y, button: 'left', clickCount: 1 });
-    await sleep(250);
-    check('clicking the table reveals its Markdown for editing', (await state(`!document.querySelector('.cm-table') && ${ctl}.editor.text().includes('| Justification |')`)) === true);
-    await js(`(() => { const v = ${ctl}.editor.view; v.dispatch({ selection: { anchor: v.state.doc.length } }); })()`);
-    await sleep(200);
-    check('moving away shows the table again', (await state(`Boolean(document.querySelector('.cm-table'))`)) === true);
+    const click = async (selector) => {
+      const p = await js(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; })()`);
+      wc.sendInputEvent({ type: 'mouseDown', ...p, button: 'left', clickCount: 1 });
+      wc.sendInputEvent({ type: 'mouseUp', ...p, button: 'left', clickCount: 1 });
+      await sleep(250);
+    };
+    // a table is edited in place: a click on a cell puts the cursor in it, and the grid stays
+    await click('.cm-table tbody .cm-table-cell');
+    check('clicking a cell edits it in the grid', (await state(`Boolean(document.querySelector('.cm-table') && document.activeElement.closest('.cm-table-cell'))`)) === true);
+    await js(`(() => { const v = ${ctl}.editor.view; v.focus(); v.dispatch({ selection: { anchor: v.state.doc.length } }); })()`);
+    await sleep(1500); // longer than a save takes
+    check('looking into a cell does not change the file', read('Theology/Soteriology.md').includes('| Justification |') && (await state(`${ctl}.editor.text().includes('| Justification |')`)) === true);
+    await click('.cm-table-corner');
+    check('the corner of the table opens its menu', (await state(`document.querySelectorAll('.cm-table-menu').length`)) === 1);
 
     // ---- 10c. Search: Ctrl+Shift+F, results with highlighted snippets, filter chips, keyboard use
     await js(`${ctl}.openPage('Welcome.md', { reveal: true })`);
     await waitFor(`${ctl}.current.value.path === 'Welcome.md'`, 'welcome for search');
+    await sleep(100);
+    check('going to another page takes the table menu away', (await state(`document.querySelectorAll('.cm-table-menu').length`)) === 0);
     await js(`document.querySelector('.tree').focus()`);
     await key('F', ['control', 'shift']);
     await waitFor(`${ctl}.searchOpen.value && document.querySelector('.search-input') === document.activeElement`, 'search opens focused', 3000);
@@ -293,7 +305,7 @@ module.exports = async ({ win, app }) => {
     await js(`${ctl}.editor.view.scrollDOM.scrollTop = 0`);
     await sleep(350);
     check('it is a slim strip while there is more page below', (await state(`document.querySelector('.children-bar').dataset.expanded`)) === 'false');
-    check('and the strip is short', (await state(`document.querySelector('.children-bar').getBoundingClientRect().height < 60`)) === true);
+    check('and the strip is short (three rows at most)', (await state(`document.querySelector('.children-bar').getBoundingClientRect().height < 130`)) === true);
     await js(`(() => { const s = ${ctl}.editor.view.scrollDOM; s.scrollTop = s.scrollHeight; })()`);
     await waitFor(`document.querySelector('.children-bar').dataset.expanded === 'true'`, 'bar expands at the end', 4000);
     await sleep(350);
@@ -312,11 +324,11 @@ module.exports = async ({ win, app }) => {
 
     // ---- 10e. Database views
     await js(`${ctl}.openPage('Projects.md', { reveal: true })`);
-    await waitFor(`document.querySelectorAll('.view-block').length === 3 && document.querySelector('.view-block.t-table tbody tr')`, 'three view blocks', 6000);
+    await waitFor(`document.querySelectorAll('.view-block').length >= 2 && document.querySelector('.view-block.t-table tbody tr')`, 'the view blocks', 6000);
     // The editor only draws widgets near the viewport, so a block far down may not be in the DOM: the ones drawn must be right, in order.
     check('view blocks render for the ```view fences', (await state(`(() => { const t = [...document.querySelectorAll('.view-block')].map((v) => v.dataset.viewType); return t.length >= 2 && 'table,kanban,calendar'.startsWith(t.join()); })()`)) === true);
     check('the table lists every page under this one', (await state(`document.querySelectorAll('.view-block.t-table tbody tr').length`)) === 4);
-    check('the table is sorted by its due date', (await state(`[...document.querySelectorAll('.view-block.t-table tbody tr td:first-child')].map((e) => e.textContent).join()`)) === 'Write docs,Fix bugs,Release,Ideas Box');
+    check('the table is sorted by its due date', (await state(`[...document.querySelectorAll('.view-block.t-table tbody tr .vb-open')].map((e) => e.textContent).join()`)) === 'Write docs,Fix bugs,Release,Ideas Box');
     await js(`document.querySelector('.view-block.t-table').scrollIntoView()`);
     await shot('23-view-table');
     const cols = await state(`[...document.querySelectorAll('.view-block.t-kanban .vb-col')].map((c) => c.dataset.column + ':' + c.querySelectorAll('.vb-kcard').length).join()`);

@@ -19,7 +19,7 @@ module.exports = async ({ win, app }) => {
   try {
     win.setSize(1360, 840);
     fs.mkdirSync(path.join(ws, '.cave-notes'), { recursive: true });
-    fs.writeFileSync(path.join(ws, '.cave-notes', 'schema.yaml'), 'attributes:\n  done: { type: bool }\n  kind: { type: select, values: [bug, feature, chore] }\n  labels: { type: multiselect, values: [ui, sync, docs] }\n  due: { type: date }\n');
+    fs.writeFileSync(path.join(ws, '.cave-notes', 'schema.yaml'), 'schema:\n  done: { type: bool }\n  kind: { type: select, values: [bug, feature, chore] }\n  labels: { type: multiselect, values: [ui, sync, docs] }\n  due: { type: date }\n');
     fs.mkdirSync(path.join(ws, 'Tasks'), { recursive: true });
     fs.writeFileSync(path.join(ws, 'Tasks.md'), '---\nchildren:\n  done: false\n---\n# Tasks\n\n```view\ntype: table\nquery: under:$this\ncolumns: [title, done, kind, labels, due, note]\n```\n');
     fs.writeFileSync(path.join(ws, 'Tasks', 'First.md'), '# First\n');

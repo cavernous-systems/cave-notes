@@ -85,7 +85,8 @@ export class TreeModel {
   }
   private children = new Map<string, TreeNodeData[]>();
   private nodes = new Map<string, TreeNodeData>();
-  private loading = new Set<string>();
+  /** the lists being read now; whoever needs one too waits for the same reading */
+  private loading = new Map<string, Promise<void>>();
   private listeners = new Set<() => void>();
 
   readonly expanded = new Set<string>();
@@ -163,16 +164,21 @@ export class TreeModel {
 
   private async ensureLoaded(parent: string | null, notify = false): Promise<void> {
     const k = this.key(parent);
-    if (this.children.has(k) || this.loading.has(k)) return;
-    this.loading.add(k);
+    if (this.children.has(k)) return;
+    const running = this.loading.get(k);
+    if (running) return running;
+    const reading = (async () => {
+      try {
+        const items = await this.load(parent);
+        this.children.set(k, items);
+        for (const it of items) this.nodes.set(it.path, it);
+      } finally {
+        this.loading.delete(k);
+      }
+    })();
+    this.loading.set(k, reading);
     if (notify) this.emit();
-    try {
-      const items = await this.load(parent);
-      this.children.set(k, items);
-      for (const it of items) this.nodes.set(it.path, it);
-    } finally {
-      this.loading.delete(k);
-    }
+    await reading;
   }
 
   private rebuild(): void {
@@ -394,7 +400,14 @@ export class TreeModel {
           return null;
         }
         if (row.expanded) {
-          const child = this.rows[i + 1];
+          let at = i;
+          if (this.loading.has(row.path)) {
+            // pressed again before the sub-pages of the branch just opened have arrived: go in when they have
+            await this.expand(row.path);
+            if (this.selected !== row.path) return null; // something else was picked meanwhile
+            at = this.indexOf(row.path);
+          }
+          const child = this.rows[at + 1];
           if (child && child.depth > row.depth) {
             this.select(child.path);
             return open(child.path);

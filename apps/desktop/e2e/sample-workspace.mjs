@@ -168,7 +168,7 @@ The first ecumenical council, in 325.
   await fs.writeFile(path.join(root, 'Theology', 'Soteriology', 'diagram.png'), png);
 
   // ---- a small project with typed attributes and database views
-  await w('.cave-notes/schema.yaml', `attributes:
+  await w('.cave-notes/schema.yaml', `schema:
   status: { type: enum, values: [idea, todo, doing, review, done] }
   due: { type: date }
   tags: { type: list, of: string }

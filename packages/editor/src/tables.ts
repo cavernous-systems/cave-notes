@@ -1238,6 +1238,9 @@ class TableEditor {
 
   /** The grid is gone: stop every expression it draws. */
   dispose(): void {
+    // the grid is gone (another page, or its text changed): a menu of it would stay on the screen with nothing under it
+    this.sel = null; // (closing gives the focus back to a grid with a selection)
+    this.closeMenu?.();
     this.valueWatch?.disconnect();
     for (const td of [...this.cleanups.keys()]) this.stopDrawing(td);
   }
@@ -2102,6 +2105,12 @@ class TableEditor {
     if (this.view.state.doc.sliceString(at.from, at.to) === insert) {
       this.structural = false;
       return;
+    }
+    if (!structural) {
+      // a cell was only looked into: the page already says all of this, spaced its own way. Writing it again would change the
+      // file (and give a synced folder something to disagree about) for nothing.
+      const there = readTable(this.view.state.doc.sliceString(at.from, at.to), !!this.model.joins);
+      if (there && serializeTable(there) === this.text()) return;
     }
     if (structural) this.structural = true;
     this.view.dispatch({ changes: { from: at.from, to: at.to, insert }, userEvent: structural ? 'input.table' : 'input.type' });

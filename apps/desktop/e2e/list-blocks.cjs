@@ -148,7 +148,7 @@ module.exports = async ({ win, app }) => {
     now = await text();
     check(now.includes('9. Paste here\n   ```mermaid\n   quadrantChart\n       title Books of the NT\n       x-axis In --> Out\n       quadrant-1 All heretical books\n   ```\n\n10. Last'), 'a diagram pasted after an item’s text goes in the item, lined up');
     await cursorAt('10. Last');
-    await waitFor(`document.querySelectorAll('.cm-mermaid-block.cm-li-block svg').length === 2`, 'both drawn as part of their items');
+    await waitFor(`[...document.querySelectorAll('.cm-mermaid-block.cm-li-block')].filter((b) => b.querySelector('svg')).length === 2`, 'both drawn as part of their items');
     check(true, 'both diagrams are drawn as part of their items');
     console.log('[e2e] ALL CHECKS PASSED');
   } catch (e) {

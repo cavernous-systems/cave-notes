@@ -226,3 +226,45 @@ suite('exporting a table', () => {
     expect(got[0]![2]).toEqual([['a', '2']]);
   });
 });
+
+suite('the menu of a table', () => {
+  it('goes when the table does: another page, or the table deleted', () => {
+    const { ed } = make(DOC);
+    document.querySelectorAll<HTMLElement>('.cm-table-menu').forEach((m) => m.remove());
+    const open = (): void => ed.view.contentDOM.querySelector<HTMLElement>('.cm-table-corner button')!.click();
+    open();
+    expect(document.querySelectorAll('.cm-table-menu')).toHaveLength(1);
+    ed.load('Another page');
+    expect(document.querySelectorAll('.cm-table-menu')).toHaveLength(0);
+    ed.load(DOC);
+    ed.view.dispatch({ selection: { anchor: DOC.length } });
+    open();
+    ed.view.dispatch({ changes: { from: 0, to: ed.view.state.doc.length } });
+    expect(document.querySelectorAll('.cm-table-menu')).toHaveLength(0);
+  });
+});
+
+suite('looking into a cell', () => {
+  const OWN = 'Intro\n\n|A|Long heading|\n|---|:-:|\n|1|2|\n\nend';
+  const cell = (ed: NoteEditor): HTMLElement => ed.view.contentDOM.querySelector<HTMLElement>('tbody .cm-table-cell')!;
+
+  it('changes nothing in the page', () => {
+    const { ed } = make(OWN);
+    cell(ed).focus();
+    cell(ed).blur();
+    expect(ed.text()).toBe(OWN);
+  });
+
+  it('but what is typed is written, and so is taking it back', () => {
+    const { ed } = make(OWN);
+    const td = cell(ed);
+    td.focus();
+    td.textContent = '1x';
+    td.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    expect(ed.text()).toContain('| 1x  |');
+    cell(ed).textContent = '1';
+    cell(ed).dispatchEvent(new InputEvent('input', { bubbles: true }));
+    cell(ed).blur();
+    expect(ed.text()).not.toContain('1x');
+  });
+});

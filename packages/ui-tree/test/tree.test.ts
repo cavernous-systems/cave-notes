@@ -153,6 +153,31 @@ describe('TreeModel', () => {
     expect(m.expanded.has('Theology/Soteriology.md')).toBe(false);
   });
 
+  it('Right pressed twice quickly goes into the first child, although its list is still being read', async () => {
+    const f = fake(SAMPLE);
+    let slow = 0;
+    const m = new TreeModel({ load: async (p) => { if (p) await new Promise((r) => setTimeout(r, slow)); return f.load(p); } });
+    await m.init();
+    m.select('Theology.md');
+    slow = 20;
+    const [first, second] = await Promise.all([m.handleKey('ArrowRight'), m.handleKey('ArrowRight')]);
+    expect(first).toBeNull();
+    expect(second).toEqual({ type: 'open', path: 'Theology/Grace.md' });
+    expect(f.calls.filter((c) => c === 'Theology.md')).toHaveLength(1);
+  });
+
+  it('does not go into the child when another page was picked while its list was read', async () => {
+    const f = fake(SAMPLE);
+    const m = new TreeModel({ load: async (p) => { if (p) await new Promise((r) => setTimeout(r, 10)); return f.load(p); } });
+    await m.init();
+    m.select('Theology.md');
+    const keys = [m.handleKey('ArrowRight'), m.handleKey('ArrowRight')];
+    m.select('Notes.md');
+    expect(await keys[1]).toBeNull();
+    await keys[0];
+    expect(m.selected).toBe('Notes.md');
+  });
+
   it('refresh shows the first sub-page of a page that had none', async () => {
     const f = fake(SAMPLE);
     const m = new TreeModel({ load: f.load });

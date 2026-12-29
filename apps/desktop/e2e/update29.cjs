@@ -1,4 +1,5 @@
-// The updater, end to end: a local server offers a newer AppImage; the running "AppImage" file is replaced under its own name.
+// The updater, end to end: a local server offers a newer "AppImage" that cannot start. It is downloaded and tried, and the working
+// file is left as it was. Run: APPIMAGE=/tmp/some/Cave.AppImage node e2e/run.mjs e2e/update29.cjs (any file will do)
 const fs = require('node:fs');
 const http = require('node:http');
 const crypto = require('node:crypto');
@@ -11,23 +12,27 @@ module.exports = async ({ win, app }) => {
   Buffer.from('NEWVERSION').copy(fresh, 100);
   const sha = crypto.createHash('sha256').update(fresh).digest('hex');
   const server = http.createServer((req, res) => {
-    if (req.url === '/latest.json') { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ version: '0.2.0', url: 'files/Cave_Notes-0.2.0-x86_64.AppImage', sha256: sha })); }
+    if (req.url === '/latest.json') { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ version: '99.0.0', url: 'files/Cave_Notes-99.0.0-x86_64.AppImage', sha256: sha })); }
     else if (req.url.startsWith('/files/')) { res.setHeader('content-length', fresh.length); res.end(fresh); }
     else { res.statusCode = 404; res.end(); }
   });
   await new Promise((r) => server.listen(8765, '127.0.0.1', r));
   const target = process.env.APPIMAGE;
+  if (!target) { console.error('[e2e] FAILED: set APPIMAGE to a file (see the top of this script)'); process.exitCode = 1; server.close(); app.quit(); return; }
   try {
     await waitFor('window.__cave && window.__cave.workspace.value', 'workspace');
-    const before = fs.readFileSync(target).subarray(100, 107).toString();
+    const hash = () => crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex');
+    const before = hash();
     await js(`window.__cave.setPreferences({ updateUrl: 'http://127.0.0.1:8765/latest.json', updateMode: 'install' })`);
     await sleep(500);
     await js(`window.__cave.checkForUpdate()`);
     await waitFor("window.__cave.update.value && ['ready','error'].includes(window.__cave.update.value.phase)", 'update', 30000);
-    console.log('[e2e] state:', JSON.stringify(await js(`window.__cave.update.value`)));
-    console.log('[e2e] before:', before, 'after:', fs.readFileSync(target).subarray(100, 110).toString());
-    console.log('[e2e] directory:', fs.readdirSync(require('node:path').dirname(target)).join(', '));
-    console.log('[e2e] executable:', (fs.statSync(target).mode & 0o111) !== 0);
-    console.log('[e2e] lastUpdateCheck saved:', await js(`window.__cave.settings.value.lastUpdateCheck > 0`));
+    const check = (c, w) => { if (!c) throw new Error(`CHECK FAILED: ${w}`); console.log('[e2e] ok:', w); };
+    const state = await js(`window.__cave.update.value`);
+    check(state.latest === '99.0.0', 'the newer version is found');
+    check(state.phase === 'error' && /start-up test/.test(state.message), 'a version that cannot start is not installed, and it says so');
+    check(hash() === before, 'the working file is left as it was');
+    check(fs.readdirSync(require('node:path').dirname(target)).every((n) => !n.endsWith('.part')), 'nothing of the download is left');
+    console.log('[e2e] ALL CHECKS PASSED');
   } catch (e) { console.error('[e2e] FAILED', e); process.exitCode = 1; } finally { server.close(); app.quit(); }
 };
