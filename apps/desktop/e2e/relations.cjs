@@ -14,6 +14,7 @@ module.exports = async ({ win }) => {
     }
     throw new Error(`timeout waiting for ${what}`);
   };
+  const { app } = require('electron');
   const check = (c, w) => { if (!c) throw new Error(`CHECK FAILED: ${w}`); console.log('[e2e] ok:', w); };
   const read = (rel) => fs.readFileSync(path.join(ws, rel), 'utf8');
   const put = (rel, text) => { fs.mkdirSync(path.dirname(path.join(ws, rel)), { recursive: true }); fs.writeFileSync(path.join(ws, rel), text); };
@@ -44,7 +45,7 @@ module.exports = async ({ win }) => {
     await waitFor(`document.querySelectorAll('.vb-suggest-item').length === 2`, 'both projects offered');
     await shot('31-relation-autocomplete');
     await js(`(() => { const i = document.querySelector('.vb-relation-input'); i.value = 'alp'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await waitFor(`document.querySelectorAll('.vb-suggest-item').length === 1`, 'the list narrows to Alpha');
+    await waitFor(`document.querySelectorAll('.vb-suggest-item:not(.vb-suggest-create)').length === 1`, 'the list narrows to Alpha');
     await js(`document.querySelector('.vb-suggest-item').dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))`);
     for (let i = 0; i < 60 && !/project:/.test(read('One.md')); i++) await sleep(100);
     check(/\[\[Alpha\]\]/.test(read('One.md')), 'picking Alpha writes the link into the task');
@@ -78,4 +79,5 @@ module.exports = async ({ win }) => {
     try { await shot('99-failure'); } catch {}
     process.exitCode = 1;
   }
+  app.exit(process.exitCode ?? 0);
 };

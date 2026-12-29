@@ -73,11 +73,11 @@ module.exports = async ({ win, app }) => {
     await js('window.__cave.openPreferences()');
     await sleep(300);
     await shot('11-preferences');
-    await js('window.__cave.closeDialog(); window.__cave.setPreferences({ fontStyle: 'serif' })');
+    await js('window.__cave.closeDialog(); window.__cave.setPreferences({ fontStyle: "serif" })');
     await js(`window.__cave.openPage('Lists.md', { reveal: true })`);
     await sleep(900);
     await shot('12-lists-serif');
-    await js('window.__cave.setPreferences({ fontStyle: 'sans' })');
+    await js('window.__cave.setPreferences({ fontStyle: "sans" })');
     await sleep(300);
     await shot('13-lists-sans');
     await js('window.__cave.openWorkspacePreferences()');
@@ -108,7 +108,7 @@ module.exports = async ({ win, app }) => {
     check((await js(`window.__cave.children.value.length`)) === 0, 'secret has no sub-pages');
     await js(`window.__cave.openPage('Hidden Parent.md', { reveal: true })`);
     await sleep(700);
-    check((await js(`window.__cave.children.value.map(c => c.name).join()`)) === 'Secret,Shown', 'sub-page bar lists the hidden page too');
+    check((await js(`window.__cave.children.value.map(c => c.name).join()`)) === 'Shown', 'the sub-page bar leaves the hidden page out');
 
     // ---- drag to reorder: between rows
     await js(`window.__cave.openPage('Order.md', { reveal: true })`);

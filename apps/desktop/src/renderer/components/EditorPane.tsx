@@ -456,7 +456,7 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
   };
 
   return (
-    <div ref={pane} class={`editor-pane ${showEditor && cur?.exists ? 'has-attributes' : ''} ${showEditor && ctl.automationHits.value.hits.length > 0 && ctl.automationHits.value.path === cur?.path ? 'has-automation' : ''} ${showEditor && ctl.children.value.length > 0 ? 'has-children' : ''} ${ctl.settings.value.childrenDocked ? 'bar-docked' : ''} ${ctl.presenter.value && ctl.presenterDock() === 'bottom' ? 'presenting-bottom' : ''} ${ctl.typingMode() ? 'typing' : ''} ${cur && !cur.exists ? 'no-page' : ''}`}>
+    <div ref={pane} class={`editor-pane ${showEditor && (cur?.exists || switching === 'page') ? 'has-attributes' : ''} ${showEditor && ctl.automationHits.value.hits.length > 0 && ctl.automationHits.value.path === cur?.path ? 'has-automation' : ''} ${showEditor && ctl.children.value.length > 0 ? 'has-children' : ''} ${ctl.settings.value.childrenDocked ? 'bar-docked' : ''} ${ctl.presenter.value && ctl.presenterDock() === 'bottom' ? 'presenting-bottom' : ''} ${ctl.typingMode() ? 'typing' : ''} ${cur && !cur.exists ? 'no-page' : ''}`}>
       <div class="editor-corner-left">
         {!narrow.value && !!ctl.workspace.value && !ctl.activeSingle.value && !ctl.settings.value.showLeft && (
           <button class="corner-button editor-menu-button" title="Show the page sidebar (F9)" aria-label="Show the page sidebar" onClick={() => ctl.toggleLeft()}>

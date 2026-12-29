@@ -186,28 +186,24 @@ module.exports = async ({ win, app }) => {
     await waitFor(`${ctl}.tree.rows.some((r) => r.path === 'Theology/NewFromOutside.md')`, 'new file shows in tree', 6000);
     check('a page created outside appears in the tree', (await state(`${ctl}.tree.rows.some((r) => r.path === 'Theology/NewFromOutside.md')`)) === true);
 
-    // ---- 9. Conflicts are surfaced, never silently overwritten
+    // ---- 9. Edits here and elsewhere at the same time: both are kept, nothing is silently overwritten
     await js(`(() => { const v = ${ctl}.editor.view; v.focus(); v.dispatch({ selection: { anchor: v.state.doc.length } }); })()`);
     await wc.insertText('\nMY UNSAVED WORDS');
-    fs.writeFileSync(file('Welcome.md'), '# Welcome\n\nTHEIR VERSION\n');
-    const conflict = await waitFor(`${ctl}.saveState.value === 'conflict'`, 'conflict', 6000);
-    check('editing while the file changes on disk raises a conflict', conflict);
-    check('the other version is not overwritten', read('Welcome.md').includes('THEIR VERSION'));
-    await shot('15-conflict');
-    await js(`${ctl}.resolveConflict('overwrite')`);
-    await waitFor(`${ctl}.saveState.value === 'saved'`, 'keep mine saves');
-    check('"Keep Mine" saves the editor text', read('Welcome.md').includes('MY UNSAVED WORDS'));
+    fs.writeFileSync(file('Welcome.md'), read('Welcome.md') + '\nTHEIR WORDS\n');
+    const both = await waitFor(`${ctl}.saveState.value === 'saved' && /MY UNSAVED WORDS/.test(${ctl}.editor.text()) && /THEIR WORDS/.test(${ctl}.editor.text())`, 'merged', 8000);
+    check('editing while the file changes on disk keeps both versions', both && /MY UNSAVED WORDS/.test(read('Welcome.md')) && /THEIR WORDS/.test(read('Welcome.md')));
+    await shot('15-merged');
 
     // ---- 10. Dialogs: delete confirmation (cancelled), context menu, links panel
     await js(`${ctl}.openPage('Theology/Grace.md', { reveal: true })`);
     await waitFor(`${ctl}.current.value.path === 'Theology/Grace.md'`, 'grace');
-    const del = js(`${ctl}.deletePage('Theology/Soteriology.md')`);
-    await waitFor(`${ctl}.dialog.value && ${ctl}.dialog.value.kind === 'confirm'`, 'delete confirm');
-    check('deleting warns about sub-pages and broken links', /sub-page/.test(await state(`${ctl}.dialog.value.details.join(' ')`)));
-    await shot('16-delete-confirm');
-    await js(`${ctl}.closeDialog()`);
-    await del;
-    check('cancelling a delete keeps the page', fs.existsSync(file('Theology/Soteriology.md')));
+    await js(`${ctl}.deletePage('Theology/Soteriology.md')`);
+    check('deleting moves the page to the trash', !fs.existsSync(file('Theology/Soteriology.md')));
+    check('and offers Undo', (await state(`[...document.querySelectorAll('.toast button')].some((b) => /Undo/.test(b.textContent))`)) === true);
+    await js(`[...document.querySelectorAll('.toast')].find((t) => /Soteriology/.test(t.textContent) && /trash|delet/i.test(t.textContent)).querySelectorAll('button').forEach((b) => /Undo/.test(b.textContent) && b.click())`);
+    for (let i = 0; i < 50 && !fs.existsSync(file('Theology/Soteriology/Imputation.md')); i++) await sleep(100);
+    check('Undo brings the page and its sub-pages back', fs.existsSync(file('Theology/Soteriology.md')) && fs.existsSync(file('Theology/Soteriology/Imputation.md')));
+    await js(`${ctl}.openPage('Theology/Grace.md', { reveal: true })`);
     await js(`${ctl}.setRightTab('links')`);
     wc.sendInputEvent({ type: 'mouseDown', x: 120, y: 118, button: 'right', clickCount: 1 });
     wc.sendInputEvent({ type: 'mouseUp', x: 120, y: 118, button: 'right', clickCount: 1 });

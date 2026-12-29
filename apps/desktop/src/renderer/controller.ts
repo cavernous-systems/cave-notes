@@ -2465,6 +2465,11 @@ export class Controller {
       if (q.tabId !== id) return;
       await this.endQuick();
     }
+    // typed while the other tab's workspace was got ready: saved now, while it is still known which page it belongs to
+    for (let tries = 0; tries < 5 && !this.quick.value && (this.saveState.value === 'dirty' || this.saveState.value === 'saving'); tries++) {
+      await this.flush();
+      this.saveEditorState();
+    }
     const leaving = this.activeTabId.value;
     if (leaving && leaving !== id) {
       this.tabSearchPane.set(leaving, this.searchOpen.value);
@@ -2476,6 +2481,8 @@ export class Controller {
       if (wasSess) this.tabExpanded.set(leaving, wasSess.tree.expandedPaths());
     }
     this.tabSwitching.value = this.current.value?.exists ? 'page' : 'blank';
+    // the page stays on screen until the other tab's page has been read: see saveLeft
+    if (this.active && this.current.value?.exists && this.editor && this.saveState.value === 'saved') this.left = { ws: this.active.ws, key: this.stateKey(this.current.value.path), path: this.current.value.path, hash: this.baseHash, text: this.editor.text() };
     try {
       this.activeTabId.value = id;
       if (!this.altSwitch) this.promoteMru(id);
@@ -2495,6 +2502,7 @@ export class Controller {
       void this.main.setTitle(tab.path ? (stripExt(tab.path).split('/').pop() ?? '') : sess.info.name);
       this.navTick.value++;
       if (tab.path) await this.openPage(tab.path, { force: true, nav: 'skip' });
+      else this.saveLeft();
     } finally {
       this.tabSwitching.value = null;
     }
@@ -3147,6 +3155,29 @@ export class Controller {
     }
   }
 
+  /** The page of the tab just left, while it is still on screen: the other tab's page is being read. */
+  private left: { ws: WorkerApi; key: string; path: string; hash: string | null; text: string } | null = null;
+  private leftSaved: Promise<void> = Promise.resolve();
+
+  /** Just before the text is replaced: what was typed into the page of the tab just left goes to that page's file. */
+  private saveLeft(): void {
+    const l = this.left;
+    this.left = null;
+    const text = this.editor?.text();
+    if (!l || text === undefined || text === l.text) return;
+    this.states.delete(l.key);
+    this.leftSaved = (async () => {
+      try {
+        const res = await l.ws.writePage(l.path, text, l.hash, { deferIndex: true });
+        if (res.ok) return;
+        await l.ws.snapshot(l.path, text, 'discarded');
+        this.toast(`“${stripExt(l.path).split('/').pop()}” changed on disk just as you left it. Your last words are in its page history.`);
+      } catch (e) {
+        this.toast(`Could not save: ${explain(e)}`);
+      }
+    })();
+  }
+
   private saveEditorState(): void {
     const cur = this.current.value;
     if (!cur || !cur.exists || !this.editor) return;
@@ -3221,18 +3252,24 @@ export class Controller {
       return;
     }
     const seq = ++this.openSeq;
-    await this.flush();
-    if (seq !== this.openSeq) return;
-    this.saveEditorState();
-
     let data;
-    try {
-      data = await this.ws.readPage(path);
-    } catch (e) {
-      this.toast(explain(e));
-      return;
+    // The old page stays on screen, and can be typed in, until the new one has been read. What was typed meanwhile is saved
+    // before the text is replaced (and the new page read again: it can be the same one).
+    for (let tries = 0; ; tries++) {
+      await this.leftSaved;
+      await this.flush();
+      if (seq !== this.openSeq) return;
+      this.saveEditorState();
+      try {
+        data = await this.ws.readPage(path);
+      } catch (e) {
+        this.toast(explain(e));
+        return;
+      }
+      if (seq !== this.openSeq) return;
+      if (tries >= 5 || (this.saveState.value !== 'dirty' && this.saveState.value !== 'saving')) break;
     }
-    if (seq !== this.openSeq) return;
+    this.saveLeft();
 
     if (!data.exists && !data.folder && !(await this.ws.pageInfo(path).catch(() => ({ path })))) {
       // neither a file nor a folder of pages: it was deleted or moved away
@@ -7398,19 +7435,21 @@ export class Controller {
 
   /**
    * Say something. Only one message is up at a time: while one is showing, the next only adds to its “+N more” (the
-   * history window has every one of them). Everything is also written to the history.
+   * history window has every one of them). The Undo of what the person just did takes the older message's place instead: the
+   * Undo on the screen must be the one for the last thing done. Everything is also written to the history.
    */
   toast(text: string, action?: Toast['action'], mute?: Toast['mute'], automation?: ActivityEntry['automation'], alert = false): void {
     this.logActivity({ text, action, automation, alert });
     const cur = this.toasts.value[0];
     // a red message is never folded into an ordinary one's “+N more”: it takes its place (that one is in the history)
-    if (cur && (cur.alert || !alert)) {
+    const undo = action?.label === 'Undo' && !automation && !cur?.menuOpen;
+    if (cur && (cur.alert || (!alert && !undo))) {
       this.toasts.value = [{ ...cur, more: (cur.more ?? 0) + 1 }];
       this.armToast(cur.id, 6000);
       return;
     }
     const id = this.toastId++;
-    this.toasts.value = [{ id, text, ...(action ? { action } : {}), ...(mute ? { mute } : {}), ...(alert ? { alert: true } : {}) }];
+    this.toasts.value = [{ id, text, ...(action ? { action } : {}), ...(mute ? { mute } : {}), ...(alert ? { alert: true } : {}), ...(cur && undo && !alert ? { more: (cur.more ?? 0) + 1 } : {}) }];
     this.armToast(id, alert ? 15000 : action ? 9000 : 5000);
   }
 
