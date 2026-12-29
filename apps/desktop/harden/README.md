@@ -26,6 +26,18 @@ use, the wording), `policy.test.ts`, `sandbox.test.ts` (real attacks in the real
 are never indexed, so a rule cannot even name a linked page, and the guards on reading and writing through links are
 tested in `links-out.test.ts` instead.
 
+**`arrivals.harden.ts`** is someone hostile who can write to a synced workspace, against the question *Who changes this
+workspace?* With "Other people too", nothing new may be in use before it was allowed. It writes `rules:` in every way YAML knows
+(in braces, as an escape, a tag, an alias, merged in, in a circle), changes the text at random, gives plugins false or damaged
+records, changes files between two readings, and turns a plugin's folder into something else. Found when it was written: more
+than half of those ways of writing were not noticed, a record could name files outside the plugin, and one damaged file took all
+the settings with it.
+
+**`plugin-files.harden.ts`** gives both zip readers (the desktop's and the phone's) zips that lie, and changes `plugin.yaml` at
+random. Found: a small zip that listed the same data a thousand times filled the memory.
+
+`HARDEN_SEED` and `HARDEN_ROUNDS` make other and longer random runs. Spreadsheets have their own in `packages/core-data/harden`.
+
 ## Not covered
 
 - **The windows**: the question dialog (safe answer first, the risky one waking up after a second), the red messages and

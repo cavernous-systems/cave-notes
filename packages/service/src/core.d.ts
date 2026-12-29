@@ -226,6 +226,7 @@ declare module '@cave-notes/core-automation' {
   export function truthy(v: unknown): boolean;
   export function numbersInText(text: string): number[];
   export const FILE_CHANGING: Set<string>;
+  export function triggerKind(raw: unknown): string | null;
   export function normalizeAsk(raw: unknown): Array<{ name: string; label: string; type: string; default: unknown; options: string[] | null; min: number | null; max: number | null }>;
   export function coerceAnswers(ask: unknown[], answers: Record<string, unknown> | null | undefined): Record<string, unknown>;
   export function previewAnswers(ask: unknown[], answers: Record<string, unknown> | null | undefined): Record<string, unknown>;
@@ -367,6 +368,9 @@ declare module '@cave-notes/core-automation' {
   }
 }
 
+declare module '@cave-notes/core-index/global-tag' {
+  export function parseTagged(text: string): { value: unknown; globalKeys: string[]; globalItems: Record<string, unknown>; error?: string };
+}
 declare module '@cave-notes/core-index/config' {
   export function mergeSection(own: unknown, present: boolean, inherited: unknown, kind: 'map' | 'seq'): any;
   export interface WorkspaceConfig {

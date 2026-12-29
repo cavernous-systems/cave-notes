@@ -36,6 +36,15 @@ const isMap = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 
 const TRIGGER_ALIASES = { file_create: 'created', file_modify: 'modified', file_delete: 'deleted', created: 'created', modified: 'modified', deleted: 'deleted', match: 'match', button: 'button', plugin: 'plugin', menu: 'plugin' };
 
+/** What starts a rule, for one entry of its `on:` as the engine reads it (change, schedule, menu, …); null when it is not one. */
+export function triggerKind(raw) {
+  try {
+    return normalizeOne(raw).kind;
+  } catch {
+    return null;
+  }
+}
+
 function normalizeOne(raw) {
   // original long form: { on: property_change | time | due_date | file_create ..., property, to, cron, ... }
   if (isMap(raw) && typeof raw.on === 'string') {

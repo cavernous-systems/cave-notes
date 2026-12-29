@@ -1,4 +1,4 @@
-import { cellRef, columnLetters, plainNumber } from './workbook.js';
+import { cellRef, columnLetters, plainNumber, tooBig } from './workbook.js';
 import { columnNames } from './values.js';
 
 /**
@@ -7,19 +7,34 @@ import { columnNames } from './values.js';
  * ranges, the best first; `readTable` reads one as columns and records and says what it left out, so the person can check.
  */
 
+const MOST_SPAN = 60_000_000;
+const MOST_MERGED_ROWS = 5_000_000;
+
 const own = (cells) => cells ? cells.filter((x) => x) : []; // (holes are skipped)
 const textOf = (cell) => cell?.v ?? '';
 
 /** The sheet's rows with what a cell merged downwards says repeated in the rows it covers. */
 function filledRows(sheet) {
   if (sheet.filled) return sheet.filled;
+  // (rows that all reach a far column are work for every column on the way)
+  let span = 0;
+  for (const cells of sheet.rows.values()) if ((span += cells.length) > MOST_SPAN) throw tooBig();
   const rows = new Map([...sheet.rows].map(([r, cells]) => [r, cells.slice()]));
   const order = [...rows.keys()].sort((a, b) => a - b);
+  const at = (r) => { let [a, b] = [0, order.length]; while (a < b) { const k = (a + b) >> 1; order[k] < r ? (a = k + 1) : (b = k); } return a; };
+  /** the cells merged over more than one column, by the rows they are in */
+  const wide = new Map();
+  let work = 0;
   for (const m of sheet.merges) {
     const from = sheet.rows.get(m.r1)?.[m.c1];
-    if (!from || m.r2 === m.r1) continue;
-    for (const r of order) if (r > m.r1 && r <= m.r2 && !rows.get(r)[m.c1]) rows.get(r)[m.c1] = { ...from, fill: true };
+    for (let i = at(m.r1); i < order.length && order[i] <= m.r2; i++) {
+      if (++work > MOST_MERGED_ROWS) throw tooBig(); // merged cells never lie over each other in a real sheet, so this is not one
+      const r = order[i];
+      if (m.c2 > m.c1) { const have = wide.get(r); have ? have.push(m) : wide.set(r, [m]); }
+      if (from && r > m.r1 && !rows.get(r)[m.c1]) rows.get(r)[m.c1] = { ...from, fill: true };
+    }
   }
+  sheet.wide = wide;
   return (sheet.filled = { rows, order });
 }
 
@@ -34,7 +49,7 @@ function isTotal(cells, c1, c2) {
 }
 
 /** Merged across at least half of the columns: a heading, not a value. */
-const banner = (sheet, r, c1, c2) => sheet.merges.some((m) => m.r1 <= r && m.r2 >= r && m.c1 <= c2 && m.c2 >= c1 && m.c2 - m.c1 + 1 >= Math.max(2, (c2 - c1 + 1) / 2));
+const banner = (sheet, r, c1, c2) => (sheet.wide.get(r) ?? []).some((m) => m.c1 <= c2 && m.c2 >= c1 && m.c2 - m.c1 + 1 >= Math.max(2, (c2 - c1 + 1) / 2));
 
 /** Numbers or dates that go up in equal steps (2023, 2024, 2025; months): names of columns that happen to be numbers. */
 function isSeries(cells) {
@@ -78,13 +93,13 @@ function headerOf(sheet, rows, order, c1, c2) {
   let top = at;
   while (top > 0 && at - top < 2) {
     const r = order[top - 1];
-    const over = sheet.merges.filter((m) => m.r1 <= r && m.r2 >= r && m.c1 >= c1 && m.c2 <= c2 && m.c2 > m.c1);
+    const over = (sheet.wide.get(r) ?? []).filter((m) => m.c1 >= c1 && m.c2 <= c2);
     if (order[top] - r !== 1 || over.length === 0 || (over.length === 1 && banner(sheet, r, c1, c2) && filled(r).length === 1)) break;
     top--;
   }
   // or the other way round: this row has the groups, and the next one the names under them
   let end = at;
-  const across = (r) => sheet.merges.some((m) => m.r1 === r && m.c1 >= c1 && m.c2 <= c2 && m.c2 > m.c1);
+  const across = (r) => (sheet.wide.get(r) ?? []).some((m) => m.r1 === r && m.c1 >= c1 && m.c2 <= c2 && m.c2 > m.c1);
   while (end + 1 < order.length - 1 && end - top < 2 && across(order[end]) && order[end + 1] - order[end] === 1 && namesLike(own(rows.get(order[end + 1]).slice(c1, c2 + 1)))) end++;
   const names = rows.get(order[end]);
   let sure = false;
@@ -142,7 +157,8 @@ export function findTables(sheet) {
   const found = [];
   const lone = [];
   for (const b of blocks) {
-    const most = Math.max(...b.order.map((r) => cellsIn(rows.get(r), b.c1, b.c2).length));
+    let most = 0; // (not Math.max(...): a long sheet has more rows than a function takes values)
+    for (const r of b.order) most = Math.max(most, cellsIn(rows.get(r), b.c1, b.c2).length);
     const prev = found.findLast((t) => b.c1 <= t.c2 && b.c2 >= t.c1);
     const inside = prev && b.c1 >= prev.c1 && b.c2 <= prev.c2;
     if (prev && isTotal(rows.get(b.order[0]), b.c1, b.c2) && b.order.length === 1) {
@@ -161,7 +177,7 @@ export function findTables(sheet) {
   // nothing but single columns: the longest of them is a list with its name on top
   if (found.length === 0) {
     const cols = new Map();
-    for (const b of lone) for (const r of b.order) rows.get(r).forEach((x, c) => x && !x.fill && cols.set(c, [...(cols.get(c) ?? []), r]));
+    for (const b of lone) for (const r of b.order) rows.get(r).forEach((x, c) => { if (!x || x.fill) return; const have = cols.get(c); have ? have.push(r) : cols.set(c, [r]); });
     const [c, at] = [...cols].sort((a, b) => b[1].length - a[1].length)[0];
     const run = at.length > 2 && at[1] - at[0] > 1 && at[2] - at[1] === 1 ? at.slice(1) : at; // a title, a gap, then the list
     const [a, b] = [rows.get(run[0])[c], run.length > 1 ? rows.get(run[1])[c] : null];
@@ -235,7 +251,7 @@ export function readTable(sheet, range, { headerRows = 1, sideways = false, keep
   const headText = head.map((l, k) => l.cells.map((x, i) => {
     if (x) return textOf(x);
     if (sideways || k === head.length - 1) return '';
-    const m = sheet.merges.find((g) => g.r1 <= l.row && g.r2 >= l.row && g.c1 < cols[i] && g.c2 >= cols[i]);
+    const m = (sheet.wide.get(l.row) ?? []).find((g) => g.c1 < cols[i] && g.c2 >= cols[i]);
     return m ? textOf(rows.get(m.r1)?.[m.c1]) : '';
   }));
   let names = cols.map((_c, i) => [...new Set(headText.map((t) => t[i]).filter(Boolean))].join(' '));

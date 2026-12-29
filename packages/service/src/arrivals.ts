@@ -17,6 +17,7 @@
 import YAML from 'yaml';
 import { fs, path, sha1 } from '@cave-notes/platform';
 import { setConfigGate } from '@cave-notes/core-index/config';
+import { parseTagged } from '@cave-notes/core-index/global-tag';
 import { log } from './log';
 import { ACCEPTED_CSS, TYPED_FILE } from './accepted';
 import { setHeld } from './held';
@@ -60,6 +61,7 @@ const enc = new TextEncoder();
 const text = (b: Uint8Array): string => new TextDecoder().decode(b);
 const TAGS = { customTags: [{ tag: '!global', collection: 'map' as const }, { tag: '!global', collection: 'seq' as const }] };
 const isMap = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
+const table = <T,>(o?: Record<string, T>): Record<string, T> => Object.assign(Object.create(null) as Record<string, T>, o);
 const readOrNull = async (p: string): Promise<Uint8Array | null> => {
   try {
     return (await fs.readFile(p)) as Uint8Array;
@@ -79,40 +81,65 @@ function codeIn(node: unknown, rule: string, out: Array<{ title: string; text: s
   }
 }
 
-/** What some automation files can do. A file that cannot be read says nothing (and runs nothing). */
+/** What some automation files can do. A file that cannot be read says nothing (and runs nothing); one that can be read but not looked through is taken for the worst. */
 function powersOf(files: Map<string, Uint8Array>): { powers: Powers; can: Capability[]; code: Array<{ title: string; text: string }> } {
   const code: Array<{ title: string; text: string }> = [];
   const plain = new Map<string, Uint8Array>();
+  let unclear = false;
   for (const [rel, data] of files) {
-    const doc = YAML.parseDocument(text(data), TAGS);
-    if (doc.errors.length > 0) continue;
-    const v = doc.toJS() as unknown;
+    // read by the very function the settings are read with, so that nothing can mean one thing here and another there
+    const { value: v, error } = parseTagged(text(data));
+    if (error) continue;
     const rules = isMap(v) && Array.isArray(v.rules) ? v.rules : [];
-    plain.set(rel, enc.encode(YAML.stringify({ rules })));
-    for (const r of rules) if (isMap(r)) codeIn(r.do ?? r.actions, String(r.name ?? r.id ?? 'a rule'), code);
+    try {
+      const mine: typeof code = [];
+      for (const r of rules) if (isMap(r)) codeIn(r.do ?? r.actions, String(r.name ?? r.id ?? 'a rule'), mine);
+      plain.set(rel, enc.encode(JSON.stringify({ rules }))); // (JSON is YAML, and has no aliases)
+      code.push(...mine);
+    } catch {
+      unclear = true;
+    }
   }
   const can = capabilitiesOf({ manifest: { automations: [...plain.keys()], definitions: [] }, files: plain } as unknown as PluginPackage, 'workspace', {}).filter((c) => (POWERS as readonly string[]).includes(c.kind));
+  if (unclear) can.push({ kind: 'unclear', text: 'Is written so that Cave Notes cannot tell what it does', warn: true } as unknown as Capability);
   return { powers: { kinds: can.map((c) => c.kind), code: [...new Set(code.map((c) => sha1(c.text.trim())))].sort() }, can, code };
 }
 
-/** The `rules:` and `settings:` of a settings file as text of their own, and the rest of the file. Null when it cannot be read. */
+const holdsRules = (v: unknown): boolean => isMap(v) && (Object.hasOwn(v, 'rules') || Object.hasOwn(v, 'settings'));
+
+/**
+ * The `rules:` and `settings:` of a settings file as text of their own, and the rest of the file. Null when the file cannot be
+ * read (then nothing of it is used). Whether it has them is asked of the function the settings are read with, not of the text:
+ * YAML has many ways to write a key. When the two cannot be told apart for certain, the whole file counts as rules.
+ */
 function splitOwn(body: string): { rules: string; rest: string } | null {
-  if (!/^\s*["']?(rules|settings)["']?\s*:/m.test(body)) return { rules: '', rest: body };
-  const doc = YAML.parseDocument(body, TAGS);
-  if (doc.errors.length > 0) return null;
-  if (!YAML.isMap(doc.contents)) return { rules: '', rest: body };
-  const all = doc.contents.items;
-  const key = (p: YAML.Pair): string => String((p.key as { value?: unknown } | null)?.value ?? p.key);
-  const ours = all.filter((p) => key(p) === 'rules' || key(p) === 'settings');
-  if (ours.length === 0) return { rules: '', rest: body };
+  const read = parseTagged(body);
+  if (read.error) return null;
+  if (!holdsRules(read.value)) return { rules: '', rest: body };
+  const whole = { rules: body, rest: '' };
   try {
+    const doc = YAML.parseDocument(body, TAGS);
+    if (!YAML.isMap(doc.contents)) return whole;
+    const all = doc.contents.items;
+    const key = (p: YAML.Pair): string => String((p.key as { value?: unknown } | null)?.value ?? p.key);
+    const ours = all.filter((p) => key(p) === 'rules' || key(p) === 'settings');
     doc.contents.items = ours;
     const rules = doc.toString({ lineWidth: 0 });
     doc.contents.items = all.filter((p) => !ours.includes(p));
-    return { rules, rest: doc.contents.items.length > 0 ? doc.toString({ lineWidth: 0 }) : '' };
+    const rest = doc.contents.items.length > 0 ? doc.toString({ lineWidth: 0 }) : '';
+    const [a, b] = [parseTagged(rules), parseTagged(rest)];
+    const v = read.value as Record<string, unknown>;
+    const same = !a.error && !b.error && !holdsRules(b.value) && isMap(a.value) && JSON.stringify([a.value.rules, a.value.settings]) === JSON.stringify([v.rules, v.settings]);
+    return same ? { rules, rest } : whole;
   } catch {
-    return null; // an alias from one section into another: the two cannot be told apart
+    return whole; // an alias from one section into another
   }
+}
+/** The rest of a file with the rules that were accepted of it before. */
+function joined(rest: string, rules: string | undefined): string {
+  if (!rules) return rest;
+  const both = `${rest}\n${rules}`;
+  return parseTagged(both).error ? rules : both;
 }
 
 /** Record what was typed or saved in this app, for the workspace whose `.cave-notes` folder is open in a tab of its own. */
@@ -127,7 +154,8 @@ export async function noteTyped(typedFile: string, data: string): Promise<void> 
 }
 
 export class Arrivals {
-  private st: State = { format: 1, plugins: {}, own: {}, css: null, refused: {} };
+  // (tables without a prototype: a folder can be called `constructor`)
+  private st: State = { format: 1, plugins: table(), own: table(), css: null, refused: table() };
   private loaded: Promise<void> | null = null;
   /** nothing was accepted on this computer yet, and the workspace was in use here before there was such a thing: it is all taken as it is */
   private adopt = false;
@@ -227,7 +255,7 @@ export class Arrivals {
     return (this.loaded ??= (async () => {
       try {
         const v = JSON.parse((await fs.readFile(path.join(this.o.store, 'state.json'), 'utf8')) as string) as State;
-        if (v?.format === 1) this.st = { ...this.st, ...v };
+        if (v?.format === 1) this.st = { format: 1, plugins: table(v.plugins), own: table(v.own), css: typeof v.css === 'string' ? v.css : null, refused: table(v.refused) };
       } catch (e) {
         // (only when there is nothing yet: a file that cannot be read is no reason to accept everything)
         this.adopt = this.o.known && (e as { code?: string }).code === 'ENOENT';
@@ -268,12 +296,23 @@ export class Arrivals {
 
     const plugins = new Map<string, ConfigFile[]>();
     for (const i of installed) {
-      const r = await this.plugin(i, all, typed);
+      const r = await this.plugin(i, all, typed).catch((e: Error) => {
+        // one plugin that cannot be looked at does not take the other settings with it
+        log.warn(`the plugin in ${i.folder} could not be looked at: ${e.message}`);
+        return { use: this.st.plugins[i.folder] ? path.join(this.o.store, 'plugins', i.folder) : null, dirty: false, wait: Infinity } as Awaited<ReturnType<Arrivals['plugin']>>;
+      });
       dirty ||= r.dirty;
       wait = Math.min(wait, r.wait);
       if (r.offer) offers.set(r.offer.key, r.offer);
       if (r.use === 'folder') {
-        plugins.set(i.folder, files.filter((f) => folderOf(f.name) === i.folder));
+        // exactly the files that were looked at: one that changed since it was read is not used, and is looked at again
+        const here = files.filter((f) => folderOf(f.name) === i.folder);
+        const good = here.filter((f) => {
+          const seen = r.files?.get(f.name.slice(`plugins/${i.folder}/`.length));
+          return seen !== undefined && fingerprint(seen) === fingerprint(f.text);
+        });
+        if (good.length < here.length) wait = Math.min(wait, 500);
+        plugins.set(i.folder, good);
         continue;
       }
       held.set(i.folder, r.use);
@@ -328,7 +367,7 @@ export class Arrivals {
         ownText.set(f.name, f.text);
         continue;
       }
-      ownText.set(f.name, `${cut.rest}\n${have?.text ?? ''}`);
+      ownText.set(f.name, joined(cut.rest, have?.text));
       offers.set(key, this.offer({ key, sig, kind: 'rules', name: f.name, why: have ? 'changed' : 'new', fresh, code: code.filter((c) => !was.code.includes(sha1(c.text.trim()))) }));
     }
     // a file that is gone takes its accepted rules with it, except for a moment while everything is still arriving
@@ -397,7 +436,7 @@ export class Arrivals {
   }
 
   /** One installed plugin: is its folder used, or the copy (null: there is none, it is not used yet)? */
-  private async plugin(i: InstalledPlugin, all: boolean, typed: Set<string>): Promise<{ use: 'folder' | string | null; offer?: Offer; dirty: boolean; wait: number }> {
+  private async plugin(i: InstalledPlugin, all: boolean, typed: Set<string>): Promise<{ use: 'folder' | string | null; files?: Map<string, Uint8Array>; offer?: Offer; dirty: boolean; wait: number }> {
     const dir = path.join(this.o.dir, 'plugins', i.folder);
     const copy = path.join(this.o.store, 'plugins', i.folder);
     const have = this.st.plugins[i.folder];
@@ -414,10 +453,10 @@ export class Arrivals {
     const kept = have ? copy : null;
     if (have?.sig === sig) {
       this.seen.delete(i.folder);
-      return { use: 'folder', dirty: false, wait: Infinity };
+      return { use: 'folder', files, dirty: false, wait: Infinity };
     }
     const key = `plugin:${i.folder}`;
-    const accept = async (powers: Powers): Promise<{ use: 'folder'; dirty: true; wait: number }> => {
+    const accept = async (powers: Powers): Promise<{ use: 'folder'; files: Map<string, Uint8Array>; dirty: true; wait: number }> => {
       this.seen.delete(i.folder);
       const tmp = `${copy}.tmp`;
       await fs.rm(tmp, { recursive: true, force: true });
@@ -430,14 +469,15 @@ export class Arrivals {
       await fs.rename(tmp, copy);
       this.st.plugins[i.folder] = { sig, version: i.record.version, powers };
       delete this.st.refused[key];
-      return { use: 'folder', dirty: true, wait: Infinity };
+      return { use: 'folder', files, dirty: true, wait: Infinity };
     };
     const automations = new Map([...files].filter(([rel]) => rel.startsWith('automations/')));
     const { powers, can, code } = powersOf(automations);
     const base = { key, sig, kind: 'plugin' as const, name: i.record.name, version: i.record.version, ...(have?.version ? { from: have.version } : {}) };
 
     const manifest = files.get(PLUGIN_MANIFEST);
-    const min = manifest ? String((YAML.parse(text(manifest)) as { plugin?: { minAppVersion?: unknown } } | null)?.plugin?.minAppVersion ?? '') : '';
+    const said = manifest ? (parseTagged(text(manifest)).value as { plugin?: { minAppVersion?: unknown } } | null | undefined) : null;
+    const min = String(said?.plugin?.minAppVersion ?? '');
     if (min && this.o.appVersion && compareVersions(this.o.appVersion, min) < 0) return { use: kept, dirty: false, wait: Infinity, offer: this.offer({ ...base, why: 'tooNew', fresh: [{ kind: 'app', text: `It needs Cave Notes ${min} or newer.`, warn: false }], code: [] }) };
 
     const here = this.isOwn(key, sig) || this.adopt;

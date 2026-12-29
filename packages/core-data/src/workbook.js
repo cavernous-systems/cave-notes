@@ -17,21 +17,28 @@ export const isSpreadsheet = (file) => /\.(xlsx|xlsm|ods)$/i.test(file);
 /** Bigger than this is not read: the file, one part of it unpacked, and the filled cells of a sheet. */
 const MOST_BYTES = 50 * 1024 * 1024;
 const MOST_UNPACKED = 400 * 1024 * 1024;
+const MOST_IN_ALL = 600 * 1024 * 1024;
 const MOST_CELLS = 3_000_000;
+const MOST_COLUMNS = 16384;
+const MOST_MERGES = 200_000;
 
-const tooBig = () => new DataError('This spreadsheet is too large to import. Copy the part you need into a smaller file.');
+export const tooBig = () => new DataError('This spreadsheet is too large to import. Copy the part you need into a smaller file.');
+
+const damaged = () => new DataError('This spreadsheet could not be read. It may be damaged.');
 
 // ---------------------------------------------------------------- XML
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const codePoint = (n) => (n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : '');
-const unescape = (s) => (s.includes('&') ? s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (all, hex, dec, name) => (hex ? codePoint(parseInt(hex, 16)) : dec ? codePoint(Number(dec)) : ENTITIES[name] ?? all)) : s);
+const unescape = (s) => (s.includes('&') ? s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (all, hex, dec, name) => (hex ? codePoint(parseInt(hex, 16)) : dec ? codePoint(Number(dec)) : (Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : all))) : s);
 const local = (name) => name.slice(name.indexOf(':') + 1);
 
 /** The attributes of a tag, by their full name and by the name without its prefix (the first of two such wins). */
 function attributes(text) {
   const out = {};
-  for (const m of text.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+  // one after the other from the start (looking for the next one anywhere would take for ever on a long text that has none)
+  const re = /[\s/]*([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y;
+  for (let m; (m = re.exec(text)); ) {
     const value = unescape(m[2] ?? m[3]);
     out[m[1]] = value;
     out[local(m[1])] ??= value;
@@ -39,25 +46,88 @@ function attributes(text) {
   return out;
 }
 
-/** Walk through XML: `open(name, attrs, empty)`, `close(name)`, `text(string)`. Names come without their prefix (files differ in it); attributes are read when `attrs()` is called. */
+/**
+ * Walk through XML: `open(name, attrs, empty)`, `close(name)`, `text(string)`. Names come without their prefix (files differ in
+ * it); attributes are read when `attrs()` is called. It goes through the text once, whatever is in it: something that is opened
+ * and never ends means the file is cut off, and nothing of it is taken.
+ */
 function walk(xml, { open, close, text }) {
-  const re = /<(?:!--[\s\S]*?-->|!\[CDATA\[([\s\S]*?)\]\]>|\?[\s\S]*?\?>|![^>]*>|\/([^\s>]+)\s*>|([^\s/>]+)((?:\s+[^\s=>/]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>)|([^<]+)/g;
-  for (let m; (m = re.exec(xml)); ) {
-    if (m[6] !== undefined) text?.(unescape(m[6]));
-    else if (m[3] !== undefined) {
-      const name = local(m[3]);
-      open?.(name, () => attributes(m[4]), m[5] === '/');
-      if (m[5] === '/') close?.(name);
-    } else if (m[2] !== undefined) close?.(local(m[2]));
-    else if (m[1] !== undefined) text?.(m[1]);
+  const end = (mark, from) => {
+    const at = xml.indexOf(mark, from);
+    if (at < 0) throw damaged();
+    return at;
+  };
+  const nameRe = /[^\s/>]+/y;
+  for (let i = 0; i < xml.length; ) {
+    if (xml[i] !== '<') {
+      const at = xml.indexOf('<', i);
+      const to = at < 0 ? xml.length : at;
+      text?.(unescape(xml.slice(i, to)));
+      i = to;
+    } else if (xml.startsWith('<!--', i)) i = end('-->', i + 4) + 3;
+    else if (xml.startsWith('<![CDATA[', i)) {
+      const to = end(']]>', i + 9);
+      text?.(xml.slice(i + 9, to));
+      i = to + 3;
+    } else if (xml[i + 1] === '?') i = end('?>', i + 2) + 2;
+    else if (xml[i + 1] === '!') i = end('>', i + 2) + 1;
+    else {
+      const closing = xml[i + 1] === '/';
+      nameRe.lastIndex = i + (closing ? 2 : 1);
+      const m = nameRe.exec(xml);
+      if (!m) { i++; continue; } // a < that starts nothing
+      const from = nameRe.lastIndex;
+      // the end of the tag: the first > that is not inside quotes
+      let to = from;
+      for (;;) {
+        const gt = end('>', to);
+        let q = to;
+        while (q < gt && xml[q] !== '"' && xml[q] !== "'") q++;
+        if (q >= gt) { to = gt; break; }
+        to = end(xml[q], q + 1) + 1;
+      }
+      const name = local(m[0]);
+      if (closing) close?.(name);
+      else {
+        const empty = xml[to - 1] === '/';
+        open?.(name, () => attributes(xml.slice(from, empty ? to - 1 : to)), empty);
+        if (empty) close?.(name);
+      }
+      i = to + 1;
+    }
   }
+}
+
+/** How much was unpacked of each open file, all its parts together. */
+const unpacked = new WeakMap();
+
+/** A part as bytes. What the zip says about its size is only what it says: it is counted while unpacking, and stopped when it is too much. */
+function unpack(zip, file) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    const before = unpacked.get(zip) ?? 0;
+    const stream = file.internalStream('uint8array');
+    const stop = (e) => { stream.pause(); chunks.length = 0; reject(e); };
+    stream.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MOST_UNPACKED || before + size > MOST_IN_ALL) stop(tooBig());
+      else chunks.push(chunk);
+    }).on('error', () => stop(damaged())).on('end', () => {
+      unpacked.set(zip, before + size);
+      const out = new Uint8Array(size);
+      let at = 0;
+      for (const c of chunks) { out.set(c, at); at += c.length; }
+      resolve(out);
+    }).resume();
+  });
 }
 
 async function part(zip, name) {
   const file = zip.file(name) ?? zip.file(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'))[0];
   if (!file) return null;
   if ((file._data?.uncompressedSize ?? 0) > MOST_UNPACKED) throw tooBig();
-  const bytes = await file.async('uint8array');
+  const bytes = await unpack(zip, file);
   const utf16 = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : null;
   return new TextDecoder(utf16 ?? 'utf-8').decode(bytes);
 }
@@ -149,8 +219,20 @@ class Sheet {
     this.count = 0;
   }
 
+  merge(m) {
+    if (this.merges.length >= MOST_MERGES) throw tooBig();
+    this.merges.push(m);
+  }
+
+  /** Hide the columns `from` up to (not with) `to`. */
+  hideCols(from, to) {
+    const [a, b] = [Math.max(0, Math.floor(from) || 0), Math.min(MOST_COLUMNS, Math.floor(to) || 0)];
+    if (this.hiddenCols.size >= MOST_COLUMNS || (this.hides = (this.hides ?? 0) + Math.max(0, b - a)) > 2_000_000) return; // (the same ones over and over)
+    for (let i = a; i < b; i++) this.hiddenCols.add(i);
+  }
+
   put(r, c, cell) {
-    if (!cell) return;
+    if (!cell || !Number.isSafeInteger(r) || r < 0 || !Number.isSafeInteger(c) || c < 0 || c >= MOST_COLUMNS) return; // outside any sheet there is
     if (++this.count > MOST_CELLS) throw tooBig();
     let row = this.rows.get(r);
     if (!row) this.rows.set(r, (row = []));
@@ -278,10 +360,10 @@ async function excelSheet(zip, path, sheet, { strings, formats }, from1904) {
         if (n === 'v') { into = 'v'; cell.v = ''; } else if (n === 't') into = 'is'; else if (n === 'f') cell.formula = true; else if (n === 'rPh') phonetic = true;
       } else if (n === 'mergeCell') {
         const m = area(attrs().ref ?? '');
-        if (m) sheet.merges.push(m);
+        if (m) sheet.merge(m);
       } else if (n === 'col') {
         const a = attrs();
-        if (/^(1|true)$/i.test(a.hidden ?? '')) for (let i = Number(a.min) - 1; i < Math.min(Number(a.max), 16384); i++) sheet.hiddenCols.add(i);
+        if (/^(1|true)$/i.test(a.hidden ?? '')) sheet.hideCols(Number(a.min) - 1, Number(a.max));
       } else if (n === 'hyperlink') {
         const m = area(attrs().ref ?? '');
         const at = m && sheet.rows.get(m.r1)?.[m.c1];
@@ -377,7 +459,7 @@ function odsSheets(xml) {
         case 'table-column': {
           const a = attrs();
           const k = many(a['table:number-columns-repeated']);
-          if (/collapse|filter/.test(a['table:visibility'] ?? '')) for (let i = col; i < Math.min(col + k, 16384); i++) sheet?.hiddenCols.add(i);
+          if (/collapse|filter/.test(a['table:visibility'] ?? '')) sheet?.hideCols(col, col + k);
           col += k;
           break;
         }
@@ -411,7 +493,7 @@ function odsSheets(xml) {
         if (value) for (let i = 0; i < Math.min(times, 16384 - c); i++) row.cells.push([c + i, value]);
         const down = many(cell.a['table:number-rows-spanned']);
         const across = many(cell.a['table:number-columns-spanned']);
-        if (value && (down > 1 || across > 1)) sheet?.merges.push({ r1: r, c1: c, r2: r + down - 1, c2: c + across - 1 });
+        if (value && (down > 1 || across > 1)) sheet?.merge({ r1: r, c1: c, r2: r + down - 1, c2: c + across - 1 });
         c += times;
         cell = null;
       } else if (n === 'table-row' && row && sheet) {
@@ -483,5 +565,11 @@ export async function openWorkbook(bytes) {
     throw e instanceof DataError ? e : new DataError('This spreadsheet could not be read. It may be damaged.');
   }
   if (sheets.length === 0) throw new DataError('This spreadsheet has no sheets with cells in them.');
-  return sheets;
+  return sheets.map((s) => ({ ...s, read: async () => {
+    try {
+      return await s.read();
+    } catch (e) {
+      throw e instanceof DataError ? e : damaged();
+    }
+  } }));
 }

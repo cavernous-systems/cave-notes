@@ -13,7 +13,7 @@
  */
 import YAML from 'yaml';
 import { pluginFilesDir } from './held';
-import { FILE_CHANGING, coerceAnswers, normalizeAsk, parseAutomations, previewAnswers } from '@cave-notes/core-automation';
+import { FILE_CHANGING, coerceAnswers, normalizeAsk, parseAutomations, previewAnswers, triggerKind } from '@cave-notes/core-automation';
 import { fs, path, sha1 } from '@cave-notes/platform';
 import { safeStem } from '@cave-notes/core-tree';
 
@@ -556,6 +556,12 @@ function actionNames(node: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
+/** Whether a trigger starts its rule without the person, as the engine reads it (`{ menu: x, change: y }` is a change). */
+function startsItself(t: unknown): boolean {
+  const kind = triggerKind(t) ?? (typeof t === 'string' ? t : isMap(t) ? Object.keys(t)[0] : undefined);
+  return kind !== undefined && kind !== 'button' && kind !== 'plugin' && kind !== 'menu';
+}
+
 /** In words, when an automation that is not a button or a menu automation runs. */
 function whenText(t: Record<string, unknown> | string): string {
   const kind = typeof t === 'string' ? t : Object.keys(t)[0]!;
@@ -614,7 +620,7 @@ export async function abilitiesGained(can: Capability[], installedAutomations: s
       if (a.has('run_js')) had.add('runs-js');
       if (a.has('install_automations')) had.add('installs-automations');
       if ([...a].some((n) => FILE_CHANGING.has(n))) had.add('changes-pages');
-      if ((list(r.on ?? r.trigger) as Array<Record<string, unknown> | string>).some((t) => !['button', 'plugin', 'menu'].includes(typeof t === 'string' ? t : (Object.keys(t)[0] ?? 'menu')))) had.add('runs-on-its-own');
+      if ((list(r.on ?? r.trigger) as Array<Record<string, unknown> | string>).some(startsItself)) had.add('runs-on-its-own');
     }
   }
   return can.filter((c) => ['runs-shell', 'runs-js', 'installs-automations', 'changes-pages', 'runs-on-its-own'].includes(c.kind) && !had.has(c.kind)).map((c) => ({ kind: c.kind, text: c.text }));
@@ -649,10 +655,7 @@ export function capabilitiesOf(pkg: PluginPackage, scope: PluginScope, values: R
       }
       if (names.has('install_automations')) installs = true;
       const triggers = list(r.on ?? r.trigger) as Array<Record<string, unknown> | string>;
-      const selfStarting = triggers.filter((t) => {
-        const k = typeof t === 'string' ? t : Object.keys(t)[0];
-        return k !== 'button' && k !== 'plugin' && k !== 'menu';
-      });
+      const selfStarting = triggers.filter(startsItself);
       if (selfStarting.length > 0) own.push(`${label} (${whenText(selfStarting[0]!)})`);
     }
   }
@@ -1095,6 +1098,16 @@ export interface InstalledPlugin {
 }
 
 /** The plugins installed in a settings folder (those with a record). */
+/** A record comes with the folder, by sync too, so it can say anything: only paths inside the plugin's folder count, and what is missing is filled in. */
+function tidyRecord(rec: InstallRecord, folder: string): InstallRecord {
+  const word = (v: unknown, or: string): string => (typeof v === 'string' || typeof v === 'number' ? String(v) : or);
+  return {
+    ...rec, name: word(rec.name, folder), version: word(rec.version, '0.0.0'), setup: isMap(rec.setup) ? rec.setup : {}, scope: PLUGIN_SCOPES.includes(rec.scope) ? rec.scope : 'workspace',
+    items: (Array.isArray(rec.items) ? rec.items : []).filter((x) => isMap(x) && typeof x.path === 'string' && safeRel(x.path) !== null).map((x) => ({ ...x, path: safeRel(x.path)! })),
+    pages: Array.isArray(rec.pages) ? rec.pages.filter(isMap) as InstallRecord['pages'] : [], ...(rec.hold !== undefined ? { hold: Array.isArray(rec.hold) ? rec.hold.map(String) : [] } : {}),
+  };
+}
+
 export async function listInstalled(settingsDir: string): Promise<InstalledPlugin[]> {
   const out: InstalledPlugin[] = [];
   const base = path.join(settingsDir, 'plugins');
@@ -1107,7 +1120,7 @@ export async function listInstalled(settingsDir: string): Promise<InstalledPlugi
   for (const folder of names.filter((n) => !n.startsWith('.')).sort()) {
     try {
       const rec = JSON.parse(await fs.readFile(path.join(base, folder, PLUGIN_RECORD), 'utf8')) as InstallRecord;
-      if (rec && typeof rec.plugin === 'string') out.push({ folder, record: rec });
+      if (rec && typeof rec.plugin === 'string') out.push({ folder, record: tidyRecord(rec, folder) });
     } catch {
       /* not an installed plugin */
     }

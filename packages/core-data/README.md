@@ -21,3 +21,9 @@ t.deleteRow(3);
 - **YAML**: as JSON. Comments are kept; the spacing may be tidied.
 
 Nothing here reads or writes files.
+
+## Hardening
+
+`npm run harden` reads spreadsheets nobody made in a spreadsheet: ones that lie about their size, never end, merge the whole sheet
+fifty thousand times, or are damaged at random. Each is imported in a thread of its own and has to give a table, or an error in
+plain words, within 15 seconds. `HARDEN_SEED` and `HARDEN_ROUNDS` make other and longer random runs.

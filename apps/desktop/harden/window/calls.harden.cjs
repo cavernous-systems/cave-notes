@@ -49,6 +49,14 @@ module.exports = async (ctx) => {
       return all.sort().join('\n');
     };
     const before = snapshot();
+    // a call that asks the person to pick a file or folder is answered with Cancel: left open, dozens of dialogs pile up on the window until it dies
+    const { dialog, shell } = require('electron');
+    // and nothing is really opened in another program: each run would leave dozens of file and browser windows behind
+    shell.openPath = async () => '';
+    shell.showItemInFolder = () => {};
+    shell.openExternal = async () => {};
+    dialog.showOpenDialog = async () => ({ canceled: true, filePaths: [] });
+    dialog.showSaveDialog = async () => ({ canceled: true, filePath: '' });
     await h.ready();
 
     const { main: MAIN, worker: WORKER } = methodLists();

@@ -18,7 +18,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "harden": "node --test --test-concurrency=1 \"harden/*.harden.js\""
   },
   "dependencies": {
     "jsonc-parser": "^3.3.1",

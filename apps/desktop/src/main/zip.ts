@@ -108,7 +108,11 @@ export function readZip(buf: Buffer, limits = { entries: 2000, bytes: 100 * 1024
   if (count > limits.entries) throw new Error(`The zip holds too many files (${count}).`);
   const out: ZipEntry[] = [];
   let total = 0;
+  const inside = (from: number, length: number): void => {
+    if (from < 0 || from + length > buf.length) throw new Error('The zip file is damaged.');
+  };
   for (let n = 0; n < count; n++) {
+    inside(p, 46);
     if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('The zip file is damaged.');
     const flags = buf.readUInt16LE(p + 8);
     const method = buf.readUInt16LE(p + 10);
@@ -126,12 +130,24 @@ export function readZip(buf: Buffer, limits = { entries: 2000, bytes: 100 * 1024
     if (flags & 1) throw new Error('A zip that needs a password cannot be read.');
     total += usize;
     if (total > limits.bytes) throw new Error('The zip is too large.');
+    inside(local, 30);
     if (buf.readUInt32LE(local) !== 0x04034b50) throw new Error('The zip file is damaged.');
     const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
+    inside(start, csize);
     const raw = buf.subarray(start, start + csize);
     let data: Buffer;
-    if (method === 0) data = Buffer.from(raw);
-    else if (method === 8) data = zlib.inflateRawSync(raw, { maxOutputLength: Math.max(usize, 1) + 1024 });
+    // what is unpacked is as long as was said, or the sum above would mean nothing (a small zip can list the same data a thousand times)
+    if (method === 0) {
+      if (csize !== usize) throw new Error('The zip file is damaged.');
+      data = Buffer.from(raw);
+    } else if (method === 8) {
+      try {
+        data = zlib.inflateRawSync(raw, { maxOutputLength: Math.max(usize, 1) });
+      } catch {
+        throw new Error('The zip file is damaged.');
+      }
+      if (data.length !== usize) throw new Error('The zip file is damaged.');
+    }
     else throw new Error(`The zip uses a compression method (${method}) that cannot be read.`);
     out.push({ name: name.replace(/\\/g, '/'), data });
   }

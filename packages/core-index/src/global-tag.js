@@ -46,6 +46,15 @@ export const TAGS = [
  * @returns {{ value: any, globalKeys: string[], globalItems: Record<string, any>, error?: string }}
  */
 export function parseTagged(text) {
+  try {
+    return tagsAndValue(text);
+  } catch (e) {
+    // (aliases that unfold without end, lists in lists thousands deep)
+    return { value: undefined, globalKeys: [], globalItems: {}, error: String(e?.message ?? e).split('\n')[0] };
+  }
+}
+
+function tagsAndValue(text) {
   const doc = YAML.parseDocument(text, { customTags: TAGS });
   if (doc.errors.length) return { value: undefined, globalKeys: [], globalItems: {}, error: String(doc.errors[0].message).split('\n')[0] };
   const globalKeys = [];
