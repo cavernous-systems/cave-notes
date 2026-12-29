@@ -1730,6 +1730,13 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
       const done = await new Promise<boolean>((resolve) => execFile('fc-cache', ['-f', dir], (err) => resolve(!err)));
       return done ? `Installed in ${dir}. Programs you already have open may need a restart to see them.` : `Copied to ${dir}, but the font cache could not be refreshed; log out and in, or run fc-cache.`;
     },
+    async pictureData(url) {
+      if (!/^cave-asset:/.test(String(url))) return null;
+      const abs = assetFileOf(String(url));
+      const mime = abs ? MIME[path.extname(abs).toLowerCase()] : undefined;
+      if (!abs || !mime || (await fs.promises.stat(abs)).size > 60 * 1024 * 1024) return null;
+      return `data:${mime};base64,${(await fs.promises.readFile(abs)).toString('base64')}`;
+    },
     async saveDataFile(req) {
       const ext = String(req.extension).replace(/[^a-z0-9]/gi, '');
       const base = String(req.defaultName).replace(/[\\/:*?"<>|]+/g, '-').trim() || 'export';

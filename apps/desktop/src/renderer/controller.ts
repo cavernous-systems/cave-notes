@@ -86,6 +86,7 @@ export type DialogSpec =
   | { kind: 'history'; path: string }
   | { kind: 'activity' }
   | { kind: 'transfer'; paths: string[]; mode: 'move' | 'copy' }
+  | { kind: 'canvas-export'; canvas: import('@cave-notes/ui-canvas').Canvas; selected: string[]; title: string; /** start with only what is selected */ selection: boolean }
   | { kind: 'export-styles' }
   | { kind: 'exported'; path: string }
   | { kind: 'page-icon'; path: string }
@@ -1606,7 +1607,33 @@ export class Controller {
   openExport(): void {
     const cur = this.current.value;
     if (!cur?.exists) return;
+    if (this.isCanvasPage(cur.path) && this.canvasView.value) return this.openCanvasExport(false);
     this.dialog.value = { kind: 'export', markdown: this.editorRef?.text() ?? '', title: pageTitleOf(cur.path), path: cur.path };
+  }
+
+  /** Is a canvas shown (and not its file as text)? Then Export makes a picture or a web page of it. */
+  get onCanvas(): boolean {
+    return this.canvasView.value !== null && this.isCanvasPage(this.current.value?.path ?? '');
+  }
+
+  openCanvasExport(selection: boolean): void {
+    const [cur, cv] = [this.current.value, this.canvasView.value];
+    if (!cur?.exists || !cv) return;
+    if (cv.current.nodes.length + cv.current.edges.length === 0) return void this.toast('There is nothing on this canvas to export yet.');
+    this.dialog.value = { kind: 'canvas-export', canvas: cv.current, selected: cv.selected, title: pageTitleOf(cur.path), selection };
+  }
+
+  /** The picture behind an address `assetUrl` gave, as a `data:` address, or null. */
+  pictureData(url: string): Promise<string | null> {
+    return this.main.pictureData(url).catch(() => null);
+  }
+
+  /** Ask where to save an exported canvas, and write it. Resolves true when it was saved. */
+  async saveCanvas(f: { data: string | Uint8Array; title: string; extension: 'png' | 'jpg' | 'svg' | 'html' }): Promise<boolean> {
+    const labels = { png: 'PNG picture', jpg: 'JPEG picture', svg: 'SVG drawing', html: 'Web page' } as const;
+    const saved = await this.main.saveDataFile({ title: 'Export Canvas', defaultName: f.title, extension: f.extension, label: labels[f.extension], data: f.data });
+    if (saved) this.exportDone(saved);
+    return saved !== null;
   }
 
   /** Make the file. Resolves true when one was saved. */

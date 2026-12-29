@@ -1149,7 +1149,9 @@ export interface MainApi {
    * and then its slides). Resolves to the file, or null if cancelled.
    */
   exportPdfParts(req: { parts: string[]; defaultName: string; title?: string }): Promise<string | null>;
-  /** Ask where to save some bytes (a table as CSV, Excel or OpenDocument) and write them there; null if cancelled. */
+  /** The picture behind an address of the app's own (`cave-asset://`), as a `data:` address; null when it is no picture of an open workspace. */
+  pictureData(url: string): Promise<string | null>;
+  /** Ask where to save some bytes (a table as CSV, Excel or OpenDocument, a canvas as a picture) and write them there; null if cancelled. */
   saveDataFile(req: { title: string; defaultName: string; extension: string; label: string; data: string | Uint8Array }): Promise<string | null>;
   /** `diagrams`: pictures of the page's diagrams, drawn by the window (only it can draw them), by their text */
   exportDocument(req: { format: 'docx' | 'odt' | 'pdf'; markdown: string; title: string; style: Record<string, unknown>; defaultName: string; diagrams?: Record<string, { svg: string; png?: string; width: number; height: number }> }): Promise<string | null>;
@@ -1313,7 +1315,7 @@ export interface RawBridge {
 
 export const MAIN_METHODS = [
   'chooseWorkspace', 'getSettings', 'setSettings', 'attachWorkspace', 'detachWorkspace', 'openPath', 'appConfigFolder', 'showInFolder', 'openExternal', 'updateStatus', 'checkForUpdate', 'checkForLaterUpdate', 'installUpdate', 'restartApp', 'bootInfo', 'restoreTrash', 'listTrash', 'restoreTrashItem', 'newNotebook', 'rendererReady', 'inspectAt', 'toggleDevTools', 'customCss', 'customCssFile', 'previousVersions',
-  'workspaceStatus', 'promoteFolder', 'removeWorkspace', 'scanWorkspaces', 'ignoredWorkspaces', 'listIgnoreFiles', 'suggestIgnoreFolders', 'saveIgnoreFile', 'deleteIgnoreFile', 'addIgnoreFolder', 'trash', 'setTitle', 'setTheme', 'closeNow', 'getWindowInit', 'setWindowTabs', 'newWindow', 'moveTabToWindow', 'revealPath', 'fileIcon', 'runScript', 'stopScript', 'forgetScriptApprovals', 'permissionAnswer', 'permissionReview', 'permissionsPending', 'permissionStatus', 'approvePlugin', 'noteScripts', 'frameUrl', 'htmlScriptsKnown', 'allowHtmlScripts', 'setHeaderColor', 'exportSettings', 'exportDocument', 'saveDataFile', 'exportPresentation', 'exportPdfParts', 'getDisplays', 'presentStart', 'presentGo', 'presentStop', 'getGlobalExportStyles', 'setGlobalExportStyles', 'bundledFonts', 'saveFonts', 'installFonts', 'importSettings', 'isFile', 'quickReadFile', 'quickWriteFile', 'docsFolder', 'saveDocsZip', 'getGlobalStyleFiles', 'pickImportFiles', 'readPluginSource', 'pluginStore', 'pluginStorePackage', 'logSources', 'readLog',
+  'workspaceStatus', 'promoteFolder', 'removeWorkspace', 'scanWorkspaces', 'ignoredWorkspaces', 'listIgnoreFiles', 'suggestIgnoreFolders', 'saveIgnoreFile', 'deleteIgnoreFile', 'addIgnoreFolder', 'trash', 'setTitle', 'setTheme', 'closeNow', 'getWindowInit', 'setWindowTabs', 'newWindow', 'moveTabToWindow', 'revealPath', 'fileIcon', 'runScript', 'stopScript', 'forgetScriptApprovals', 'permissionAnswer', 'permissionReview', 'permissionsPending', 'permissionStatus', 'approvePlugin', 'noteScripts', 'frameUrl', 'htmlScriptsKnown', 'allowHtmlScripts', 'setHeaderColor', 'exportSettings', 'exportDocument', 'pictureData', 'saveDataFile', 'exportPresentation', 'exportPdfParts', 'getDisplays', 'presentStart', 'presentGo', 'presentStop', 'getGlobalExportStyles', 'setGlobalExportStyles', 'bundledFonts', 'saveFonts', 'installFonts', 'importSettings', 'isFile', 'quickReadFile', 'quickWriteFile', 'docsFolder', 'saveDocsZip', 'getGlobalStyleFiles', 'pickImportFiles', 'readPluginSource', 'pluginStore', 'pluginStorePackage', 'logSources', 'readLog',
 ] as const satisfies ReadonlyArray<keyof MainApi>;
 
 export const WORKER_METHODS = [

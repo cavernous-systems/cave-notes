@@ -154,6 +154,24 @@ A Mermaid flowchart written in a page can be made into a canvas laid out like it
 - **Edit** (top right of the canvas) opens the canvas in a new tab;
 - it follows the canvas when that changes.
 
+## Exporting
+
+**Export Canvas…** in the main menu (`Ctrl+Shift+E`), or in the right-click menu of the empty canvas, makes a file of the canvas. A preview shows what you will get.
+
+| Format | Good for |
+|---|---|
+| **PNG** | documents, chats and slides |
+| **JPG** | smaller files when there are photos on the canvas |
+| **SVG** | printing, and changing it in a drawing program such as Inkscape: it stays sharp at any size, and text and shapes stay text and shapes |
+| **HTML** | sharing: one file that opens in any browser, with text to select, web links to follow, cards that scroll, and buttons to zoom |
+
+- **Size** (PNG and JPG) says how many pixels the picture gets. A very large canvas is made as large as a picture can be.
+- **Colours** are those on the screen, or always light or dark.
+- **Background:** without it, what is around the cards is see-through. JPG always has one.
+- **Only what is selected** exports the selected cards (a group with what is in it) and the arrows between them. **Export Selection…** in the right-click menu of a card starts with it.
+
+The whole canvas is exported, whatever part of it is on the screen. In PNG, JPG and SVG, a card with more text than fits shows only the part you see without scrolling; the dialog says so when there are any. Pictures are put inside the file. An SVG uses the fonts of the computer it is opened on. In the Android app, canvases cannot be exported yet.
+
 ## Ideas
 
 - **A map of a study.** One note card per idea, page cards for the pages that treat it, arrows labelled *supports* and *answers*, a group for each section. Embed the canvas in the introduction page.

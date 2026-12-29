@@ -47,6 +47,8 @@ export interface CanvasHost {
   canDrop?(types: readonly string[]): boolean;
   /** The workspace paths of the files and pages dropped on the canvas. */
   dropPaths?(data: DataTransfer): string[];
+  /** Make a picture or a web page of the canvas (`selection`: of what is selected). */
+  exportCanvas?(selection: boolean): void;
   /** A finished change: the whole canvas as it is now. */
   onChange(canvas: Canvas): void;
 }
@@ -2158,12 +2160,14 @@ export class CanvasView {
         if (cut) this.deleteSelection();
       };
       items.push({ label: 'Cut', run: () => copy(true) }, { label: 'Copy', run: () => copy(false) });
+      if (nodes.length > 0 && this.host.exportCanvas) items.push({ label: 'Export Selection…', run: () => this.host.exportCanvas!(true) });
       items.push({ label: 'Delete', danger: true, run: () => this.deleteSelection() });
     }
     if (!h.node && !h.edge) {
       items.push({ label: 'Add Note Card Here', run: () => this.addText(at) }, { label: 'Add Page…', run: () => void this.addFile(at) }, { label: 'Add Web Link…', run: () => void this.addLink(at) }, { label: 'Add Group Here', run: () => this.addEmptyGroup(at) });
       sep();
       items.push({ label: 'Select All', run: () => this.select(this.canvas.nodes.map((n) => n.id)) }, { label: 'Show Everything', run: () => this.fit() });
+      if (this.canvas.nodes.length > 0 && this.host.exportCanvas) items.push({ label: 'Export Canvas…', run: () => this.host.exportCanvas!(false) });
     }
     if (!h.node && !h.edge) {
       sep();
