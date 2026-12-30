@@ -149,6 +149,9 @@ function appearanceStyles(raw: Record<string, unknown>): { styles?: Record<strin
   return { ...(Object.keys(styles).length ? { styles } : {}), ...(css ? { css } : {}), ...(Object.keys(presentation).length ? { presentation } : {}) };
 }
 
+/** How long closing a workspace waits for a rule that is running. */
+const CLOSE_WAIT_MS = 3000;
+
 export class WorkspaceService implements WorkerApi {
   private ws: Open | null = null;
   /** hashes of files we just wrote, so the watcher does not report our own saves as external edits */
@@ -768,6 +771,7 @@ export class WorkspaceService implements WorkerApi {
 
   async automationStatus(): Promise<AutomationStatus> {
     const a = this.open.automation;
+    await a?.ready;
     if (!a) return { enabled: false, rules: [], problems: [], pending: 0, device: { id: '', name: this.open.deviceName } };
     return { enabled: true, ...a.status() };
   }
@@ -834,6 +838,7 @@ export class WorkspaceService implements WorkerApi {
         if (typeof id === 'string') own.add(id);
       }
     }
+    await o.automation?.ready;
     const out = ((o.automation?.plugins() ?? []) as PluginInfo[]).map((p) => (shipped.has(p.id) && !own.has(p.id) ? { ...p, origin: 'default' as const, file: shipped.get(p.id)! } : { ...p, origin: 'workspace' as const }));
     if (!this.globalsEnabled || !this.globalDir || o.single || o.config) return orderPlugins(out);
     const have = new Set(out.map((p) => p.id));
@@ -1314,10 +1319,19 @@ export class WorkspaceService implements WorkerApi {
     if (this.ws) this.emit('index:updated', { path: null });
   }
 
-  async closeWorkspace(): Promise<void> {
+  private closing: Promise<void> | null = null;
+
+  closeWorkspace(): Promise<void> {
+    this.closing ??= this.closeNow().finally(() => { this.closing = null; });
+    return this.closing;
+  }
+
+  private async closeNow(): Promise<void> {
     const o = this.ws;
     if (!o) return;
     log.info(`closing workspace root=${o.root}`);
+    // A rule that is halfway may finish while the workspace is still there (its next page is made, say, but the old one not yet marked).
+    await o.automation?.stop(CLOSE_WAIT_MS).catch(() => undefined);
     this.ws = null;
     if (o.stateTimer) {
       clearTimeout(o.stateTimer);

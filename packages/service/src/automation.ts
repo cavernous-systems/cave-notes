@@ -95,6 +95,10 @@ export class AutomationRunner {
   /** the values of the settings pages of the installed plugins, by where their rules say they are from (`app:plugins/Name`) */
   private settings = new Map<string, PluginValues>();
   private closed = false;
+  private loaded = false;
+  private markReady: () => void = () => undefined;
+  /** Settles when the rules have been read for the first time (or could not be): before that there is nothing to ask about them. */
+  readonly ready = new Promise<void>((r) => { this.markReady = r; });
   readonly deviceId: string;
   deviceName: string;
 
@@ -146,12 +150,17 @@ export class AutomationRunner {
 
   /** Read the rules and begin. Call once the index is ready. */
   async start(): Promise<void> {
-    const text = await this.rules();
-    const settings = await allPluginSettings(this.infoDir(), this.o.baseDir ?? null);
+    // the reading is part of the queue: a button pressed or a page deleted this early waits for the rules instead of finding none
     await this.run(async () => {
-      this.settings = settings;
-      await this.engine.load(text);
-      if (this.o.alone) return this.onlyTextPlugins();
+      try {
+        const text = await this.rules();
+        this.settings = await allPluginSettings(this.infoDir(), this.o.baseDir ?? null);
+        await this.engine.load(text);
+        if (this.o.alone) return this.onlyTextPlugins();
+        this.loaded = true;
+      } finally {
+        this.markReady();
+      }
       this.announce();
       await this.notePowerful();
       if (this.closed) return;
@@ -162,26 +171,38 @@ export class AutomationRunner {
     this.timer.unref?.();
   }
 
-  async stop(): Promise<void> {
+  /**
+   * No new work from here on; what is running may finish. Questions nobody has answered are answered with no, first of all:
+   * the rule that asked would otherwise be waited for, while it waits for the person. With `ms`, waits at most that long.
+   */
+  async stop(ms?: number): Promise<void> {
     this.closed = true;
+    this.markReady();
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
-    await this.queue.catch(() => undefined);
-    await this.engine.flush().catch(() => undefined);
-    for (const [, done] of this.shellWaiting) done({ code: -1, denied: true, reason: 'the workspace was closed' });
+    const reason = 'the workspace was closed';
+    for (const [, done] of this.shellWaiting) done({ code: -1, denied: true, reason });
     this.shellWaiting.clear();
-    for (const [, done] of this.jsWaiting) done({ allowed: false, reason: 'the workspace was closed' });
-    this.jsWaiting.clear();
-    for (const [, done] of this.rulesWaiting) done({ allowed: false, reason: 'the workspace was closed' });
-    this.rulesWaiting.clear();
+    for (const waiting of [this.jsWaiting, this.rulesWaiting]) {
+      for (const [, done] of waiting) done({ allowed: false, reason });
+      waiting.clear();
+    }
+    const finished = this.queue.catch(() => undefined);
+    if (ms === undefined) await finished;
+    else {
+      let timer: NodeJS.Timeout | undefined;
+      await Promise.race([finished, new Promise((r) => { timer = setTimeout(r, ms); })]);
+      clearTimeout(timer);
+    }
+    await this.engine.flush().catch(() => undefined);
   }
 
   /** The settings files of `.cave-notes` changed. */
   async reload(): Promise<void> {
-    const text = await this.rules();
-    const settings = await allPluginSettings(this.infoDir(), this.o.baseDir ?? null);
+    // read in the queue as well: of two readings close together, the later one is then also the one that counts
     await this.run(async () => {
-      this.settings = settings;
+      const text = await this.rules();
+      this.settings = await allPluginSettings(this.infoDir(), this.o.baseDir ?? null);
       if (this.o.alone) {
         await this.engine.load(text);
         return this.onlyTextPlugins();
@@ -236,7 +257,7 @@ export class AutomationRunner {
 
   /** Tell the main process whether anything here needs the app to keep running in the background. */
   private announce(): void {
-    if (this.o.alone) return;
+    if (this.o.alone || !this.loaded) return; // (rules not read yet are not the same as no rules)
     const rules = this.engine.status().rules.filter((r) => r.enabled && !r.off);
     const timed = rules.some((r) => r.triggers.some((t) => t === 'schedule' || t === 'at'));
     this.o.emit('automation:active', { active: rules.length > 0, timed });
@@ -291,7 +312,8 @@ export class AutomationRunner {
   }
 
   /** The questions a button's rule asks before it runs (none: it runs at once), with labels worked out for the page. */
-  buttonQuestions(ruleId: string, page: string, answers: Record<string, unknown> | null = null): Promise<{ title: string; ask: unknown[] }> {
+  async buttonQuestions(ruleId: string, page: string, answers: Record<string, unknown> | null = null): Promise<{ title: string; ask: unknown[] }> {
+    await this.ready;
     return this.engine.buttonQuestions(ruleId, { path: page, answers });
   }
 
@@ -301,7 +323,8 @@ export class AutomationRunner {
   }
 
   /** The questions of a plugin, filled in for the text it is about to work on. */
-  pluginQuestions(ruleId: string, opts: { path: string | null; text: string; selection: boolean; answers?: Record<string, unknown> | null }): Promise<unknown[]> {
+  async pluginQuestions(ruleId: string, opts: { path: string | null; text: string; selection: boolean; answers?: Record<string, unknown> | null }): Promise<unknown[]> {
+    await this.ready;
     return this.engine.pluginQuestions(ruleId, opts);
   }
 
@@ -459,6 +482,7 @@ export class AutomationRunner {
       },
 
       shell(spec: ShellSpec): Promise<ShellResult> {
+        if (self.closed) return Promise.resolve({ code: -1, denied: true, reason: 'the workspace was closed' });
         const id = `s${self.nextShell++}`;
         return new Promise((resolve) => {
           const timer = setTimeout(() => {
@@ -476,6 +500,7 @@ export class AutomationRunner {
 
       /** A rule's JavaScript: the main process decides whether it may run (the switch and the person's approval); it then runs here, in the sandbox. */
       async js(spec: JsSpec): Promise<JsResult> {
+        if (self.closed) return { denied: true, reason: 'the workspace was closed' };
         const id = `j${self.nextShell++}`;
         const answer = await new Promise<{ allowed: boolean; reason?: string }>((resolve) => {
           const timer = setTimeout(() => {
@@ -532,6 +557,7 @@ export class AutomationRunner {
           if (parsed.errors.length > 0) return { error: `the rules to install have a mistake: ${parsed.errors[0]}` };
           summary = summarize(parsed.rules);
         }
+        if (self.closed) return { denied: true, reason: 'the workspace was closed' };
         const id = `r${self.nextShell++}`;
         const answer = await new Promise<{ allowed: boolean; reason?: string }>((resolve) => {
           const timer = setTimeout(() => {

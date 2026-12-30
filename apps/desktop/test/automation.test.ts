@@ -72,7 +72,7 @@ rules: []
     await svc.afterDelete(info.pages);
     await svc.afterDelete(cancelled.pages);
     const devices = path.join(root, '.cave-notes', 'devices');
-    const file = await waitFor(async () => (await fs.readdir(devices).catch(() => [] as string[]))[0], 'the device file');
+    const file = await waitFor(async () => (await fs.readdir(devices).catch(() => [] as string[])).find((n) => n.endsWith('.yaml')), 'the device file'); // (not the temporary file it is written to first)
     const doc = YAML.parse(await fs.readFile(path.join(devices, file), 'utf8')) as { buried?: Record<string, { path: string }> };
     expect(Object.keys(doc.buried ?? {})).toEqual(['k3f9q2xw7m1t0hbz']);
     expect(doc.buried?.k3f9q2xw7m1t0hbz?.path).toBe('Tasks/Old.md');
@@ -97,7 +97,7 @@ rules:
       - set_property: { recurred_to: "\${created.path}" }
 `);
     await write('Tasks/Water.md', TASK('done'));
-    await waitFor(() => exists('Tasks/Water plants 2026-10-22.md'), 'the next task');
+    await waitFor(async () => (await exists('Tasks/Water plants 2026-10-22.md')) && (await front('Tasks/Water plants 2026-10-22.md')).due, 'the next task'); // (a new file is empty for a moment)
     const next = await front('Tasks/Water plants 2026-10-22.md');
     expect(String(next.due)).toContain('2026-10-22');
     expect(next.status).toBe('todo');
@@ -125,6 +125,39 @@ rules:
     expect(st.enabled).toBe(true);
     expect(st.rules.map((r) => r.id)).toEqual(['due-today']);
     expect((await svc.automationLog())[0]).toMatchObject({ rule: 'due-today', status: 'done', path: 'Tasks/Due.md' });
+  });
+
+  it('a button pressed while the rules are still being read waits for them', async () => {
+    await write('Tasks/Water.md', TASK('todo'));
+    await write('.cave-notes/automations.yaml', `rules:\n  - id: finish\n    where: kind:task\n    on: button\n    do: [ { set_property: { status: done } } ]\n`);
+    await svc.openWorkspace(root, { dataDir: data, deviceName: 'testbox' });
+    // the very moment the automations are there
+    const inner = svc as unknown as { ws: { automation?: unknown } };
+    while (!inner.ws.automation) await new Promise((r) => setImmediate(r));
+    expect((await svc.automationStatus()).rules.map((r) => r.id)).toEqual(['finish']);
+    expect((await svc.automationButton('finish', 'Tasks/Water.md')).status).toBe('done');
+    expect(eventsOf('automation:active').map((e) => (e.payload as { active: boolean }).active)).toEqual([true]); // never "no rules" before they were read
+  });
+
+  it('closing the workspace lets a rule that is halfway finish', async () => {
+    const steps = Array.from({ length: 12 }, (_, i) => `      - create_page: { name: "Part ${i + 1}", in: Tasks }`).join('\n');
+    await open({ 'Tasks/Water.md': TASK('todo') }, `rules:\n  - id: many\n    where: kind:task\n    on: button\n    do:\n${steps}\n      - set_property: { status: done }\n`);
+    const run = svc.automationButton('many', 'Tasks/Water.md');
+    await waitFor(() => exists('Tasks/Part 1.md'), 'the first step');
+    await svc.closeWorkspace();
+    expect((await run).status).toBe('done');
+    expect((await front('Tasks/Water.md')).status).toBe('done');
+    expect(await exists('Tasks/Part 12.md')).toBe(true);
+  });
+
+  it('closing does not wait for a question nobody answered', async () => {
+    await open({ 'Tasks/Water.md': TASK('todo') }, `rules:\n  - id: sh\n    device: testbox\n    where: kind:task\n    on: button\n    do: [ { run_shell: { command: "true" } } ]\n`);
+    const run = svc.automationButton('sh', 'Tasks/Water.md');
+    await waitFor(() => eventsOf('automation:shell')[0], 'the question');
+    const t0 = Date.now();
+    await svc.closeWorkspace();
+    expect(Date.now() - t0).toBeLessThan(2500);
+    expect((await run).status).toBe('failed');
   });
 
   it('"unless" with $this asks the real query engine about the page\'s children', async () => {
@@ -266,8 +299,9 @@ rules:
     await waitFor(async () => (await front('Tasks/Water.md')).seen, 'the rule');
     const doc = await waitFor(async () => {
       const names = await fs.readdir(abs('.cave-notes/devices')).catch(() => [] as string[]);
-      if (names.length === 0) return undefined;
-      const d = YAML.parse(await read(`.cave-notes/devices/${names[0]}`)) as { id: string; name: string; fired: Record<string, number> };
+      const name = names.find((n) => n.endsWith('.yaml'));
+      if (!name) return undefined;
+      const d = YAML.parse(await read(`.cave-notes/devices/${name}`)) as { id: string; name: string; fired: Record<string, number> };
       return Object.keys(d.fired ?? {}).some((k) => k.startsWith('r|Tasks/Water.md|change')) ? d : undefined;
     }, 'this computer\'s device file to list what it did');
     expect(doc.name).toBe('testbox');
