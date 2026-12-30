@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Views · Cave Notes</title>
+<meta name="description" content="A view shows the pages a query finds, inside a page: as a table, a list, a gallery of cards, a board (kanban) or a calendar. It is written as a view block, and it stays current as pages change. Ctrl+A">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../inheritance/">Handing properties down</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Organizing your notes</a></nav>
+      <h1 id="views">Views</h1>
+      <p>A <strong>view</strong> shows the pages a <a href="../queries/">query</a> finds, inside a page: as a table, a list, a gallery of cards, a board (kanban) or a calendar. It is written as a <code>```view</code> block, and it stays current as pages change. <code>Ctrl+Alt+V</code> inserts one.</p>
+<div class="code"><span class="code-lang">markdown</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-markdown"><span class="hljs-code">```view
+type: table
+query: under:$this status:todo
+sort: due
+```</span>
+</code></pre></div>
+<p>The rows can also be the records of a CSV, JSON or YAML file: see <a href="../data-files/">Data files in views</a>.</p>
+<p>The views of a page are also where you edit many pages at once: change a cell, drag a card to another column, or add a page with <strong>+ New</strong>.</p>
+<h2 id="writing-a-view-block">Writing a view block</h2>
+<p>A view is a block in a page. Insert one from the menu (<strong>Insert Database View</strong>) or with <strong>Ctrl+Alt+V</strong>. It looks like this in the file:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">```view
+type: table
+query: under:$this status:todo,doing
+sort: due
+columns: [title, status, due]
+```
+</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>table</code> (the default), <code>list</code>, <code>gallery</code>, <code>kanban</code> or <code>calendar</code>.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>A heading shown above the view.</td>
+</tr>
+<tr>
+<td><code>query</code></td>
+<td>Which pages to show. Everything above works.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>A data file (<code>books.csv</code>, <code>log.json</code>, <code>trips.yaml</code>) whose records are the rows, instead of pages. See <a href="../data-files/">Data files in views</a>, also for <code>records</code> (where the list is inside the file) and <code>titleColumn</code> (the column that names each record).</td>
+</tr>
+<tr>
+<td><code>sort</code></td>
+<td>The order, like <code>due</code> or <code>-due</code>. A <code>sort:</code> written in the query itself wins.</td>
+</tr>
+<tr>
+<td><code>columns</code></td>
+<td>What to show for each page, in this order: <code>title</code>, <code>path</code>, <code>modified</code>, <code>filename</code>, <code>filetype</code>, any property, or a relation (see below). Without it, the title and the most common properties.</td>
+</tr>
+<tr>
+<td><code>cardColumns</code></td>
+<td>Gallery: which properties stand on a card, in this order. Without it, the <code>columns</code>; a gallery of a data file without <code>columns</code> shows the first three.</td>
+</tr>
+<tr>
+<td><code>newFields</code></td>
+<td>The fields the <strong>+ New</strong> row asks for, in this order, when they should differ from the shown <code>columns</code>: <code>newFields: [title, type, priority]</code>. Without it the row asks for the shown columns. The Properties button has a second list for it. Whatever the view's filters imply (<code>type:task</code> sets <code>type</code>) is still filled in.</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>Board: the property whose values become the columns. Tables and lists: any property to group by, including <code>title</code>, <code>modified</code>, <code>filename</code> and <code>filetype</code>.</td>
+</tr>
+<tr>
+<td><code>groupDir</code></td>
+<td><code>desc</code> puts the last group first (default <code>asc</code>).</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>Calendar: the property that places a page on a day.</td>
+</tr>
+<tr>
+<td><code>cover</code></td>
+<td>Gallery: a property holding an image path, relative to each page.</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>The most pages to show. Default 200, at most 1000.</td>
+</tr>
+<tr>
+<td><code>schema</code></td>
+<td>The kinds of properties for this view only: dropdowns, dates, checkboxes. See <a href="#a-view-with-its-own-property-types">A view with its own property types</a>.</td>
+</tr>
+<tr>
+<td><code>relationFiles</code></td>
+<td><code>link</code> or <code>skip</code>: what a relation column does with a file that cannot name this page back (see <a href="../saved-queries/#editing-a-relation">Editing a relation</a>). Without it, you are asked.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>$this</code> stands for the page holding the view, and <code>$parent</code> for its parent page. <code>under:$this</code> lists everything below the current page.</p>
+<p>You can change settings with the buttons on the view (type, filter, properties, sort) or by editing the text. Editing a value in a table or board changes that page's own properties.</p>
+<h2 id="several-views-in-one-block">Several views in one block</h2>
+<p>A <code>view</code> block can hold several views. They are an ordinary YAML list under <code>views:</code>, one <code>- </code> item per view; the views show as tabs beside the <strong>New</strong> button, with the icon of their type and their name:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">```view
+views:
+  - name: Projects        # optional; leave it empty for just the icon
+    type: table
+    query: under:$this type:project
+    columns: [title, type]
+  - name:
+    type: gallery
+    query: !Projects      # the query of the view called Projects
+  - name: Complete
+    type: list
+    query: !Projects status:complete   # that query plus more filters
+    columns: [title]
+```
+</code></pre></div>
+<ul>
+<li><code>!Name</code> at the start of a query takes the query of the view with that name; more filters can follow. Use <code>!&quot;Two words&quot;</code> for a name with spaces.</li>
+<li><code>hideTitle: true</code> hides the title: a table has no title column (an ↗ button at the start of each row opens the page), the New row does not ask for a title, and each new page is named with the next free number (it has no heading, so its title is that number). Other layouts always show titles.</li>
+<li>Which tab opens: a view with <code>open: true</code> is the one the block opens on every time, and choosing another tab lasts only until the page closes (the page text is never changed by clicking tabs). When no view has the mark, the app remembers the tab you chose on this computer, outside the page, and the block opens on it next time (the first view at first). The first view never needs the mark. Put <code>open: true</code> on one view by hand to pin it.</li>
+<li>A block with no <code>views:</code> list is a single view whose settings stand at the top. (The older way of repeating <code>view:</code> lines is not valid YAML and is no longer read; the editor says so if it finds it.)</li>
+<li>At the right of the toolbar are the CSV export, the code button (edit the block as text) and an expander that shows every other control: type (a dropdown), name, grouping, Filter, Properties, Sort, Colors, and <strong>+ View</strong> / <strong>Remove view</strong>. An open pane's button is highlighted and the pane has a close button in its corner.</li>
+</ul>
+<h2 id="a-view-with-its-own-property-types">A view with its own property types</h2>
+<p>What kind of property <code>status</code> or <code>group</code> is usually comes from the <a href="../properties/#property-types">workspace's schema</a>, and holds everywhere. A view can describe its own instead, with a <code>schema:</code> written the same way:</p>
+<pre><code>---
+schema:
+  group: { type: select, values: [&quot;Early church&quot;, &quot;Catholic &amp; Orthodox&quot;] }
+  read: { type: checkbox }
+views:
+  - name: All
+    type: table
+    query: under:$this
+  - name: By group
+    type: kanban
+    query: under:$this
+    group: group
+---
+</code></pre>
+<p>This is the front matter of a <a href="#view-files">view file</a>; in a <code>```view</code> block it is the same without the <code>---</code> lines.</p>
+<ul>
+<li><strong>Beside <code>views:</code></strong> it is for every view there. Inside one view's item it is for that view, and wins over the shared one.</li>
+<li><strong>It wins over the workspace's schema</strong>, in this view only. Another view can have a <code>group</code> with other choices, and the workspace needs none.</li>
+<li>The kinds are <code>text</code>, <code>number</code>, <code>date</code>, <code>checkbox</code>, <code>select</code> and <code>multiselect</code> (the last two need <code>values:</code>). <code>due: date</code> is short for <code>due: { type: date }</code>.</li>
+<li>It decides how the view shows and edits: the cells, the fields of <strong>+ New</strong>, the filter's choices, the order of groups and the columns of a board (a choice nobody uses yet has a column too), and the Preview pane. Without <code>columns:</code>, a view shows the title and the properties of its schema first.</li>
+<li>The values are still ordinary properties in the pages. A page does not know about the view, so its own header offers no choices, and nothing warns about a value that is not one of them: the view shows such a value as it is. If the workspace's schema describes the same property, its warnings on the page stay. <code>implies:</code> works only in the workspace's schema.</li>
+<li>With a <a href="../data-files/">data file</a> the names are those of its columns (<code>release_date</code> for <em>Release Date</em>). The view says so when it describes a column the file does not have.</li>
+</ul>
+<p>The <strong>+</strong> at the end of a table's headers asks whether a new property is <strong>only in this view</strong>; that is ticked to begin with when the view has a schema.</p>
+<h2 id="working-in-a-view">Working in a view</h2>
+<p>Everything a view's settings say can be done with menus, and what you do is written into the settings for you. The text stays underneath, for anyone who likes it.</p>
+<ul>
+<li><strong>The Filter button</strong> (in the controls, under the arrow at the toolbar's end) lists the filters as rows. Beside each row is <strong>how many pages that filter matches by itself</strong>, and under them how many match all together, so you see what a filter does before you rely on it. Under the rows, <strong>the same filters as text</strong> (for example <code>under:$this status:todo</code>) is a text box: change the rows and the text follows; type in the text and the rows follow. That is the way to learn the query language: watch what the rows write.</li>
+<li><strong>Column widths.</strong> A column that needs little room (a number, a date, a checkbox, a rating, a choice, a link to pages) takes only the width of its content, and the column menu's ▾ sits over its edge instead of widening it. Text columns share the rest, and the title has the most.</li>
+<li><strong>The column menu.</strong> Point at a table header and use the small ▾ (or right-click the header): sort ascending or descending, group by this property, hide the column, give it a <strong>format</strong> (money, percent, rating, progress bar, web link…), a <strong>summary</strong> under it (sum, average, count…), freeze the columns up to it, wrap long text, and add or remove a <strong>formula column</strong>. These are the <code>sort</code>, <code>group</code>, <code>columns</code>, <code>formats</code>, <code>footer</code>, <code>freeze</code>, <code>wrap</code> and <code>computed</code> settings below.</li>
+<li><strong>The + at the end of the headers</strong> adds a property with a kind: <em>Text, Number, Date, Select</em> (you write the choices), <em>Checkbox</em>, <em>Links to pages</em> or <em>Formula</em>. The property is declared in the workspace's schema, so it has its kind everywhere, and it is added to the view as a column. (To make a two-way connection between two kinds of pages, see Relations below.)</li>
+<li><strong>An empty view says why.</strong> A view of <code>under:$this</code> on a page with no sub-pages says so, and offers <strong>Add a page here</strong>. A filter naming a property that no page has gives a <strong>did you mean</strong> (for <code>staus:todo</code>, “Use status”) or offers to remove the filter; any empty view offers to open its filters.</li>
+<li><strong>A view whose settings cannot be read</strong> shows the problem, a <strong>Learn more</strong> button that opens this documentation at the right heading, and, where the cure is obvious (a misspelt <code>type:</code>, nothing written yet), a button that applies it.</li>
+<li><strong>No question asked, but Undo.</strong> Deleting a view happens at once, and the message that follows has an <strong>Undo</strong> button. An import from a CSV file has one too, once it's done: it moves the pages it made to the trash and puts back the properties it changed.</li>
+</ul>
+<h3 id="choosing-a-record-preview-and-find">Choosing a record: Preview and Find</h3>
+<p><strong>A click anywhere on a record chooses it:</strong> a row of a table or list, a card of a gallery or board, an entry of a calendar. The chosen record is highlighted. In a table, clicking into a cell to edit it chooses its row too, and the Up and Down arrows move to the record above or below. The title stays a link that opens the page. In a gallery, a click on a card (or Enter) also <strong>opens the record beside it</strong>: a panel with all of its properties, which you can change there. The arrows at its top go to the record before and after, Escape closes it, and <strong>Open page</strong> goes to the page (so does Ctrl+Click on the card). In a calendar, <strong>double-click</strong> (or Enter) opens the page. Choosing a record doesn't tick its box: the checkboxes are still for acting on several records at once.</p>
+<p>The right sidebar then has two tabs for the view:</p>
+<ul>
+<li><strong>Preview</strong> shows the chosen record: its title and where it is, <strong>Open</strong> and an open-in-a-new-tab button, every property (change them here as in the view), and the text of its page, read-only. Click a link in the text to follow it. Choose another record and the pane follows, so you can go down a table reading each page without leaving it.</li>
+<li><strong>Find</strong> searches every record of the view, not just those on screen: all the pages of a paged view, all the groups, whatever the <strong>Filter rows</strong> box shows. Words are looked for in the pages' text, titles and property values. Filters work too, the same as in search: <code>status:done</code> narrows to the view's records that have that status. Results are listed in the view's order with the matching words picked out. Click one to choose it: the view turns to the page where it is and scrolls to it, and Preview shows it. Double-click a result to open its page. Find never changes the view's own filter.</li>
+</ul>
+<p>In a <a href="#view-files">view file</a> the sidebar has only these two tabs, as a view has no headings or links of its own. On a page with views, Preview and Find are beside Outline and Links. They're about the view you last clicked in (or the first one on the page), and Find names it at the top. On a phone they're tabs of the drawer.</p>
+<h3 id="importing-a-csv-file">Importing a CSV file</h3>
+<p>The upload button in a view's toolbar takes a CSV file, such as a database exported from Notion or another app, or a spreadsheet (<code>.xlsx</code>, <code>.ods</code>), of which you first <a href="../data-files/#spreadsheets-excel-and-libreoffice">choose the sheet</a>. Before anything is made, a dialog shows one row per column of the file, with a few of its values:</p>
+<ul>
+<li><strong>Goes to:</strong> the page title, a <strong>new property</strong> (its name is filled in: <code>Due Date</code> becomes <code>due_date</code>, and you can change it), an <strong>existing property</strong> of the workspace, or <strong>Don't import</strong>.</li>
+<li><strong>Kind:</strong> Text, Number, Date, Checkbox, Select, Multi-select or Links to pages, guessed from the values. Change any guess that's wrong. A new Select or Multi-select lists the choices it found, which you can edit.</li>
+<li>A warning says how many values don't fit the kind chosen (&quot;3 values aren't a date&quot;). Those are kept as text.</li>
+<li><strong>Preview</strong> shows the first pages as they'll be written.</li>
+</ul>
+<p>How the guesses are made:</p>
+<ul>
+<li><strong>Number:</strong> every value is a number, written as people write them: <code>1,204</code>, <code>$3.50</code>, <code>12%</code>, <code>(2)</code>. Codes such as <code>00420</code> stay text.</li>
+<li><strong>Date:</strong> values like <code>2026-12-14</code>, <code>December 14, 2026</code> (with a time, <code>December 14, 2026 3:30 PM</code>), <code>14 Dec 2026</code> <code>14.12.2026</code> or <code>12/14/2026</code>. When a column has dates such as <code>14/12/2026</code>, all of its dates are read with the day first; a tick box changes it. A Notion date range (<code>January 3, 2027 → January 9, 2027</code>) gives its start date. A tick box offers to keep the end dates in a property of their own.</li>
+<li><strong>Checkbox:</strong> <code>Yes</code> and <code>No</code> (as Notion writes them), <code>true</code> and <code>false</code>, ✓.</li>
+<li><strong>Multi-select:</strong> lists separated by commas whose items come back across rows.</li>
+<li><strong>Select:</strong> a few short values that come back again and again, such as a status.</li>
+<li><strong>Links to pages:</strong> Notion's relations, <code>Page name (https://www.notion.so/…)</code>, become <code>[[Page name]]</code>.</li>
+<li><strong>Title:</strong> a column called Name or Title, or else the first column.</li>
+<li>Notion's <code>Created time</code>, <code>Created by</code> and <code>Last edited…</code> columns, and empty columns, start as <strong>Don't import</strong>.</li>
+</ul>
+<p><strong>Into a view that has pages already,</strong> each column is matched to a property the workspace has. A match is sure when the names differ only in case, spaces, <code>_</code> or <code>-</code>, or a plural: <code>Due Date</code> matches <code>due_date</code>, <code>Tag</code> matches <code>tags</code>. It's a guess, marked so you check it, when the spelling is close or most of the values are that property's choices. A property declared in the schema keeps its kind. For one that is only used, the kind is read from the file, and a property the view's pages hold as lists stays a list. Values that aren't yet among a declared select's choices become new choices, unless you untick that.</p>
+<p><strong>Rows whose title is a page the view already has</strong> are asked about each time, with no answer chosen: <strong>update those pages</strong> (their properties take the file's values, their text is untouched), <strong>skip those rows</strong>, or <strong>make new pages anyway</strong>. Import waits until you choose.</p>
+<p>On <strong>Import</strong>, new properties are declared in the workspace's schema with their kinds (and choices), the pages are made (up to 2,000 rows at a time) with a progress circle, and a view that was empty shows the imported columns in the file's order. The message at the end counts what was made, updated and skipped, and has <strong>Undo</strong>.</p>
+<h3 id="starter-pages">Starter pages</h3>
+<p>Typing <code>/</code> and choosing <strong>Task board</strong>, <strong>Reading list</strong> or <strong>Budget with totals</strong> puts a working view into the page, declares the properties it uses in the workspace's schema and makes a few sample sub-pages under the page, so there is something to change at once: a board and a table of tasks with status, due date and priority; books with a shelf, a star rating and page totals; a budget with amounts, a total, a share of the total and a paid tick box. The samples are ordinary pages: edit or delete them. A property that is already declared keeps its definition.</p>
+<h2 id="dragging-pages-in">Dragging pages in</h2>
+<ul>
+<li>A page dragged from the page tree, the search results or the sub-page bar <strong>into the text</strong> becomes a link to it.</li>
+<li>Dragged <strong>onto a view</strong>, it gets the properties the view's filters name, so that it shows up there. In a grouped table or list, a board column or a calendar day it also gets that group's value.</li>
+<li>If the view wants its pages in a place (<code>under:</code>, <code>children:</code>) and the dragged page is not there, nothing is changed: that would mean moving the file.</li>
+<li><strong>New</strong> in a view creates the page under the page named by <code>under:</code>, or, without one, under the page that holds the view.</li>
+<li>Right-clicking a row, a card or a sub-page button opens the same menu as in the page tree.</li>
+</ul>
+<h2 id="spreadsheet-style-features">Spreadsheet-style features</h2>
+<p>All of these are settings of a view (written in its YAML), except where a button is named. The column menu, described above, writes the column ones for you.</p>
+<ul>
+<li>
+<p><strong><code>$self</code></strong> is the page the view is written in. It is <code>$this</code> except in an embedded view file or template, where <code>$this</code> is the page showing it and <code>$self</code> the view file or template page itself: <code>under:$self</code> lists the view file's own children from any page.</p>
+</li>
+<li>
+<p><strong>Computed columns</strong> work out a value for each row, with <code>this</code> being the row's page. Use them for rollups, lookups and formulas; the whole <a href="../formulas/">expression language</a> is available:</p>
+<pre><code>computed:
+  Spent: ${sum(&quot;project:$this&quot;, &quot;cost&quot;)}
+  Left: ${this.budget - sum(&quot;project:$this&quot;, &quot;cost&quot;)}
+  Owner status: ${page(this.owner).status}
+</code></pre>
+<p>They come after the other columns (or where <code>columns:</code> puts them), are read-only, and can be sorted, grouped and summarised like any column.</p>
+</li>
+<li>
+<p><strong><code>formats:</code></strong> draws a column as <code>currency</code> (or <code>currency:EUR</code>), <code>percent</code>, <code>number:2</code>, <code>rating</code> (<code>rating:10</code>), <code>progress</code> (<code>progress:200</code>), <code>url</code> or <code>email</code>. Double-click a cell, or press Enter, to edit its text; click a star to rate.</p>
+<pre><code>formats:
+  cost: currency
+  stars: rating
+  site: url
+</code></pre>
+</li>
+<li>
+<p><strong><code>footer:</code></strong> adds a summary row under a table and under each group: <code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code>, <code>median</code>, <code>count</code>, <code>filled</code>, <code>empty</code>, <code>unique</code> or <code>percent</code> (filled). It covers the rows on the current page.</p>
+<pre><code>footer:
+  cost: sum
+  title: count
+</code></pre>
+</li>
+<li>
+<p><strong><code>wrap: true</code></strong> lets long text wrap; <strong><code>freeze: 1</code></strong> (up to 3) keeps the first columns in place while the others scroll sideways.</p>
+</li>
+<li>
+<p><strong>Record peek:</strong> the ↗ beside a title (or in the first column when titles are hidden) opens the record beside the table with every property editable. Alt+Up and Alt+Down step through the records; Ctrl+Click opens the page itself.</p>
+</li>
+<li>
+<p><strong>Keyboard:</strong> click a table cell and use the arrow keys to move, Enter or F2 to edit, Space to tick a box, Delete to clear, Ctrl+D to fill down from the cell above. Pasting text copied from a spreadsheet fills cells from the focused one, down and across.</p>
+</li>
+<li>
+<p><strong>Quick filter:</strong> the box in the toolbar narrows the rows already loaded without changing the view's own filter.</p>
+</li>
+<li>
+<p><strong>Groups fold</strong> with the arrow in their heading.</p>
+</li>
+<li>
+<p><strong>Import and duplicate:</strong> the upload button makes a page of this view from each line of a CSV file, after asking how to read it (see <a href="#importing-a-csv-file">Importing a CSV file</a>). <strong>Duplicate view</strong> copies a view with all its settings.</p>
+</li>
+</ul>
+<h2 id="view-files">View files</h2>
+<p>A view can be a page of its own: a file ending in <code>.view</code>. <strong>New → New View…</strong> asks for a name and what the view shows:</p>
+<ul>
+<li><strong>Pages</strong>: the pages you make under it.</li>
+<li><strong>A CSV file from this computer</strong>: choose it or drop it on the dialog. It is copied into the view's folder, unless it is in the workspace already; then that file is used where it is.</li>
+<li><strong>A file in this workspace</strong>: any CSV, TSV, JSON or YAML file.</li>
+<li><strong>A new CSV file</strong>: write the names of its columns, and fill it in from the view.</li>
+</ul>
+<p>To change this later, open the view's controls (the arrow at the end of the toolbar) and click <strong>Rows</strong>. A new view with no pages also offers <strong>Show a CSV file instead…</strong>. Changing it clears the filter, sorting, colours and chosen columns, which belonged to the other rows; neither the pages nor the file is touched. With a data file the view is a table onto that file: see <a href="../data-files/">Data files in views</a>.</p>
+<p>Its settings are its front matter, written the same way as inside a view block, with several views under <code>views:</code>:</p>
+<pre><code>---
+views:
+  - name: Tasks
+    type: table
+    query: under:$this status:todo
+---
+</code></pre>
+<ul>
+<li>Opened by itself, the view fills the editor area. Its toolbar stays put and the records scroll. <strong>Edit settings</strong> shows the file as text; <strong>Show as a view</strong> goes back.</li>
+<li>A view file can have children like any page (a folder of the same name). <code>under:$this</code> in a view file lists them, which makes the file a small database.</li>
+<li><strong>Add properties</strong>, at the top left, lists the properties of the page itself (<code>order</code>, <code>icon</code>, <code>status</code> …) and adds to them.</li>
+<li>Other front matter keys and any text after the front matter belong to the page: properties of its own, and <code>children:</code> blocks that give properties to its sub-pages, as on any page. The view's settings (<code>views:</code> and <code>schema:</code>) are not properties of the page. A view file written as plain YAML, without the <code>---</code> lines, is put in this form when it is opened, its settings moved under <code>views:</code>.</li>
+<li><code>![[Tasks.view]]</code> embeds it in a page, drawn as the view. There <code>$this</code> is the page that holds the embed, so one view file can serve many pages; tab and filter changes made in an embed last only while it is shown. <strong>Open</strong> goes to the file itself.</li>
+</ul>
+<h2 id="view-settings">View settings</h2>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">```view
+type: table
+query: under:$this
+sort: [due, title]        # several criteria: first decides, the next break ties
+group: status             # tables and lists can be grouped
+pageSize: 25              # rows per page (0 = all); a pager appears under the view
+colors:
+  - when: &quot;due:&lt;$now.day -status:done&quot;
+    color: red            # red orange yellow green blue purple brown gray, or #rrggbb
+  - when: &quot;status:done&quot;
+    color: gray
+```
+</code></pre></div>
+<p>The first colour rule whose query matches a page colours its row. The <strong>+ New</strong> button above a view opens a row of fields; Enter or Save makes the page, with the values your filters imply (<code>status:todo</code> starts the Status field at <code>todo</code>), inside the page named by <code>under:</code>. The download button exports every row of the view as CSV.</p>
+<p><strong>Properties</strong> lists every property: tick the ones to show, and drag them (or use the arrows) to change their order. The headings of a table can be dragged too. Dates, ticks and choices take only the room they need; text takes the rest.</p>
+<p><strong>Several pages at once.</strong> Tables and lists have a tick box on each row. Ctrl+Click a row to tick it together with the chosen row (Ctrl+Click a ticked row to untick it); Shift+Click ticks every row from the chosen one to the one clicked. With rows ticked, a bar offers <strong>Duplicate</strong>, <strong>Move…</strong>, <strong>Delete</strong> and <strong>Set property</strong> (one property, one value, on all of them; <strong>Remove</strong> takes it away). A duplicate's file name gets <code>.1</code> (or its <code>.number</code> goes up to the next free one); its title is copied exactly. <strong>Duplicate</strong> is also in the page tree's menu. Sub-pages are copied along.</p>
+<p>In <strong>New</strong>, a date field starts on today.</p>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../inheritance/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Handing properties down</span></a><a class="next" href="../data-files/"><span><small>Next</small>Data files in views</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#writing-a-view-block">Writing a view block</a></li><li class="lvl2"><a href="#several-views-in-one-block">Several views in one block</a></li><li class="lvl2"><a href="#a-view-with-its-own-property-types">A view with its own property types</a></li><li class="lvl2"><a href="#working-in-a-view">Working in a view</a></li><li class="lvl3"><a href="#choosing-a-record-preview-and-find">Choosing a record: Preview and Find</a></li><li class="lvl3"><a href="#importing-a-csv-file">Importing a CSV file</a></li><li class="lvl3"><a href="#starter-pages">Starter pages</a></li><li class="lvl2"><a href="#dragging-pages-in">Dragging pages in</a></li><li class="lvl2"><a href="#spreadsheet-style-features">Spreadsheet-style features</a></li><li class="lvl2"><a href="#view-files">View files</a></li><li class="lvl2"><a href="#view-settings">View settings</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/organizing/views.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

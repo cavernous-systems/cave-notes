@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Cave Notes</title>
+<meta name="description" content="Cave Notes is a Linux app for thinking in hierarchies. You write ordinary Markdown pages and arrange them as a tree: a page that has sub-pages gets a folder of the same name beside it (Grace.md and Gr">
+<link rel="icon" href="../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../"><img src="../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class="open"><div class="tree-row current"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="./" aria-current="page">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../writing/canvas/">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../workspaces/preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      
+      <h1 id="getting-started">Getting started</h1>
+      <p>Cave Notes is a Linux app for thinking in hierarchies. You write ordinary Markdown pages and arrange them as a tree: a page that has sub-pages gets a folder of the same name beside it (<code>Grace.md</code> and <code>Grace/</code>). Search, properties, saved queries, live views and automations sit on top of that tree, and everything you write stays in plain files you can open with any other program.</p>
+<h2 id="notes-in-place">Notes in place</h2>
+<p>Your notes are never moved into a database. The folder on disk <em>is</em> the workspace, and each page is one text file in it.</p>
+<ul>
+<li><strong>Any folder is a workspace.</strong> Open it and it works; the settings live in a <code>.cave-notes</code> folder inside it. Take that folder away and the notes are exactly what they were.</li>
+<li><strong>Plain files.</strong> Pages are Markdown with optional YAML at the top (the <em>properties</em>). Other tools, scripts and sync programs can read and write them at any time, and the app follows.</li>
+<li><strong>Nothing proprietary to carry.</strong> The search index, version history and undo journals are rebuilt or kept in the app's own data folder, never in your workspace, so they never need syncing.</li>
+</ul>
+<p>The point of this is longevity and freedom: if Cave Notes disappeared tomorrow, you would still have a tidy folder of readable files.</p>
+<h2 id="what-it-gives-you-and-how-the-parts-work-together">What it gives you, and how the parts work together</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+<th>Works with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Page tree</strong></td>
+<td>Shows the hierarchy; arrow keys move through it, and dragging a page reorganises it.</td>
+<td>Moves rewrite the links that point at the page, so nothing breaks.</td>
+</tr>
+<tr>
+<td><strong>Editor</strong></td>
+<td>Shows rendered Markdown and reveals the syntax only where you are typing.</td>
+<td>The outline and links panels on the right follow the page.</td>
+</tr>
+<tr>
+<td><strong>Links</strong></td>
+<td><code>[[Page]]</code> and ordinary Markdown links, kept correct when pages are renamed or moved. See <a href="../writing/linking/">Links</a>.</td>
+<td>Backlinks, the tree and queries all use them.</td>
+</tr>
+<tr>
+<td><strong>Properties</strong></td>
+<td>Values such as <code>status</code> or <code>due</code> in a page's header, which sub-pages can inherit. See <a href="../organizing/properties/">Properties</a>.</td>
+<td>Queries filter on them and automations change them.</td>
+</tr>
+<tr>
+<td><strong>Search and queries</strong></td>
+<td>Fast full-text search with property filters; saved queries and relations. See <a href="../organizing/queries/">Queries</a>.</td>
+<td>Live views inside pages show query results as tables, boards, calendars and more.</td>
+</tr>
+<tr>
+<td><strong>Expressions</strong></td>
+<td><code>${…}</code> in a page or in a property works out a value: totals, averages, largest and smallest, and counts over the pages a query finds, dates, text. See <a href="../organizing/formulas/">Formulas and expressions</a>.</td>
+<td>The result follows the pages it reads.</td>
+</tr>
+<tr>
+<td><strong>Canvases</strong></td>
+<td>A <code>.canvas</code> file (Obsidian's JSON Canvas format) is a page you arrange freely: note cards, pages, pictures and web links, with arrows and groups. <strong>New ▸ New Canvas…</strong> makes one. See <a href="../writing/canvas/">Canvases</a>.</td>
+<td>Pan, zoom, drag and resize with the mouse; every change is one undo step.</td>
+</tr>
+<tr>
+<td><strong>Code blocks</strong></td>
+<td>Every code block has a <strong>Copy</strong> button; blocks marked <code>bash</code>, <code>sh</code>, <code>zsh</code> or <code>shell</code> also have <strong>Run</strong>. See <a href="../writing/code-blocks/">Code blocks</a>.</td>
+<td>Run asks once per workspace before it runs a script.</td>
+</tr>
+<tr>
+<td><strong>HTML</strong></td>
+<td>Simple HTML is drawn in the page; an <code>```html</code> block draws anything, with its own CSS and scripts, in a sealed frame. See <a href="../writing/html/">HTML in a page</a>.</td>
+<td>A block's scripts run on their own only if you wrote it here.</td>
+</tr>
+<tr>
+<td><strong>Templates</strong></td>
+<td>Starting text for new pages and reusable blocks. See <a href="../organizing/templates/">Templates</a>.</td>
+<td>Automations can create pages from them.</td>
+</tr>
+<tr>
+<td><strong>Automations</strong></td>
+<td>Rules that act when a page changes or at a set time. See <a href="../automation/">Automation</a>.</td>
+<td>They use properties and queries to decide what to do.</td>
+</tr>
+<tr>
+<td><strong>Presentations</strong></td>
+<td>Put <code>presentation: true</code> in a page's properties and its <code>---</code>-separated slides can be previewed, presented and exported to PDF or HTML, with layouts chosen from what each slide holds (<code>presentationTheme:</code> chooses their look). Any other page can hold slides of its own in <code>::: slide</code> blocks. See <a href="../exporting/presentations/">Presentations</a>.</td>
+<td>Slides use plain boxes, so PowerPoint and OpenDocument export can follow.</td>
+</tr>
+<tr>
+<td><strong>Export</strong></td>
+<td>Pages to Word, OpenDocument and PDF with styles you design. See <a href="../exporting/export-styles/">Export styles</a>.</td>
+<td>Uses the same rendering as the editor.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A typical flow: a project is a page; its tasks are sub-pages that inherit <code>status: todo</code> from it; a view on the project page lists open tasks as a board; moving a card changes the task's <code>status</code>; a rule archives the finished ones.</p>
+<h2 id="where-to-start">Where to start</h2>
+<p>New to Cave Notes? Read these in order:</p>
+<ol>
+<li><a href="first-workspace/">Your first workspace</a> walks you from an empty folder to a page tree with a property and a live table, in about ten minutes.</li>
+<li><a href="the-window/">The window</a> names the parts of the screen, so the rest of these pages make sense.</li>
+<li><a href="../writing/editing/">Editing a page</a> covers the everyday typing: headings, lists, links and the formatting menu.</li>
+</ol>
+<p>After that, read the section you need:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>If you want to…</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>write, link and format pages</td>
+<td><a href="../writing/">Writing</a></td>
+</tr>
+<tr>
+<td>sort and track pages with properties, views and formulas</td>
+<td><a href="../organizing/">Organizing your notes</a></td>
+</tr>
+<tr>
+<td>sync a workspace, change settings or keep folders out</td>
+<td><a href="../workspaces/">Workspaces, sync and settings</a></td>
+</tr>
+<tr>
+<td>have Cave Notes do things for you, or add plugins</td>
+<td><a href="../automation/">Automations</a></td>
+</tr>
+<tr>
+<td>make Word, OpenDocument or PDF files, or slides</td>
+<td><a href="../exporting/">Exporting and presenting</a></td>
+</tr>
+<tr>
+<td>update the app, use it on Android or fix a problem</td>
+<td><a href="../the-app/">The app</a></td>
+</tr>
+<tr>
+<td>look up a key, a reserved property or a function</td>
+<td><a href="../reference/">Reference</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Words used here.</strong> A page's <em>properties</em> are the values in its header (<code>status: done</code>). The YAML that holds them calls the same thing an <em>attribute</em> in a few places (<code>attributes:</code>, <code>backattribute</code>), so you will see that word too. A <em>query</em> is the line of text that picks pages (<code>status:todo under:$this</code>); a <em>view</em> shows the pages a query finds as a table, board, list, gallery or calendar.</p>
+<p>The documentation is read-only in the app; your own pages are never touched from here.</p>
+
+      <nav class="subpage-bar" aria-label="Sub-pages"><h2 class="subpage-title"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/></svg> In this section</h2><ul><li><a href="first-workspace/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>Your first workspace</span></a></li><li><a href="the-window/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span>The window</span></a></li></ul></nav>
+      <nav class="pager" aria-label="Previous and next page"><span></span><a class="next" href="first-workspace/"><span><small>Next</small>Your first workspace</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#notes-in-place">Notes in place</a></li><li class="lvl2"><a href="#what-it-gives-you-and-how-the-parts-work-together">What it gives you, and how the parts work together</a></li><li class="lvl2"><a href="#where-to-start">Where to start</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/introduction.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

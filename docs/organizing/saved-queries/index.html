@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved queries and relations · Cave Notes</title>
+<meta name="description" content="A query you use in several places can be given a name and saved with the workspace. Saved queries can then be linked to each other through relations: a property whose values are pages of another saved">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../queries/">Queries</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Organizing your notes</a></nav>
+      <h1 id="saved-queries-and-relations">Saved queries and relations</h1>
+      <p>A query you use in several places can be given a name and saved with the workspace. Saved queries can then be linked to each other through <strong>relations</strong>: a property whose values are pages of another saved query, like a relation between two databases in Notion.</p>
+<h2 id="saved-queries">Saved queries</h2>
+<p>A saved query is a query with a name. Use it anywhere, so you write it once.</p>
+<p><strong>Make one</strong> in a view: open <strong>Filter</strong>, then <strong>Save as query…</strong> and give it a name. The view now says <code>query: saved:name</code>.</p>
+<p>Or write it by hand under <code>queries:</code> in a settings file of the workspace (usually <code>.cave-notes/workspace.yaml</code>), next to the other settings:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">queries:</span>
+  <span class="hljs-attr">open-tasks:</span> <span class="hljs-string">status:todo,doing</span>
+  <span class="hljs-attr">projects:</span>
+    <span class="hljs-attr">query:</span> <span class="hljs-string">kind:project</span>
+    <span class="hljs-attr">title:</span> <span class="hljs-string">All</span> <span class="hljs-string">projects</span>
+</code></pre></div>
+<p>A plain text value is the query. Use the longer form to add a <code>title</code>, which is shown in menus.</p>
+<p><strong>Insert a view of one:</strong> select some text (or right-click) in a page to get the formatting menu. Beside <strong>Insert database view</strong> there is a small arrow: it lists the workspace's saved queries, and choosing one inserts a view that shows it.</p>
+<p><strong>Edit one from a view:</strong> a view that uses a saved query shows its name as a chip; <strong>Ctrl+Click</strong> the chip to open the definition and change it. Every view using it changes too. A saved query can also be written into a sentence: <code>[[?saved:open-tasks]]</code> (see <a href="../../writing/linking/">Links, embeds and footnotes</a>).</p>
+<p><strong>Use one</strong> by writing <code>saved:name</code>, alone or with more terms:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">saved:open-tasks
+saved:open-tasks owner:ann -tags:later
+saved:&quot;my open tasks&quot;
+</code></pre></div>
+<ul>
+<li>It works in the search bar and in a view's <code>query</code>.</li>
+<li>A saved query can use other saved queries. One that uses itself is reported and ignored.</li>
+<li><code>$this</code> and <code>$parent</code> inside a saved query work in views, and mean the page holding the view.</li>
+<li>A <code>sort:</code> inside a saved query is used unless the view has its own <code>sort</code>.</li>
+<li>Names are not case-sensitive. Quote names with spaces. <code>-saved:name</code> is not allowed; write the opposite query instead.</li>
+<li>Edit the file and every view that uses the query updates.</li>
+</ul>
+<p><strong>Saved queries of other workspaces.</strong> Write <code>saved:Workspace::name</code> for the saved query <em>name</em> of the workspace called <em>Workspace</em> (its folder name). Quote it when there are spaces: <code>saved:&quot;My Notes::open tasks&quot;</code>. It is run in that workspace, by its own index, and its pages are added to the result. Pages of another workspace can never also be pages of this one, so such a term can only be one of the alternatives of an <code>OR</code>:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">saved:Theology::open-tasks
+status:todo under:Projects OR saved:Theology::open-tasks
+saved:open-tasks OR saved:Theology::open-tasks OR saved:&quot;My Notes::open tasks&quot;
+</code></pre></div>
+<ul>
+<li>It works in a view's <code>query</code>, also through a local saved query: save <code>status:todo OR saved:Theology::open-tasks</code> as <code>all-tasks</code> and use <code>saved:all-tasks</code>. A saved query of another workspace can in turn use saved queries of its own, and ones of a third workspace; one that leads back to itself is reported and left out.</li>
+<li>Next to other terms (<code>status:todo saved:Theology::open-tasks</code>), inside a <code>NOT</code> or negated (<code>-saved:Theology::open-tasks</code>) it is reported under the view and left out.</li>
+<li>The pages are marked with <strong>⧉</strong>, are shown but not edited here (no selecting, dragging or changing values), and open their own workspace in a tab when clicked.</li>
+<li>The other workspace's saved query is read from its settings and run on its index. That workspace opens in the background if it is not open yet; its index is as current as the last time that workspace was open, or this computer saw it change.</li>
+<li>One <code>sort:</code>, written in the query or set in the view, orders the pages of all workspaces together; without one they are ordered by title. A <code>sort:</code> inside the saved query of another workspace does not order the joined result.</li>
+<li>It works in views only, not in the search bar or in <code>[[?…]]</code> query links in text. A relation's <code>from</code> and <code>to</code> are names of saved queries of this workspace, and such a query may include one of another workspace; see <a href="#relations-that-reach-other-workspaces">Relations that reach other workspaces</a>.</li>
+<li>Workspaces are found by folder name, in the open tabs and among the workspaces this computer knows (the same names as in <code>[[Workspace::Page]]</code> links).</li>
+</ul>
+<p><strong>Insert one into a page.</strong> Open the menu: each saved query is listed below <strong>Insert Database View</strong> as <em>Insert “name”</em> (the first eight). It adds a view block that shows it. In an existing view, <strong>Filter</strong>, then <strong>Saved query</strong>, adds one to the query.</p>
+<h2 id="relations">Relations</h2>
+<p>A relation connects two saved queries, like a Notion relation property. Pages in one name pages in the other through a property.</p>
+<p>Say each task has a <code>project</code> property naming a page:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-meta">---</span>
+<span class="hljs-attr">kind:</span> <span class="hljs-string">task</span>
+<span class="hljs-attr">project:</span> <span class="hljs-string">&quot;[[River Bible]]&quot;</span>
+<span class="hljs-meta">---
+</span></code></pre></div>
+<p>(Put <code>[[...]]</code> in quotes. A plain page name works too: <code>project: River Bible</code>.)</p>
+<p>Declare the relation under <code>relations:</code>, in the same file as the queries or another one:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">queries:</span>
+  <span class="hljs-attr">tasks:</span> <span class="hljs-string">kind:task</span>
+  <span class="hljs-attr">projects:</span> <span class="hljs-string">kind:project</span>
+<span class="hljs-attr">relations:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Project</span>
+    <span class="hljs-attr">from:</span> <span class="hljs-string">tasks</span>
+    <span class="hljs-attr">attribute:</span> <span class="hljs-string">project</span>
+    <span class="hljs-attr">to:</span> <span class="hljs-string">projects</span>
+    <span class="hljs-attr">reverse:</span> <span class="hljs-string">Tasks</span>
+</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>from</code></td>
+<td>The saved query of the pages that name others (the tasks).</td>
+</tr>
+<tr>
+<td><code>attribute</code></td>
+<td>The property they name them in.</td>
+</tr>
+<tr>
+<td><code>to</code></td>
+<td>The saved query of the pages that get named (the projects).</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>The column in a view of <code>from</code>. Defaults to the property's name.</td>
+</tr>
+<tr>
+<td><code>multiple</code></td>
+<td>Optional. <code>false</code> if the property holds one page only (a task has one project). Default <code>true</code>.</td>
+</tr>
+<tr>
+<td><code>reverse</code></td>
+<td>Optional. The column in a view of <code>to</code>, listing the pages that name each one. Worked out from the first property; it cannot be edited.</td>
+</tr>
+<tr>
+<td><code>backattribute</code></td>
+<td>Optional. Makes the relation <em>mutual</em>: the property in the <code>to</code> pages that names the <code>from</code> pages back. Both are stored, and the app keeps them in step.</td>
+</tr>
+<tr>
+<td><code>backname</code></td>
+<td>The column of the other side (the same as <code>reverse</code>; use either). Defaults to the <code>backattribute</code> with a capital.</td>
+</tr>
+<tr>
+<td><code>backmultiple</code></td>
+<td>Whether <code>backattribute</code> holds one page or several. Default <code>true</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then ask for the columns by name:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">```view
+type: table
+query: saved:tasks
+columns: [title, status, Project]
+```
+</code></pre></div>
+<p>Each task shows its project as a link. A view of the projects can use <code>columns: [title, Tasks]</code> to show each project's tasks. Click a link to open the page. The Properties button lists the relation columns too.</p>
+<h3 id="editing-a-relation">Editing a relation</h3>
+<p>Click a relation cell in a view (or Tab to it and press Enter) to change it. A field opens with the pages already named as chips and a list of the pages the relation can name; type to narrow it to titles that start with what you typed, use the arrow keys and Enter (or click) to choose. In a <code>multiple</code> cell you can add several and remove one with its <strong>×</strong> or Backspace; in a single cell choosing a page closes the field. Enter on an empty field, <strong>Esc</strong>, Tab or a click elsewhere closes the list and saves what you chose. Nothing is written, and nothing is asked, while you are still choosing.</p>
+<p>Changes to a relation are made one at a time, each starting from what the one before wrote, so adding several pages quickly keeps every one of them.</p>
+<p><strong>A file that cannot name the page back.</strong> In a mutual relation the other page is changed too. A file that is not a note (a PDF, an .odt) has no page of its own to hold the link, so you are asked what to do: link it from this page only, or leave it out. Tick <strong>Do this every time in this table</strong> and the answer is written into the view as <code>relationFiles: link</code> or <code>relationFiles: skip</code>, and you are not asked again in that view. Delete the line to be asked again. The choice is kept per view, so other tables still ask.</p>
+<h3 id="relations-that-reach-other-workspaces">Relations that reach other workspaces</h3>
+<p>A relation's <code>from</code> and <code>to</code> are saved queries of this workspace, and a saved query can include one of another workspace (<code>status:todo OR saved:Theology::open-tasks</code>, see <a href="#saved-queries">Saved queries</a>). Then the relation can name pages of that workspace too:</p>
+<ul>
+<li>The list of pages to choose from also holds the pages the other workspace's saved query finds, marked with the workspace's name.</li>
+<li>A page of another workspace is written as a link that names its workspace, <code>project: &quot;[[Theology::Projects/Plan]]&quot;</code>, and shown in the cell with <strong>⧉</strong>. Click it to open that workspace at the page.</li>
+<li>With a <code>backattribute</code>, the link back is written <strong>in the other workspace's file</strong>, naming this workspace: <code>tasks: &quot;[[My Notes::Write intro]]&quot;</code> in <em>Plan</em>. Taking the page out of the cell takes the link out of that file, and the other rules apply as for pages here (a side that holds one page is asked about, a page that cannot be changed is asked about, a file changed on disk since it was read is read again before it is written).</li>
+<li>The other workspace's file is changed directly; its own window, if open, shows the change like any other change to a file. The file gets no entry in that workspace's page history.</li>
+<li>The page is chosen from what the other workspace's index says, so that index should be current: with <strong>Keep all workspaces indexed</strong> on (Preferences) it is. A link written by hand is shown as it is written, whether or not the page belongs to the relation.</li>
+<li>A file that is not a note (an .odt, a PDF) can be named too. Its properties, the back property included, are written where a file's properties always live: in the <code>files:</code> block of the page of the folder it is in (<code>Education.md</code> for a file in <code>Education/</code>), or in the workspace settings for a file at the top level. The file itself is never changed. Clicking such a file in a relation opens it with its own program, also when it belongs to another workspace.</li>
+<li>A saved query that has an OR is used as one unit wherever other terms follow it, so narrowing what you type in the list applies to all of it.</li>
+<li>A workspace is found by its folder name, among those this computer knows; a link to a workspace that cannot be found is left as it is when you change other pages in the cell.</li>
+</ul>
+<h3 id="mutual-relations">Mutual relations</h3>
+<p>Add <code>backattribute</code> and both sides are stored and kept in step:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">relations:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">name:</span> <span class="hljs-string">Project</span>
+    <span class="hljs-attr">from:</span> <span class="hljs-string">tasks</span>
+    <span class="hljs-attr">attribute:</span> <span class="hljs-string">project</span>
+    <span class="hljs-attr">multiple:</span> <span class="hljs-literal">false</span>          <span class="hljs-comment"># a task has one project</span>
+    <span class="hljs-attr">to:</span> <span class="hljs-string">projects</span>
+    <span class="hljs-attr">backattribute:</span> <span class="hljs-string">tasks</span>     <span class="hljs-comment"># each project lists its tasks in &quot;tasks:&quot;</span>
+    <span class="hljs-attr">backname:</span> <span class="hljs-string">Tasks</span>
+    <span class="hljs-attr">backmultiple:</span> <span class="hljs-literal">true</span>
+</code></pre></div>
+<p>Edit the <strong>Project</strong> cell of a task and the project's <code>tasks:</code> list changes too. Edit the <strong>Tasks</strong> cell of a project and each task's <code>project:</code> changes. Taking a page out of one side takes the other out of its. <code>from</code> and <code>to</code> may be the same query with the same property on both sides (<code>attribute: related</code>, <code>backattribute: related</code>) for a symmetric relation. Links already written on one side only (by hand, or before the relation was mutual) are left alone until you edit that cell; only the pages you add or remove are touched.</p>
+<p>When something is in the way you are asked once you leave the field, with a choice for each case:</p>
+<ul>
+<li><strong>A single-page side already holds another page.</strong> Linking a task that already has a project to a different one: <em>Move it</em> (the old project loses the task), <em>Don't link it</em> (the rest of the change still happens) or <em>Cancel</em>.</li>
+<li><strong>The other page cannot be changed</strong> (it has no file, its properties are unreadable, it changed while saving): <em>Link from this page only</em>, <em>Don't link it</em> or <em>Cancel</em>. The same three exist for removing a link.</li>
+<li>A page changed on disk while saving is tried again once on its own. Pages already written are put back if a later one fails, so a change goes through completely or not at all.</li>
+</ul>
+<p>Rules:</p>
+<ul>
+<li>Only pages that belong to the queries count. A task naming a page that isn't in <code>projects</code> shows nothing; a page that isn't in <code>tasks</code> is not listed under a project.</li>
+<li>A property may hold several pages: <code>project: [Alpha, Beta]</code>.</li>
+<li>Pages in a relation column can be changed right in the view; see <em>Editing a relation</em> below. The other column of a relation that is not mutual (no <code>backattribute</code>) is worked out from the first and is read-only.</li>
+<li>Column names must be different from each other, and from the property names you use as columns.</li>
+<li>A mistake in a saved query or relation (an unknown query name, say) is skipped, and the rest still works. A <code>saved:</code> name that doesn't exist shows as an error under the view that uses it.</li>
+</ul>
+<h2 id="relations-and-backattribute">Relations, and <code>backattribute</code></h2>
+<p>A <strong>relation</strong> (declared in <code>relations:</code>, see <a href="#relations">Queries</a>) is a property whose values are pages of a saved query, shown as clickable links in a view. Its fields:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>from</code>, <code>to</code></td>
+<td>The saved queries of the pages that name others, and of the pages that get named.</td>
+</tr>
+<tr>
+<td><code>attribute</code></td>
+<td>The property the <code>from</code> pages name them in (<code>project: [[Plan]]</code>).</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>The column's name in a view of <code>from</code>.</td>
+</tr>
+<tr>
+<td><code>multiple</code></td>
+<td><code>false</code> when the property holds one page.</td>
+</tr>
+<tr>
+<td><code>backattribute</code></td>
+<td>Makes the relation <strong>mutual</strong>: the property in the <code>to</code> pages that names the <code>from</code> pages back. Both sides are written, and the app keeps them in step.</td>
+</tr>
+<tr>
+<td><code>backname</code>, <code>backmultiple</code></td>
+<td>The other side's column name, and whether it holds one page or several.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without <code>backattribute</code> the other side is worked out from the first and is read-only. With it, editing either cell changes both pages' files.</p>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../queries/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Queries</span></a><a class="next" href="../formulas/"><span><small>Next</small>Formulas and expressions</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#saved-queries">Saved queries</a></li><li class="lvl2"><a href="#relations">Relations</a></li><li class="lvl3"><a href="#editing-a-relation">Editing a relation</a></li><li class="lvl3"><a href="#relations-that-reach-other-workspaces">Relations that reach other workspaces</a></li><li class="lvl3"><a href="#mutual-relations">Mutual relations</a></li><li class="lvl2"><a href="#relations-and-backattribute">Relations, and backattribute</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/organizing/saved-queries.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

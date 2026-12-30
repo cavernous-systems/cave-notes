@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing a rule · Cave Notes</title>
+<meta name="description" content="Every rule is a few lines of YAML with the same fields. This page lists the fields and explains how the four conditions (where, require, unless, if) differ.">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Automations</a></div><ul role="group"><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Automations</a></nav>
+      <h1 id="writing-a-rule">Writing a rule</h1>
+      <p>Every rule is a few lines of YAML with the same fields. This page lists the fields and explains how the four conditions (<code>where</code>, <code>require</code>, <code>unless</code>, <code>if</code>) differ.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Short name, shown in the log. Required, unique.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>A longer name (optional).</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td><code>false</code> switches the rule off without deleting it, on every computer. To switch it off on one computer only, use <a href="#turning-a-rule-off">its switch</a>.</td>
+</tr>
+<tr>
+<td><code>on</code></td>
+<td>The trigger, or a list of triggers. See <a href="../triggers/">Triggers</a>.</td>
+</tr>
+<tr>
+<td><code>where</code></td>
+<td>A query (the same language as search and views) that picks the pages the rule is about. The page has to be one of its results.</td>
+</tr>
+<tr>
+<td><code>require</code></td>
+<td>A query that must find <strong>at least one page</strong>. <code>$this</code> stands for the page the rule is looking at.</td>
+</tr>
+<tr>
+<td><code>unless</code></td>
+<td>A query that must find <strong>no page at all</strong>. <code>$this</code> stands for the page the rule is looking at.</td>
+</tr>
+<tr>
+<td><code>if</code></td>
+<td>An expression that must be true. It can use <code>this</code>, <code>old</code>, <code>new</code>, <code>now</code>, <code>today</code>. Written bare, without <code>${ }</code>.</td>
+</tr>
+<tr>
+<td><code>let</code></td>
+<td>Named values worked out once and used by several actions: <code>let: { days: &quot;${...}&quot; }</code>, then <code>${let.days}</code>. They are worked out in order, after <code>if</code>.</td>
+</tr>
+<tr>
+<td><code>ask</code></td>
+<td>Questions a plugin puts to the person before it runs. See <a href="../plugins/menu/">Plugins</a>.</td>
+</tr>
+<tr>
+<td><code>do</code></td>
+<td>The actions, run in order.</td>
+</tr>
+<tr>
+<td><code>runs</code></td>
+<td><code>once</code>: only one of your computers does the work (the default for rules that change files). <code>everywhere</code>: every computer does it (the default for rules that only notify or log). See <a href="../computers/">Several computers</a>.</td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td>Run only on the computer with this name, for example <code>device: desktop</code>. The name is set in Preferences → Sync and automation → Automations; if you never set one, it is the computer's own name.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="turning-a-rule-off">Turning a rule off</h2>
+<p>Every rule, whatever starts it, can be switched off in two ways:</p>
+<ul>
+<li><strong>On this computer only:</strong> open <strong>Automations…</strong> in the <strong>Plugins</strong> menu (also in <strong>Preferences → Sync and automation</strong>). It lists every rule of the workspace in front, grouped by what starts it (a schedule or a time, changes to pages, a button, the Plugins menu), each with a switch. A rule turned off there does not run on this computer: its triggers are ignored, work it had already queued is dropped, and its buttons and plugin say it is off. The rule stays in its file, and your other computers keep running it. To switch off everything a plugin brings, use its switch under <strong>Installed</strong>.</li>
+<li><strong>Everywhere:</strong> write <code>enabled: false</code> in the rule. Syncing takes this to your other computers. Such a rule is shown there with its switch off and greyed out, since only the file can turn it back on.</li>
+</ul>
+<h2 id="a-rule-with-a-mistake-is-left-out">A rule with a mistake is left out</h2>
+<p>If a rule cannot be read (a misspelled action, a duration such as <code>5m</code> that is not allowed, a missing <code>id</code>, a shell rule that does not say where it runs), Cave Notes <strong>leaves that rule out</strong> and loads the others. Nothing appears on the screen: the rule simply does not exist, so a plugin with a mistake does not show up in the Plugins menu and a rule with a mistake never runs. The reason is a warning in the log: open <strong>Help &gt; View Logs…</strong> and choose <em>Application log</em>; the line names the rule and says what is wrong. Fix the file and the rules reload at once. If a rule or plugin you wrote is missing, look there first.</p>
+<h2 id="where-require-unless-and-if-which-one-do-i-use">Where, require, unless and if: which one do I use?</h2>
+<p>All four are conditions, and a rule runs only when all of the ones it has are met. They ask different questions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>The question it asks</th>
+<th>Example</th>
+<th>Meaning of the example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>where</code></td>
+<td>Is <strong>this page</strong> one of the results of the query?</td>
+<td><code>where: kind:task -status:done</code></td>
+<td>Only for task pages that are not done.</td>
+</tr>
+<tr>
+<td><code>require</code></td>
+<td>Does the query find <strong>any</strong> page, looking out from this page?</td>
+<td><code>require: under:$this status:todo</code></td>
+<td>Only if this page has at least one sub-page with <code>status: todo</code>.</td>
+</tr>
+<tr>
+<td><code>unless</code></td>
+<td>Does the query find <strong>no</strong> page, looking out from this page?</td>
+<td><code>unless: under:$this mtime:&gt;$now.day-14</code></td>
+<td>Only if no sub-page was changed in the last 14 days.</td>
+</tr>
+<tr>
+<td><code>if</code></td>
+<td>Is the <strong>expression</strong> true?</td>
+<td><code>if: this.priority == &quot;high&quot;</code></td>
+<td>Only if this page's <code>priority</code> is <code>high</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>under:$this</code> means &quot;pages below this one&quot; and <code>mtime:&gt;$now.day-14</code> means &quot;changed less than 14 days ago&quot;, so the <code>unless</code> above reads: <em>this project has gone quiet</em>. Use <code>where</code> to pick pages, <code>require</code> / <code>unless</code> to look at the pages around one, and <code>if</code> for a test on values (it can compare <code>old</code> with <code>new</code>, which a query cannot).</p>
+<p>Two things to know:</p>
+<ul>
+<li><code>where</code> is checked against the page <strong>as it is after the change</strong>. A rule with <code>where: -status:done</code> and <code>on: { change: status, to: done }</code> can never fire, because by then the page is done. Leave the <code>-status:done</code> out, or test the old value: <code>if: old.status != &quot;done&quot;</code>.</li>
+<li>Query text (<code>where</code>, <code>require</code>, <code>unless</code>) is not filled in with <code>${ }</code>: there <code>$this</code> and <code>$now.day-14</code> keep their query meaning. The <code>where</code> <strong>of the action</strong> <code>update_pages</code> is different: it is an action argument, so <code>${ }</code> works there (see the examples).</li>
+</ul>
+<h2 id="sharing-rules-between-workspaces">Sharing rules between workspaces</h2>
+<p>Tag the <code>rules:</code> section with <code>!global</code> and the other workspaces on this computer can use the rules too:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">rules:</span> <span class="hljs-type">!global</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">stamp-finished</span>
+    <span class="hljs-attr">where:</span> <span class="hljs-string">kind:task</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">change:</span> <span class="hljs-string">status</span>, <span class="hljs-attr">to:</span> <span class="hljs-string">done</span> }
+    <span class="hljs-attr">do:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">set_property:</span> { <span class="hljs-attr">completed_at:</span> <span class="hljs-string">&quot;${today}&quot;</span> }
+</code></pre></div>
+<p>To share just some rules, put <code>- !global</code> on those rules instead of tagging the whole section; the others stay private. It works like the other shared sections (see <a href="../../organizing/inheritance/#settings-shared-with-every-workspace-global">Settings shared with every workspace</a>): a workspace is asked first, and what it answers is kept on this computer only. Things to know:</p>
+<ul>
+<li>A shared rule is <strong>added to the workspace's own rules</strong>. If both have a rule with the same <code>id</code>, the workspace's own wins. A <code>rules:</code> section that is present but empty switches the shared rules off for that workspace.</li>
+<li>The rules apply in each workspace that took them, to that workspace's pages. The rule stays in the workspace that offers it; edit it there.</li>
+<li>A shared rule that runs a program does not skip the guards: each workspace still needs <em>Let automations run shell commands</em> on and its own approval of the command (see <a href="../shell/">Shell commands</a>).</li>
+<li>A workspace that has no <code>rules:</code> of its own starts its automations as soon as it takes a shared rule.</li>
+</ul>
+<h2 id="queries-in-rules">Queries in rules</h2>
+<p>Rules use the search language (see <a href="../../organizing/queries/">Queries</a>). Two parts matter most for rules: <code>$this</code> (the page the rule is looking at, in <code>require</code>, <code>unless</code> and <code>update_pages</code>) and <code>mtime:</code> for when a file was last changed: <code>mtime:&lt;$now.day-30</code> is &quot;not touched for 30 days&quot;.</p>
+<hr>
+<p>Next: <a href="../triggers/">Triggers</a></p>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Automations</span></a><a class="next" href="../triggers/"><span><small>Next</small>Triggers</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#turning-a-rule-off">Turning a rule off</a></li><li class="lvl2"><a href="#a-rule-with-a-mistake-is-left-out">A rule with a mistake is left out</a></li><li class="lvl2"><a href="#where-require-unless-and-if-which-one-do-i-use">Where, require, unless and if: which one do I use?</a></li><li class="lvl2"><a href="#sharing-rules-between-workspaces">Sharing rules between workspaces</a></li><li class="lvl2"><a href="#queries-in-rules">Queries in rules</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/automation/rules.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

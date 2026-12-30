@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Properties · Cave Notes</title>
+<meta name="description" content="Properties are facts about a page: status: done, due: 2026-12-01, tags: [a, b]. Search and database views use them.">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../attributes/">Attributes and inheritance</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Organizing your notes</a></nav>
+      <h1 id="properties">Properties</h1>
+      <p>Properties are facts about a page: <code>status: done</code>, <code>due: 2026-12-01</code>, <code>tags: [a, b]</code>. Search and database views use them.</p>
+<p><strong>Property or attribute?</strong> The same thing. The app and this documentation say <strong>property</strong>; a few names in the YAML say <em>attribute</em> (<code>attributes:</code> in a settings file, <code>backattribute</code> in a relation), and they mean the same.</p>
+<p>A page starts with <strong>no properties</strong>. It gets them from its own header, from the pages above it and from the workspace; see <a href="#where-properties-come-from">Where properties come from</a>.</p>
+<h2 id="your-own-properties">Your own properties</h2>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-meta">---</span>
+<span class="hljs-attr">status:</span> <span class="hljs-string">done</span>
+<span class="hljs-attr">due:</span> <span class="hljs-number">2026-12-01</span>
+<span class="hljs-meta">---
+</span></code></pre></div>
+<p>In the editor a page with several properties shows only the <strong>first one</strong>, with a small <strong>+2 more</strong> after it, so a long list does not push the text down the screen. Click the line (or the <strong>+ more</strong> label) to open all of them and edit; they fold again when the cursor leaves the block.</p>
+<p><strong>Every kind of page can have them.</strong> A plain-text note has the same header and the same <strong>Add properties</strong> button above its text as a Markdown page. A <a href="../../writing/canvas/#properties">canvas</a> and a <a href="../views/#view-files">view file</a> have the button at the top left, beside the zoom buttons; it opens a list of the page's properties, and the header itself can be seen with the code button at the top right.</p>
+<h2 id="where-properties-come-from">Where properties come from</h2>
+<p>From weakest to strongest:</p>
+<ol>
+<li><strong>Global properties</strong>, set once for the whole workspace. Every page gets them.</li>
+<li><strong><code>children:</code> blocks</strong> in the pages above it. They hand properties to sub-pages.</li>
+<li><strong>The page's own properties</strong>, written at the top of its file.</li>
+</ol>
+<p>A stronger source wins, one property at a time. Anything not overridden carries on.</p>
+<h2 id="property-types">Property types</h2>
+<p>Every value is read as text, a number, a date or true/false by looking at it: <code>3</code> is a number, <code>2026-11-01</code> is a date, <code>true</code> is a checkbox. To be certain (or to get a date picker or a dropdown before any page has a value), declare the property's type in the <code>schema:</code> section of a settings file (<code>.cave-notes/schema.yaml</code> is the usual place), or in Workspace Preferences under YAML. The section lists the properties, each with a <code>type</code>:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">schema:</span>
+  <span class="hljs-attr">due:</span>      { <span class="hljs-attr">type:</span> <span class="hljs-string">date</span> }
+  <span class="hljs-attr">done:</span>     { <span class="hljs-attr">type:</span> <span class="hljs-string">bool</span> }
+  <span class="hljs-attr">estimate:</span> { <span class="hljs-attr">type:</span> <span class="hljs-string">number</span> }
+  <span class="hljs-attr">status:</span>   { <span class="hljs-attr">type:</span> <span class="hljs-string">select</span>, <span class="hljs-attr">values:</span> [<span class="hljs-string">todo</span>, <span class="hljs-string">doing</span>, <span class="hljs-string">done</span>] }   <span class="hljs-comment"># `options:` works in place of `values:`</span>
+  <span class="hljs-attr">tags:</span>     { <span class="hljs-attr">type:</span> <span class="hljs-string">multiselect</span>, <span class="hljs-attr">values:</span> [<span class="hljs-string">home</span>, <span class="hljs-string">work</span>, <span class="hljs-string">urgent</span>] }
+  <span class="hljs-attr">notes:</span>    { <span class="hljs-attr">type:</span> <span class="hljs-string">text</span> }
+</code></pre></div>
+<p>These kinds hold in the whole workspace. To describe a property for one view only, give the view <a href="../views/#a-view-with-its-own-property-types">a schema of its own</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type (also written as)</th>
+<th>What it holds</th>
+<th>In views and queries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code> (<code>string</code>)</td>
+<td>Any text.</td>
+<td>Text box. <code>status:todo</code> finds a whole value, plain words search the text.</td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td><code>3</code>, <code>-2.5</code></td>
+<td>Number box; compares with <code>&lt;</code>, <code>&gt;</code> and ranges (<code>estimate:1..5</code>).</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td><code>2026-11-01</code>, or with a time <code>2026-11-01 14:30</code>. A single-digit month or day is fine: <code>2026-11-1</code>.</td>
+<td>Date picker; <code>due:&lt;$now.day</code>, <code>due:$now.month</code> and so on (see queries.md). New rows start on today.</td>
+</tr>
+<tr>
+<td><code>bool</code> (<code>boolean</code>, <code>checkbox</code>)</td>
+<td><code>true</code> or <code>false</code></td>
+<td>Checkbox.</td>
+</tr>
+<tr>
+<td><code>select</code> (<code>enum</code>)</td>
+<td>One of <code>values</code>.</td>
+<td>Dropdown.</td>
+</tr>
+<tr>
+<td><code>multiselect</code> (<code>multi</code>, <code>list</code>)</td>
+<td>Several of <code>values</code>, written as a list: <code>[home, work]</code>.</td>
+<td>Dropdown with several choices.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A value that does not fit its declared type (<code>due: tomorrow</code>) is kept as text and the page shows a warning.</p>
+<h3 id="values-that-imply-other-properties">Values that imply other properties</h3>
+<p>A property in the schema can say what each of its values brings with it, with <code>implies:</code>. This is how <code>template: true</code> already counts as <code>hidden: all</code>; now you can add your own:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">schema:</span>
+  <span class="hljs-attr">type:</span>
+    <span class="hljs-attr">type:</span> <span class="hljs-string">select</span>
+    <span class="hljs-attr">values:</span> [<span class="hljs-string">task</span>, <span class="hljs-string">note</span>, <span class="hljs-string">project</span>]
+    <span class="hljs-attr">implies:</span>
+      <span class="hljs-attr">task:</span> { <span class="hljs-attr">hidden:</span> <span class="hljs-literal">true</span> }
+      <span class="hljs-attr">project:</span> { <span class="hljs-attr">icon:</span> <span class="hljs-string">folder-kanban</span> }
+</code></pre></div>
+<p>Every page with <code>type: task</code> now behaves as if it also had <code>hidden: true</code>: it keeps out of the page tree, the sub-page bar, search and queries, and <code>hidden:true</code> finds it in a query. Things to know:</p>
+<ul>
+<li>The implied property is never written into the page's file. Take <code>type: task</code> away and <code>hidden</code> goes with it.</li>
+<li>A page's own word wins. A task that says <code>hidden: false</code> stays visible, and so does a page that gets <code>hidden: false</code> from a <code>children:</code> block.</li>
+<li>For a list (<code>multiselect</code>), any one of the values brings its properties.</li>
+<li>An implied property can imply others, up to four steps. Names are not case-sensitive.</li>
+<li><code>type</code> is an ordinary property name. Inside the schema it is also the word for a property's kind (<code>type: {type: select}</code> is the property <code>type</code>, written as a select), and the position tells them apart.</li>
+</ul>
+<h3 id="todays-date-as-a-default">Today's date as a default</h3>
+<p>Inheritance hands down fixed values, so a date that means &quot;the day this page was made&quot; is written as <code>$today</code> in the block. When a page is created under the page that holds it, the day is filled in once, and the page keeps that date from then on. Add a distance to count from today: <code>$today+7d</code>, <code>$today-1w</code>, <code>$today+1m</code> (d days, w weeks, m months, y years).</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">children:</span>
+  <span class="hljs-attr">hidden:</span> <span class="hljs-literal">true</span>
+  <span class="hljs-attr">due:</span> <span class="hljs-string">$today</span>
+</code></pre></div>
+<p>Pages that already exist keep what they have; <code>$today</code> is only filled in for pages made after it was written.</p>
+<h2 id="pages-as-values">Pages as values</h2>
+<p>A property can name another page: <code>doctrine: [[Scripture]]</code> (quotes are optional; <code>&quot;[[Scripture]]&quot;</code> means the same). That is a link to the page, which is not the same as the plain word <code>doctrine: Scripture</code>. Queries tell them apart: <code>doctrine:[[Scripture]]</code> (or <code>doctrine:$this</code> on the Scripture page) finds pages linking to it, <code>doctrine:Scripture</code> finds the plain word. A list works too: <code>doctrine: [[[Scripture]], [[Grace]]]</code>. See <a href="../saved-queries/#relations">Queries</a> for relations built on this.</p>
+<p>When the page is renamed or moved, these links are changed with the others, as the links in the text are. A new name with quotes, <code>#</code>, <code>:</code> or brackets in it could change what the YAML line means, so such a link is left as it is and the move says so.</p>
+<h3 id="relations-and-backattribute">Relations, and <code>backattribute</code></h3>
+<p>A <strong>relation</strong> (declared in <code>relations:</code>, see <a href="../saved-queries/#relations">Queries</a>) is a property whose values are pages of a saved query, shown as clickable links in a view. Its fields:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>from</code>, <code>to</code></td>
+<td>The saved queries of the pages that name others, and of the pages that get named.</td>
+</tr>
+<tr>
+<td><code>attribute</code></td>
+<td>The property the <code>from</code> pages name them in (<code>project: [[Plan]]</code>).</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>The column's name in a view of <code>from</code>.</td>
+</tr>
+<tr>
+<td><code>multiple</code></td>
+<td><code>false</code> when the property holds one page.</td>
+</tr>
+<tr>
+<td><code>backattribute</code></td>
+<td>Makes the relation <strong>mutual</strong>: the property in the <code>to</code> pages that names the <code>from</code> pages back. Both sides are written, and the app keeps them in step.</td>
+</tr>
+<tr>
+<td><code>backname</code>, <code>backmultiple</code></td>
+<td>The other side's column name, and whether it holds one page or several.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without <code>backattribute</code> the other side is worked out from the first and is read-only. With it, editing either cell changes both pages' files.</p>
+<h2 id="calculated-properties">Calculated properties</h2>
+<p>A value written as one expression, <code>total: ${sum(&quot;under:$this&quot;, &quot;cost&quot;)}</code>, is a formula: the file keeps the formula and the index holds the result, which stays current as other pages change. See <a href="../formulas/">Formulas and expressions</a>.</p>
+<h2 id="properties-for-files-that-are-not-notes">Properties for files that are not notes</h2>
+<p>Images, PDFs, Word files and the like can have properties too, so they show up in views and queries. List them in a <code>files:</code> block, either in the frontmatter of a note or in a settings file of the workspace:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-meta">---</span>
+<span class="hljs-attr">files:</span>
+  <span class="hljs-attr">map.png:</span>
+    <span class="hljs-attr">status:</span> <span class="hljs-string">done</span>
+    <span class="hljs-attr">tags:</span> [<span class="hljs-string">travel</span>]
+  <span class="hljs-attr">Trip/scan.pdf:</span>
+    <span class="hljs-attr">status:</span> <span class="hljs-string">todo</span>
+<span class="hljs-meta">---
+</span></code></pre></div>
+<p>A list works as well, naming the file in <code>file:</code>:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">files:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">file:</span> <span class="hljs-string">report.docx</span>
+    <span class="hljs-attr">status:</span> <span class="hljs-string">done</span>
+</code></pre></div>
+<ul>
+<li>In a note, a name is relative to the folder the note is in (then to the note's own sub-page folder). A leading <code>/</code> means the workspace root. In <code>workspace.yaml</code>, names are relative to the workspace root.</li>
+<li>A file gets only the properties written for it: nothing is inherited, and the file is never changed.</li>
+<li>A file that cannot be found is skipped, with a warning on the note that lists it.</li>
+<li>In queries, <code>is:file</code> finds these files and <code>is:note</code> finds notes. Files have no body text, links or sub-pages.</li>
+<li>Names of notes (files whose type is one of the workspace's note types) cannot be listed here: notes have frontmatter of their own.</li>
+</ul>
+<h2 id="help-while-you-type-hints-completion-and-checks">Help while you type: hints, completion and checks</h2>
+<p>In a page's frontmatter and in a <code>```view</code> block, the editor helps with the YAML:</p>
+<ul>
+<li><strong>Hover hints.</strong> A name Cave Notes itself reads (the table above, and the settings of a view) is underlined with dots in the accent colour; rest the pointer on it to read what it does. A property that your <strong>schema</strong> declares is underlined in a different colour (teal by default); its hint says what the schema knows: the type, the choices of a select, what choosing a value sets (<code>implies</code>) and on how many pages it is used. Reserved names win: if the schema declares a property with a reserved name, the reserved explanation is shown.</li>
+<li><strong>Completion.</strong> At the start of a line the editor offers the reserved names and your properties; after <code>name:</code> it offers the values that fit: the choices of a select, <code>true</code>/<code>false</code>, and the words that <code>hidden</code>, <code>defaults</code> and <code>inheritance</code> take. In a view block it offers the settings, the values of <code>type</code>, <code>groupDir</code> and <code>relationFiles</code>, property names for <code>sort</code>, <code>group</code>, <code>date</code>, <code>cover</code>, <code>columns</code> and <code>newFields</code>, and inside a query the names of properties (and the choices after <code>name:</code>) and, after <code>!</code>, your saved queries. <code>[[</code> still completes page names. Press <code>Ctrl+Space</code> to ask for a list.</li>
+<li><strong>Checks.</strong> A wavy underline marks something that cannot work, with the reason on hover (red: it will not work; amber: it is doubtful). Frontmatter: a value that does not fit the schema (a choice that is not listed, a number, date or yes/no that is none), a name Cave Notes cannot find (a <code>presentationTheme</code> that is not one of the workspace's slide themes, an <code>exportStyle</code> that is not one of its export styles, an <code>icon</code> that is not in the bundled set; inside <code>children:</code> and <code>files:</code> too), <code>presentation</code>, <code>template</code> or <code>ignoreIndicators</code> that is not true or false, <code>order</code> that is not a number, <code>hidden</code> with a word that hides nothing, <code>defaults</code> or <code>inheritance</code> with an unknown value, and a <code>children:</code> or <code>files:</code> that has no properties below it. View blocks: a setting that does not exist, an unknown <code>type</code>, a <code>limit</code> or <code>pageSize</code> that is not a number, a board without <code>group:</code>, a calendar without <code>date:</code>, and a <code>query: !Name</code> that names no view or saved query. Wrong YAML is still shown with the red outline and the <em>Invalid YAML</em> tag. <strong>Right-click an underlined mistake</strong> for <strong>Fix:</strong> (when the likely cure is clear: the nearest choice of a select, the nearest view type or setting name) and <strong>Learn more…</strong>, which opens this documentation at the right place.</li>
+</ul>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../attributes/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Attributes and inheritance</span></a><a class="next" href="../inheritance/"><span><small>Next</small>Handing properties down</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#your-own-properties">Your own properties</a></li><li class="lvl2"><a href="#where-properties-come-from">Where properties come from</a></li><li class="lvl2"><a href="#property-types">Property types</a></li><li class="lvl3"><a href="#values-that-imply-other-properties">Values that imply other properties</a></li><li class="lvl3"><a href="#todays-date-as-a-default">Today's date as a default</a></li><li class="lvl2"><a href="#pages-as-values">Pages as values</a></li><li class="lvl3"><a href="#relations-and-backattribute">Relations, and backattribute</a></li><li class="lvl2"><a href="#calculated-properties">Calculated properties</a></li><li class="lvl2"><a href="#properties-for-files-that-are-not-notes">Properties for files that are not notes</a></li><li class="lvl2"><a href="#help-while-you-type-hints-completion-and-checks">Help while you type: hints, completion and checks</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/organizing/properties.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

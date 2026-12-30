@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Plugins menu: rules you start from the editor · Cave Notes</title>
+<meta name="description" content="A plugin is a rule that works on the text you are writing. It is listed in the Plugins menu next to the main menu button, and runs on the selected text (or on the whole page if nothing is selected). G">
+<link rel="icon" href="../../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../../"><img src="../../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/canvas/">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../safety/">Safety nets and the background</a></div></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Plugins</a></div><ul role="group"><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../../">Automations</a><svg class="icon " width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><a href="../">Plugins</a></nav>
+      <h1 id="the-plugins-menu-rules-you-start-from-the-editor">The Plugins menu: rules you start from the editor</h1>
+      <p>A plugin is a rule that works on the text you are writing. It is listed in the <strong>Plugins</strong> menu next to the main menu button, and runs on the selected text (or on the whole page if nothing is selected). Give it <code>on: { menu: &quot;Name&quot; }</code> (<code>on: { plugin: &quot;Name&quot; }</code> is the same thing: it is the older name, from before a <em>plugin</em> also meant a package you can <a href="../making/">add and remove as one thing</a>), and, if it needs to know something, an <code>ask:</code> list: the window shows a small dialog with those questions first, and the answers are <code>${ask.name}</code> in the actions.</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">tidy</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">plugin:</span> <span class="hljs-string">&quot;Remove trailing spaces&quot;</span> }
+    <span class="hljs-attr">do:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">transform_text:</span>
+          <span class="hljs-attr">steps:</span>
+            <span class="hljs-bullet">-</span> <span class="hljs-attr">regex:</span> { <span class="hljs-attr">find:</span> <span class="hljs-string">&quot;[ ]+$&quot;</span>, <span class="hljs-attr">replace:</span> <span class="hljs-string">&quot;&quot;</span> }
+</code></pre></div>
+<p>For a plugin that needs more than a regular expression, write it in JavaScript with <code>run_js</code>. <a href="../../javascript/">JavaScript in rules</a> has two complete ones: <em>Numbered list to headings</em> (with a question for the heading level) and <em>Number headings at this level</em> (which uses the cursor's position). With level 2, the first turns this list</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">1. First
+   - a
+   - b
+2. Second
+   1. x
+</code></pre></div>
+<p>into</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">## First
+- a
+- b
+## Second
+1. x
+</code></pre></div>
+<p>Questions (<code>ask:</code>) work the same in a <a href="../../triggers/buttons/#buttons-that-ask-first">button</a>. They have a <code>label</code>, a <code>type</code> (<code>text</code>, <code>number</code>, <code>select</code>, <code>boolean</code> or <code>info</code>), a <code>default</code>, and <code>min</code> and <code>max</code> for numbers or <code>options</code> for a select. The changed text is put into the editor as one step that Undo takes back. A plugin may also use other actions (<code>notify</code>, <code>set_property</code> on the current page); <code>transform_text</code> (see <a href="../../actions/">Actions</a>) and <a href="../../javascript/"><code>run_js</code></a> are the ones that change the text. A plugin runs on this computer, right away, and does not wait for other computers.</p>
+<h2 id="showing-a-message">Showing a message</h2>
+<p>A question of <code>type: info</code> is not a question: it shows its <code>label</code> as a message, with an <strong>OK</strong> button instead of <em>Run</em>. The label may use <code>${ }</code> with what the plugin is about to work on: <code>${words}</code> and <code>${characters}</code> (of the selected text, or of the whole page), <code>${selection}</code>, and the usual variables. The message is worked out when the dialog opens.</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">page-count</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">plugin:</span> <span class="hljs-string">&quot;Estimate page count&quot;</span> }
+    <span class="hljs-attr">ask:</span>
+      <span class="hljs-attr">result:</span>
+        <span class="hljs-attr">type:</span> <span class="hljs-string">info</span>
+        <span class="hljs-attr">label:</span> <span class="hljs-string">&quot;${words} words is about ${round(words / 250, 1)} pages at 250 words per page${selection ? &#x27; (selected text)&#x27; : &#x27;&#x27;}.&quot;</span>
+    <span class="hljs-attr">do:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">log:</span> <span class="hljs-string">&quot;page count shown&quot;</span>
+</code></pre></div>
+<p>(The one in the <a href="#the-plugin-store">plugin store</a> takes the 250 from its page in Preferences: see <a href="../making/#a-page-in-preferences">A page in Preferences</a>.)</p>
+<p>A label can also use the answers to the plugin's other questions (<code>${ask.name}</code>) and its <code>let:</code> values; it is then worked out again as you type, exactly as for <a href="../../triggers/buttons/#messages-that-follow-the-typing">buttons</a>. A message keeps its line breaks.</p>
+<p>A word is a run of characters with at least one letter or digit, so a lone <code>-</code> or <code>#</code> of Markdown is not counted. A plugin whose questions are all <code>info</code> just shows its message; the <code>do:</code> list still runs when you press OK.</p>
+<h3 id="turning-a-plugin-off">Turning a plugin off</h3>
+<p>Every plugin dialog, a question or a message, has a <strong>Turn off this plugin</strong> button, so that a plugin that asks too often can be silenced at once. It is kept on this computer (not in the workspace, so syncing does not carry it to your other computers). The plugin stays in the Plugins menu, dimmed and marked <em>off</em>; choosing it there turns it on again. The rule itself is not changed.</p>
+<p><strong>Hiding a plugin's messages.</strong> The message that says a rule ran (or failed) has a <strong>⋯</strong> button. Its menu stays open without the message going away, and <strong>Hide messages like this</strong> stops the messages of that rule, of that kind (ran, or failed), in this workspace on this computer. In the Plugins window, on the <strong>Automations</strong> tab under <em>Hidden messages</em>, each hidden kind has a <strong>Show again</strong> button, and <strong>Show all again</strong> brings them all back.</p>
+<h2 id="the-plugins-menu">The Plugins menu</h2>
+<p>Its first line is a <strong>search box</strong> (type, and Enter runs the first plugin that matches). Below it come the plugins <strong>of this workspace</strong>, then a line, then the plugins <strong>installed for the whole app</strong>, by name.</p>
+<p>The button is always in the title bar. In a file opened on its own, without its workspace, the menu has the plugins of the whole app that work on text; the ones that make pages or run programs need a workspace. A dot on the button means that a plugin update waits for your OK.</p>
+<p><strong>Browse plugins…</strong>, <strong>Installed plugins…</strong> and <strong>Automations…</strong> at the bottom open the three tabs of the <a href="#the-plugins-window">Plugins window</a>.</p>
+<h2 id="the-plugins-window">The Plugins window</h2>
+<h3 id="installed">Installed</h3>
+<p>Every plugin once, those in every workspace first and then those only in this one. The switch turns the whole plugin on or off, wherever it is installed: nothing of a plugin that is off is read. Click a plugin for its own page, which says what it does and what it can do, and has:</p>
+<ul>
+<li><strong>Use it in</strong>: every workspace, or only this one. (A plugin that made pages in a workspace stays there, and some plugins allow only one of the two.)</li>
+<li><strong>Make my own copy</strong>: a copy for you to change. It takes the place of the plugin, which is switched off, and updates never change it. <strong>Open its files</strong> on the copy's page shows its files. Only one of the two can be on: switching one on switches the other off.</li>
+<li><strong>Go back to</strong> the version before the last update.</li>
+<li><strong>Remove</strong>. Pages the plugin made stay. When you remove your own copy, the plugin it was made from is switched on again.</li>
+</ul>
+<h3 id="browse">Browse</h3>
+<p>See <a href="#the-plugin-store">the plugin store</a>.</p>
+<h3 id="automations">Automations</h3>
+<p>Every rule of the workspace in front, yours and those the plugins bring, with a switch for this computer: see <a href="../../rules/#turning-a-rule-off">Turning a rule off</a>. Plugins that another workspace shares and this one has not taken are here too, with a <strong>Use here…</strong> button.</p>
+<h2 id="updating-plugins">Updating plugins</h2>
+<p>Plugins from the store can update by themselves. This is <strong>off</strong> until you switch it on: on the setup screen of a new installation, at the bottom of <strong>Installed</strong>, or in <strong>Preferences → Updates</strong>. The store is then asked once a day (and when Cave Notes starts). With it off, press <strong>Check for updates</strong>.</p>
+<ul>
+<li>An update puts the <strong>whole new version</strong> in place in one step, or changes nothing. If the computer stops in the middle, the version that worked is back the next time.</li>
+<li>Your settings and the switch stay as they are.</li>
+<li>If you <strong>changed a plugin's files</strong>, your version is first kept as your own copy, <em>Name (my copy)</em>, and stays the one in use.</li>
+<li>An update that wants to do something new, such as run programs, change pages or run by itself, <strong>waits for your OK</strong>. The old version keeps working.</li>
+<li>A version you went back from is not put in again by itself, on any computer that has the workspace.</li>
+<li>Only plugins that came from the store are updated from it. One of your own with the same <code>id</code> is left alone.</li>
+<li>The plugin's page says <strong>what changed</strong> in the last update.</li>
+</ul>
+<h2 id="plugins-and-automations-that-come-by-sync">Plugins and automations that come by sync</h2>
+<p>A workspace's plugins, its own automations and its custom CSS sync with the notes, so another computer, or another person, can change them. Each computer keeps a copy of what it last accepted and uses that; what is in the synced folder is only an offer. So half of an update is never used, and what you had keeps working until something new is taken.</p>
+<p>The first time something like that comes with a workspace, Cave Notes asks once, on each computer, <strong>Who changes this workspace?</strong></p>
+<ul>
+<li><strong>Only me</strong>: changes from your other computers are used without asking.</li>
+<li><strong>Other people too</strong>: a plugin or automation that can do something new waits for your OK. A dot on ⚡ shows it, and the list is in the Plugins window, with <strong>Allow all</strong>. Until you answer, a workspace is treated like this.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What came</th>
+<th>Only me</th>
+<th>Other people too</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only a template, a style or the readme changed</td>
+<td>used</td>
+<td>used</td>
+</tr>
+<tr>
+<td>The very version the plugin store lists, with nothing new it can do</td>
+<td>used</td>
+<td>used, if the store may be asked (updates by themselves are on, or you opened <strong>Browse</strong>)</td>
+</tr>
+<tr>
+<td>Automations of the workspace itself changed, with nothing new they can do</td>
+<td>used</td>
+<td>used</td>
+</tr>
+<tr>
+<td>A plugin changed in another way, with nothing new it can do</td>
+<td>used</td>
+<td>asks</td>
+</tr>
+<tr>
+<td>It starts to run by itself, change pages, run JavaScript or add automations; or a script or program in it changed</td>
+<td>used</td>
+<td>asks</td>
+</tr>
+<tr>
+<td>Custom CSS</td>
+<td>used</td>
+<td>asks</td>
+</tr>
+<tr>
+<td>A new or changed program</td>
+<td>asks before it runs</td>
+<td>asks before it runs</td>
+</tr>
+<tr>
+<td>A plugin that needs a newer Cave Notes</td>
+<td>waits; the version you have stays</td>
+<td>the same</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>No</strong> is remembered until it asks for something else. You can still allow it later: it is under <em>You said no</em> in the Plugins window.</li>
+<li>An answer is for exactly what you were shown. If it changed meanwhile, it asks again.</li>
+<li>What you install, change or write in Cave Notes on this computer is yours, and never asks. A change made with another program (a text editor, say) counts as coming from outside.</li>
+<li>Change your answer in <strong>Workspace Preferences → Who changes it</strong>. It is kept on this computer and never syncs. What you accepted before stays accepted.</li>
+<li>With <em>Only me</em>, scripts in <code>html</code> blocks run without <strong>Run scripts</strong>, the Run button of a code block does not ask whether you trust the workspace, and a change to <a href="../../../organizing/inheritance/#settings-shared-with-every-workspace-global">settings shared with every workspace</a> from it keeps the answer you gave.</li>
+<li>A <strong>conflict copy</strong> that a sync tool leaves among the settings files is never read.</li>
+</ul>
+<p><strong>In the workspace and in the whole app.</strong> When a plugin is installed in both, the workspace's is the one used in that workspace, also when it is switched off there.</p>
+<p>Cave Notes comes with no plugins of its own. A rule of your own with the same <code>id</code> replaces one of the whole app.</p>
+<h2 id="an-icon-and-a-description">An icon and a description</h2>
+<p>A plugin can have its own <strong>icon</strong> and a longer <strong>description</strong>, written on the rule beside <code>name</code>:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">tidy-lines</span>
+    <span class="hljs-attr">name:</span> <span class="hljs-string">Tidy</span> <span class="hljs-string">lines</span>
+    <span class="hljs-attr">icon:</span> <span class="hljs-string">wand-sparkles</span>
+    <span class="hljs-attr">description:</span> <span class="hljs-string">|
+      Removes the spaces at the end of every line.
+</span>
+      <span class="hljs-string">Works</span> <span class="hljs-string">on</span> <span class="hljs-string">the</span> <span class="hljs-string">selected</span> <span class="hljs-string">text,</span> <span class="hljs-string">or</span> <span class="hljs-string">on</span> <span class="hljs-string">the</span> <span class="hljs-string">whole</span> <span class="hljs-string">page</span> <span class="hljs-string">when</span>
+      <span class="hljs-string">nothing</span> <span class="hljs-string">is</span> <span class="hljs-string">selected.</span> <span class="hljs-string">Nothing</span> <span class="hljs-string">else</span> <span class="hljs-string">is</span> <span class="hljs-string">changed.</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">plugin:</span> <span class="hljs-string">&quot;Tidy lines&quot;</span> }
+    <span class="hljs-attr">do:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">transform_text:</span> { <span class="hljs-attr">steps:</span> [ <span class="hljs-string">trim_lines</span> ] }
+</code></pre></div>
+<ul>
+<li><code>icon</code> is the name of an icon of the bundled set, the same names the <strong>Set Icon…</strong> window offers for a page. It appears beside the plugin in the Plugins menu and, for an installed plugin, in the Plugins window. A name that is not one of those, or a plugin without an icon, shows a standard one.</li>
+<li><code>description</code> can be as long as you like and can have several lines and paragraphs.</li>
+</ul>
+<h2 id="the-plugin-store">The plugin store</h2>
+<p>The <strong>Browse</strong> tab of the Plugins window lists plugins that the makers of Cave Notes looked at before listing them. Search by name or by what a plugin does, and press <strong>Install</strong>. Click a plugin first to read about it: most have a picture of what they do, and the page lists what is new in each version and what the plugin can do. The plugin goes where it suggests (you can move it later), and the button becomes <strong>Try it</strong>. A plugin that has a question for you, or that runs programs on your computer, opens a window with the details before anything is installed. One that needs JavaScript asks whether to allow it.</p>
+<p>The store is in the <a href="../../../the-app/android/#plugins">Android app</a> as well.</p>
+<ul>
+<li>The store is asked when you open it or check for updates, and once a day if you let plugins update by themselves. Nothing about you or your notes is sent.</li>
+<li>A download is used only if it is exactly the file the store lists (its fingerprint is compared).</li>
+<li>Being in the store means that someone checked the plugin, not that it cannot have a mistake. What a plugin may do is limited in the same way wherever it came from: see <a href="../../../the-app/security/">What protects your computer</a>.</li>
+</ul>
+<p>The plugins are kept, as plain files, in <a href="https://github.com/cavernous-systems/cave-notes-plugins" rel="noopener">cave-notes-plugins</a> on GitHub. To offer one of yours, open an issue there.</p>
+<h2 id="where-a-plugin-puts-its-page">Where a plugin puts its page</h2>
+<p>Some plugins bring a page of their own. When you add one, <strong>Choose…</strong> beside <em>Put its page under</em> opens the pages and folders of the workspace: pick where the page goes, or leave it at the top level. A plugin whose rules count on the page being in a certain place asks for the place itself, or puts it there.</p>
+<h2 id="adding-a-plugin-from-a-file">Adding a plugin from a file</h2>
+<p><strong>Add from file…</strong> is on the <strong>Browse</strong> tab of the Plugins window: drag in or browse for a <code>.cnplugin</code>, a YAML file, a folder or a zip, and choose whether it goes in this workspace, in the whole app, or in this workspace shared with every workspace. A place the plugin cannot go is shown greyed out, with the reason. In a file opened on its own only the whole app can be chosen. See <a href="../../../workspaces/workspace-files/#adding-a-plugin-export-styles-or-a-template-from-a-file">Workspace settings files</a>.</p>
+<h2 id="plugins-and-the-cursor">Plugins and the cursor</h2>
+<p>A plugin written in JavaScript can ask where the cursor is and put it somewhere else when it has changed the text. See <a href="../../javascript/">JavaScript in rules</a>.</p>
+<hr>
+<p>Previous: <a href="../../triggers/buttons/">Buttons</a></p>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Plugins</span></a><a class="next" href="../making/"><span><small>Next</small>Making a plugin</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#showing-a-message">Showing a message</a></li><li class="lvl3"><a href="#turning-a-plugin-off">Turning a plugin off</a></li><li class="lvl2"><a href="#the-plugins-menu">The Plugins menu</a></li><li class="lvl2"><a href="#the-plugins-window">The Plugins window</a></li><li class="lvl3"><a href="#installed">Installed</a></li><li class="lvl3"><a href="#browse">Browse</a></li><li class="lvl3"><a href="#automations">Automations</a></li><li class="lvl2"><a href="#updating-plugins">Updating plugins</a></li><li class="lvl2"><a href="#plugins-and-automations-that-come-by-sync">Plugins and automations that come by sync</a></li><li class="lvl2"><a href="#an-icon-and-a-description">An icon and a description</a></li><li class="lvl2"><a href="#the-plugin-store">The plugin store</a></li><li class="lvl2"><a href="#where-a-plugin-puts-its-page">Where a plugin puts its page</a></li><li class="lvl2"><a href="#adding-a-plugin-from-a-file">Adding a plugin from a file</a></li><li class="lvl2"><a href="#plugins-and-the-cursor">Plugins and the cursor</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/automation/plugins/menu.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes and layouts · Cave Notes</title>
+<meta name="description" content="A layout is how a slide is arranged. These come with every theme:">
+<link rel="icon" href="../../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../../"><img src="../../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../writing/canvas/">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../export-styles/">Export styles</a></div></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../presenting/">Presenting</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../../">Exporting and presenting</a><svg class="icon " width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><a href="../">Presentations</a></nav>
+      <h1 id="themes-and-layouts">Themes and layouts</h1>
+      <h2 id="layouts">Layouts</h2>
+<p>A layout is how a slide is arranged. These come with every theme:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Layout</th>
+<th>Used when the slide has</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>A title and a subtitle</td>
+</tr>
+<tr>
+<td><code>section</code></td>
+<td>Only a title</td>
+</tr>
+<tr>
+<td><code>title-content</code></td>
+<td>A title and text (the default). <code>content</code>, its old name, still works</td>
+</tr>
+<tr>
+<td><code>content-only</code></td>
+<td>Text and no title: the text has the slide to itself</td>
+</tr>
+<tr>
+<td><code>quote</code></td>
+<td>A quotation, large and in the middle, with who said it under it (and perhaps a title)</td>
+</tr>
+<tr>
+<td><code>compare</code></td>
+<td>Blocks on both the left and the right</td>
+</tr>
+<tr>
+<td><code>image-right</code>, <code>image-left</code></td>
+<td>Text and one image (on the left if it says so, otherwise on the right)</td>
+</tr>
+<tr>
+<td><code>picture</code></td>
+<td>An image (and perhaps a title and caption)</td>
+</tr>
+<tr>
+<td><code>gallery</code></td>
+<td>Several images: they are arranged to fill the slide as well as they can</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Choosing a layout yourself.</strong> In the preview, pick a layout from <strong>Layout of this slide</strong>. It wraps the slide in a block, which you can also write by hand (four colons, so that it can hold blocks marked <code>left</code> and <code>right</code>):</p>
+<div class="code"><span class="code-lang">markdown</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-markdown">:::: {layout=compare}
+<span class="hljs-section"># Two ways</span>
+...
+::::
+</code></pre></div>
+<p>Choose <strong>Automatic</strong> to take the wrapper away and let the rules decide again.</p>
+<h2 id="which-kinds-get-which-layout">Which kinds get which layout</h2>
+<p>The table of rules is a short YAML list in the workspace's settings (any file in <code>.cave-notes</code>), under <code>presentation-rules:</code>. The first rule a slide fits is used; your rules come before the built-in ones.</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">presentation-rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">when:</span> [<span class="hljs-string">title</span>, <span class="hljs-string">text+</span>, <span class="hljs-string">caption</span>]      <span class="hljs-comment"># a title, some text and a caption</span>
+    <span class="hljs-attr">layout:</span> <span class="hljs-string">figure</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">when:</span> [<span class="hljs-string">title?</span>, <span class="hljs-string">text+</span>]
+    <span class="hljs-attr">sides:</span> <span class="hljs-string">none</span>                        <span class="hljs-comment"># no left or right blocks</span>
+    <span class="hljs-attr">layout:</span> <span class="hljs-string">title-content</span>
+</code></pre></div>
+<p><code>when</code> lists the kinds a slide may have, in any order (a slide with a kind that is not listed does not fit):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>exactly one</td>
+</tr>
+<tr>
+<td><code>text+</code></td>
+<td>one or more</td>
+</tr>
+<tr>
+<td><code>caption*</code></td>
+<td>any number, even none</td>
+</tr>
+<tr>
+<td><code>subtitle?</code></td>
+<td>none or one</td>
+</tr>
+<tr>
+<td><code>text|text-left|text-right+</code></td>
+<td>one or more of any of those</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td><code>landscape</code> or <code>portrait</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>sides</code> is optional: <code>left</code> or <code>right</code> (a block is marked that side and none the other), <code>both</code>, or <code>none</code>.</p>
+<h2 id="themes">Themes</h2>
+<p>A theme is colours, fonts and a set of layouts. The built-in themes have wide margins (10% of the slide at the sides and the top) and large text (52 pt for the body on a 13.3 in slide), with 1.5 lines between paragraphs and the same small gap between all items of a list, at any level; a theme can change them (see <a href="#body-text-headings-and-spacing">Body text, headings and spacing</a>, below). Four come with the app: <strong>Clean</strong>, <strong>Midnight</strong>, <strong>Paper</strong> and <strong>Bold</strong>. To change one of them, write a theme of the same name: it replaces the built-in one. The plugin <strong>Presentation themes</strong> of the <a href="../../../automation/plugins/menu/#the-plugin-store">plugin store</a> has all four as a <code>presentation-themes:</code> file (<code>styles/presentation-themes.yaml</code>) to read and edit. A theme's title is always larger than its text: text never grows past 80% of the size the title shrank to, and headings inside the text are larger and bold. Write your own under <code>presentation-themes:</code>, starting from one of them with <code>base:</code>:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">presentation-themes:</span>
+  <span class="hljs-attr">Church:</span>
+    <span class="hljs-attr">base:</span> <span class="hljs-string">Paper</span>
+    <span class="hljs-attr">accent:</span> <span class="hljs-string">&quot;#6b2d5c&quot;</span>
+    <span class="hljs-attr">font:</span> <span class="hljs-string">Crimson</span> <span class="hljs-string">Pro</span>
+    <span class="hljs-attr">background:</span> <span class="hljs-string">&quot;#fffdf8&quot;</span>
+    <span class="hljs-attr">layouts:</span>
+      <span class="hljs-attr">title-content:</span>
+        <span class="hljs-attr">regions:</span>
+          <span class="hljs-attr">body:</span> { <span class="hljs-attr">size:</span> <span class="hljs-number">32</span> }          <span class="hljs-comment"># change one box, keep the rest</span>
+</code></pre></div>
+<p>Theme settings: <code>size</code> (<code>16:9</code> or <code>4:3</code>), <code>background</code>, <code>color</code>, <code>font</code>, <code>headingFont</code>, <code>fontSize</code>, <code>accent</code>, <code>imageWidth</code>, <code>body:</code>, <code>h1</code> … <code>h6</code>, <code>list:</code>, <code>title:</code>, <code>subtitle:</code> and <code>caption:</code> (all below), <code>css</code>, and <code>layouts</code>. Anything you leave out comes from the base theme.</p>
+<h3 id="body-text-headings-and-spacing">Body text, headings and spacing</h3>
+<p>A theme styles its text with the same entries an <a href="../../export-styles/">export style</a> uses — <code>body:</code>, <code>h1</code> … <code>h6</code> and <code>list:</code> — and they mean the same things. Everything here is for the whole theme, in every layout; a region can still set its own (see <a href="#one-box-at-a-time">One box at a time</a>).</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">presentation-themes:</span>
+  <span class="hljs-attr">Lecture:</span>
+    <span class="hljs-attr">base:</span> <span class="hljs-string">Paper</span>
+    <span class="hljs-attr">body:</span> { <span class="hljs-attr">font:</span> <span class="hljs-string">Libre</span> <span class="hljs-string">Baskerville</span>, <span class="hljs-attr">size:</span> <span class="hljs-string">44pt</span>, <span class="hljs-attr">lineHeight:</span> <span class="hljs-number">1.35</span>, <span class="hljs-attr">spaceAfter:</span> <span class="hljs-number">0.</span><span class="hljs-string">6em</span>, <span class="hljs-attr">justify:</span> <span class="hljs-literal">true</span> }
+    <span class="hljs-attr">h2:</span> { <span class="hljs-attr">size:</span> <span class="hljs-number">1.</span><span class="hljs-string">1em</span>, <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#8a3b12&quot;</span>, <span class="hljs-attr">italic:</span> <span class="hljs-literal">true</span>, <span class="hljs-attr">bold:</span> <span class="hljs-literal">false</span>, <span class="hljs-attr">before:</span> <span class="hljs-number">0.</span><span class="hljs-string">8em</span>, <span class="hljs-attr">after:</span> <span class="hljs-number">0.</span><span class="hljs-string">2em</span> }
+    <span class="hljs-attr">list:</span> { <span class="hljs-attr">spacing:</span> <span class="hljs-number">0.</span><span class="hljs-string">3em</span>, <span class="hljs-attr">indent:</span> <span class="hljs-number">1.</span><span class="hljs-string">5em</span> }
+    <span class="hljs-attr">title:</span> { <span class="hljs-attr">font:</span> <span class="hljs-string">Crimson</span> <span class="hljs-string">Pro</span>, <span class="hljs-attr">italic:</span> <span class="hljs-literal">true</span>, <span class="hljs-attr">lineHeight:</span> <span class="hljs-number">1.0</span> }
+    <span class="hljs-attr">subtitle:</span> { <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#555555&quot;</span> }
+</code></pre></div>
+<h4 id="body-text">Body text</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>body.font</code>, <code>body.size</code>, <code>body.color</code></td>
+<td>The type of the text: the same as the theme's <code>font</code>, <code>fontSize</code> and <code>color</code>.</td>
+<td>from the base theme</td>
+</tr>
+<tr>
+<td><code>body.lineHeight</code></td>
+<td>Line spacing, as a multiple of the type size: <code>1.5</code> is one and a half lines, <code>2</code> is double.</td>
+<td><code>1.25</code></td>
+</tr>
+<tr>
+<td><code>body.spaceAfter</code></td>
+<td>The gap <strong>below each paragraph</strong>, list, quotation, table or code block, before whatever comes next.</td>
+<td><code>1.875em</code> (1.5 lines)</td>
+</tr>
+<tr>
+<td><code>body.firstLineIndent</code> (or <code>body.indent</code>)</td>
+<td>How far the <strong>first line</strong> of each paragraph is pushed in. Not used in lists, quotations, tables, titles, subtitles or captions.</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>body.justify</code></td>
+<td><code>true</code> spreads each line of the text to both edges of its box. Titles, subtitles, captions and quotations keep their own alignment.</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>list.spacing</code></td>
+<td>The gap <strong>between the items</strong> of a list, at every level.</td>
+<td><code>0.4em</code></td>
+</tr>
+<tr>
+<td><code>list.indent</code></td>
+<td>How far each level of a list is moved in; the bullet or number hangs in that space.</td>
+<td><code>1.3em</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The spacing settings can also be written at the top of the theme, without <code>body:</code> (<code>lineHeight: 1.4</code>, <code>spaceAfter: 0.8em</code>); one written at the top wins over the same one in <code>body:</code>. <code>body.indentAfterHeading</code> is not used on slides.</p>
+<h4 id="headings-in-the-text-h1--h6">Headings in the text: <code>h1</code> … <code>h6</code></h4>
+<p>These style the headings <strong>inside</strong> a slide's text, such as a heading in a <code>left</code> or <code>right</code> block (elsewhere, a heading after text starts a new slide). The slide's own title and subtitle are not these: they are boxes of their own (below).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>size</code></td>
+<td>The heading's size. In <code>em</code>, times the text's size; in <code>pt</code> (or a bare number), its size when the text is at the theme's <code>fontSize</code>. Either way it shrinks with the text when the text is made smaller to fit.</td>
+<td><code>1.4em</code>, <code>1.25em</code>, <code>1.12em</code>, then <code>1em</code></td>
+</tr>
+<tr>
+<td><code>font</code>, <code>color</code></td>
+<td>The heading's font and colour.</td>
+<td>the text's</td>
+</tr>
+<tr>
+<td><code>bold</code>, <code>italic</code></td>
+<td></td>
+<td>bold, not italic</td>
+</tr>
+<tr>
+<td><code>lineHeight</code></td>
+<td>Line spacing of the heading, as for the body.</td>
+<td><code>1.15</code></td>
+</tr>
+<tr>
+<td><code>before</code></td>
+<td>The gap <strong>above</strong> the heading. None at the top of a box.</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>after</code></td>
+<td>The gap <strong>below</strong> the heading, in place of <code>spaceAfter</code>.</td>
+<td><code>0.4em</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A heading's <code>before</code> and <code>after</code> in <code>em</code> are times <strong>the heading's own size</strong>, as in CSS; in <code>pt</code> they are fixed.</p>
+<h4 id="the-title-subtitle-and-caption-of-every-layout-title-subtitle-caption">The title, subtitle and caption of every layout: <code>title:</code>, <code>subtitle:</code>, <code>caption:</code></h4>
+<p>The slide's title, subtitle and caption are boxes of each layout. Written at the top of a theme, <code>title:</code>, <code>subtitle:</code> and <code>caption:</code> set those boxes in <strong>every</strong> layout at once. They take every region setting except where the box is and what it holds (<code>at</code>, <code>holds</code>, <code>side</code>, <code>anchor</code> and <code>grid</code> stay the layout's): <code>font</code>, <code>size</code>, <code>color</code>, <code>bold</code>, <code>italic</code>, <code>align</code>, <code>valign</code>, <code>background</code>, <code>padding</code>, <code>fit</code>, <code>lineHeight</code>, <code>css</code>. A layout that sets the box itself still wins:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">presentation-themes:</span>
+  <span class="hljs-attr">Lecture:</span>
+    <span class="hljs-attr">title:</span> { <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#8a3b12&quot;</span>, <span class="hljs-attr">lineHeight:</span> <span class="hljs-number">1.0</span> }   <span class="hljs-comment"># every layout&#x27;s title…</span>
+    <span class="hljs-attr">layouts:</span>
+      <span class="hljs-attr">section:</span>
+        <span class="hljs-attr">regions:</span>
+          <span class="hljs-attr">title:</span> { <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#000000&quot;</span> }              <span class="hljs-comment"># …except this one&#x27;s colour</span>
+</code></pre></div>
+<p>An export style's <code>title:</code> (<code>fromPage:</code>) means something else and is not used here.</p>
+<h4 id="units">Units</h4>
+<p>On a slide the text shrinks to fit its box, so a length written in <strong><code>em</code></strong> (times the text's size) is the one to use: it shrinks with the text and keeps the slide in proportion. A length in <strong><code>pt</code></strong>, or a bare number, is points, as in an export style. Gaps in points stay that size however small the text gets; a heading's <code>size</code> in points is the exception, described above. <code>cm</code>, <code>mm</code> and <code>in</code> are not used on slides. <code>lineHeight</code> is a plain number, as in an export style.</p>
+<h4 id="one-box-at-a-time">One box at a time</h4>
+<p>Every region takes the spacing settings (<code>lineHeight</code>, <code>spaceAfter</code>, <code>firstLineIndent</code> and <code>list:</code>) for its own text only, over the theme's:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml">    <span class="hljs-attr">layouts:</span>
+      <span class="hljs-attr">title-content:</span>
+        <span class="hljs-attr">regions:</span>
+          <span class="hljs-attr">body:</span> { <span class="hljs-attr">lineHeight:</span> <span class="hljs-number">1.15</span>, <span class="hljs-attr">spaceAfter:</span> <span class="hljs-number">0.</span><span class="hljs-string">4em</span>, <span class="hljs-attr">list:</span> { <span class="hljs-attr">spacing:</span> <span class="hljs-number">0.</span><span class="hljs-string">2em</span> } }
+</code></pre></div>
+<h4 id="how-this-differs-from-an-export-style">How this differs from an export style</h4>
+<p>A slide is not a page, so a few things work differently:</p>
+<ul>
+<li>The slide's title and subtitle are styled with <code>title:</code> and <code>subtitle:</code>, not <code>h1</code> and <code>h2</code>: on a slide the largest heading is the title whatever its level, and it sits in a box of its own.</li>
+<li>An export style's lengths in <code>cm</code> or <code>in</code> have no meaning on a slide, whose size is fixed; use <code>em</code> or <code>pt</code>.</li>
+<li>When text is made smaller to fit its box (<code>fit: shrink</code>), the spacing and the headings' sizes are part of the reckoning: wider spacing or larger headings give smaller text, and tighter spacing larger.</li>
+</ul>
+<p>All of these carry over to PowerPoint and OpenDocument presentations when those exports come (as fonts, sizes, line spacing, space before and after a paragraph, and indents), so they are not CSS and the preview does not warn about them. If you set the same things in <code>css:</code>, through the variables the slides use (<code>--lh</code>, <code>--para</code>, <code>--indent</code>, <code>--item</code>, <code>--list</code>, and <code>--tlh</code> for a title box's line height), the CSS wins in the preview, the PDF and the HTML.</p>
+<h3 id="writing-your-own-layout">Writing your own layout</h3>
+<p>A layout is a list of named boxes, <strong>regions</strong>, each placed with four numbers: <code>at: [x, y, width, height]</code>, in percent of the slide. That is the whole model:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">presentation-themes:</span>
+  <span class="hljs-attr">Church:</span>
+    <span class="hljs-attr">layouts:</span>
+      <span class="hljs-attr">trio:</span>
+        <span class="hljs-attr">regions:</span>
+          <span class="hljs-attr">title:</span>  { <span class="hljs-attr">at:</span> [<span class="hljs-number">5</span>, <span class="hljs-number">5</span>, <span class="hljs-number">90</span>, <span class="hljs-number">15</span>], <span class="hljs-attr">size:</span> <span class="hljs-number">36</span>, <span class="hljs-attr">bold:</span> <span class="hljs-literal">true</span>, <span class="hljs-attr">valign:</span> <span class="hljs-string">middle</span> }
+          <span class="hljs-attr">left:</span>   { <span class="hljs-attr">at:</span> [<span class="hljs-number">5</span>, <span class="hljs-number">25</span>, <span class="hljs-number">28</span>, <span class="hljs-number">65</span>], <span class="hljs-attr">side:</span> <span class="hljs-string">left</span> }
+          <span class="hljs-attr">middle:</span> { <span class="hljs-attr">at:</span> [<span class="hljs-number">36</span>, <span class="hljs-number">25</span>, <span class="hljs-number">28</span>, <span class="hljs-number">65</span>], <span class="hljs-attr">holds:</span> [<span class="hljs-string">text</span>] }
+          <span class="hljs-attr">right:</span>  { <span class="hljs-attr">at:</span> [<span class="hljs-number">67</span>, <span class="hljs-number">25</span>, <span class="hljs-number">28</span>, <span class="hljs-number">65</span>], <span class="hljs-attr">side:</span> <span class="hljs-string">right</span> }
+</code></pre></div>
+<p>Use it with <code>:::: {layout=trio}</code> or from a rule. A region takes the blocks it <strong>holds</strong>: by default what its name says (<code>title</code>, <code>subtitle</code>, <code>body</code>, <code>left</code>, <code>right</code>, <code>image</code>, <code>images</code>, <code>caption</code>), or what you list in <code>holds:</code>. <code>side: left</code> or <code>right</code> makes it take blocks of that side.</p>
+<p>Region settings: <code>at</code>, <code>holds</code>, <code>side</code>, <code>font</code>, <code>size</code> (pt), <code>color</code>, <code>bold</code>, <code>italic</code>, <code>align</code> (<code>left</code>, <code>center</code>, <code>right</code>, <code>justify</code>), <code>valign</code> (<code>top</code>, <code>middle</code>, <code>bottom</code>), <code>background</code>, <code>padding</code> (percent of the slide's width), <code>fit</code> (<code>shrink</code>, the default for text, makes text smaller until it fits; or <code>none</code>), <code>grid</code> (arrange several images to fill the box), <code>lineHeight</code>, <code>spaceAfter</code>, <code>firstLineIndent</code> and <code>list:</code> (see <a href="#one-box-at-a-time">One box at a time</a>), and <code>css</code>. A region set to <code>null</code> is taken away from a layout you start from.</p>
+<h3 id="css-and-what-will-carry-over">CSS, and what will carry over</h3>
+<p><code>css:</code> on a theme (a whole stylesheet: slides are <code>.slide</code>, with <code>.layout-NAME</code>, and boxes are <code>.r.r-NAME</code>), on a layout, or on a region (declarations such as <code>border-left: 4px solid red</code>) can do anything a web page can. It shows in the preview, the PDF and the HTML, but <strong>not</strong> in PowerPoint or OpenDocument files when those formats come: they only have boxes, positions, fonts and colours. The preview warns you when a theme uses CSS. A theme made only of regions and the settings above carries over completely.</p>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../presenting/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Presenting</span></a><a class="next" href="../../../the-app/"><span><small>Next</small>The app</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#layouts">Layouts</a></li><li class="lvl2"><a href="#which-kinds-get-which-layout">Which kinds get which layout</a></li><li class="lvl2"><a href="#themes">Themes</a></li><li class="lvl3"><a href="#body-text-headings-and-spacing">Body text, headings and spacing</a></li><li class="lvl3"><a href="#writing-your-own-layout">Writing your own layout</a></li><li class="lvl3"><a href="#css-and-what-will-carry-over">CSS, and what will carry over</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/exporting/presentations/themes-and-layouts.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

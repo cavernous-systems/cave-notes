@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript in rules · Cave Notes</title>
+<meta name="description" content="The built-in actions cover the common jobs. When a job needs a little logic of its own, such as renumbering the headings of one section, a rule can run a short piece of JavaScript with runjs. The scri">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../examples/">Examples</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Automations</a></nav>
+      <h1 id="javascript-in-rules">JavaScript in rules</h1>
+      <p>The built-in <a href="../actions/">actions</a> cover the common jobs. When a job needs a little logic of its own, such as renumbering the headings of one section, a rule can run a short piece of JavaScript with <code>run_js</code>. The script reads the page and returns what should change; the app makes the change.</p>
+<p>The script works on one page and nothing else. It cannot open files, use the network or start programs (that is what <a href="../shell/">shell commands</a> are for).</p>
+<h2 id="turning-it-on">Turning it on</h2>
+<p>JavaScript in rules is <strong>off</strong> until you turn it on, on each computer:</p>
+<ol>
+<li><strong>Preferences → Automations → Let automations run JavaScript.</strong> The app asks you to confirm.</li>
+<li>Scripts then run without a question: the sandbox keeps each one to the page it works on (no files, no network, no programs).</li>
+<li>To see each script before it runs, switch on <strong>Show each script before it runs</strong> in the same place. Then a new or changed script waits for your OK: a red message, with <em>Review</em>, when it runs on its own; a question when you started it. Approvals are kept on this computer only, never in the workspace, and <em>Forget all approvals and refusals</em> in Preferences clears them.</li>
+</ol>
+<h2 id="a-first-script">A first script</h2>
+<p>This plugin puts today's date at the top of the page. Plugins are explained under <a href="../plugins/menu/">Plugins</a>.</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">date-line</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">plugin:</span> <span class="hljs-string">&quot;Add today&#x27;s date&quot;</span> }
+    <span class="hljs-attr">do:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run_js:</span>
+          <span class="hljs-attr">code:</span> <span class="hljs-string">|
+            return fn.format(today, &quot;D MMMM YYYY&quot;) + &quot;\n\n&quot; + text;
+</span></code></pre></div>
+<p><code>code</code> is the inside of a function. It can use <code>return</code>, and what it returns becomes the new text. Everything it can use is listed below.</p>
+<h2 id="what-the-script-can-use">What the script can use</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>The text the rule works on. In a plugin: the selected text, or the whole page (frontmatter included) when nothing is selected. In any other rule: the whole page.</td>
+</tr>
+<tr>
+<td><code>selection</code></td>
+<td><code>true</code> if <code>text</code> is a selection.</td>
+</tr>
+<tr>
+<td><code>cursor</code></td>
+<td>In a plugin: where the cursor is in <code>text</code>, as <code>{ offset, line, column }</code>. Otherwise <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td><code>{ path, title, name, folder, parent }</code> of the page the rule is working on.</td>
+</tr>
+<tr>
+<td><code>props</code></td>
+<td>The page's properties as plain values: <code>props.status</code>, <code>props.due</code> (dates are text such as <code>&quot;2026-10-28&quot;</code>).</td>
+</tr>
+<tr>
+<td><code>ask</code></td>
+<td>In a plugin: the answers to its questions, <code>ask.level</code>.</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>In a rule of an installed plugin: what is chosen on its <a href="../plugins/making/#a-page-in-preferences">page in Preferences</a>, <code>settings.mark</code>.</td>
+</tr>
+<tr>
+<td><code>today</code>, <code>now</code></td>
+<td>The date and the date with time, as text.</td>
+</tr>
+<tr>
+<td><code>vars</code></td>
+<td>Every variable the rule's <code>${ }</code> can use (<code>this</code>, <code>old</code>, <code>new</code>, <code>trigger</code>, <code>let</code> ...), as plain values.</td>
+</tr>
+<tr>
+<td><code>fn</code></td>
+<td>Every <a href="../../reference/functions/">function</a>: <code>fn.add(today, &quot;7d&quot;)</code>, <code>fn.slug(page.title)</code>.</td>
+</tr>
+<tr>
+<td><code>log(...)</code></td>
+<td>Adds a line to the automation log. Handy while writing a script.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="positions">Positions</h3>
+<p>A <strong>position</strong> is an <strong>offset</strong>: how many characters from the start of the text, so the start is <code>0</code>. A line and a column count from 1, as the editor's status bar shows them. Wherever a script gives or takes a position, it can use an offset, or <code>{ line, column }</code>.</p>
+<h2 id="what-the-script-returns">What the script returns</h2>
+<p>Return text to replace the text, or an object with any of these:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>The new text.</td>
+</tr>
+<tr>
+<td><code>props</code></td>
+<td>Properties to set, <code>{ status: &quot;done&quot;, due: null }</code> (<code>null</code> removes one). Not in a plugin: its page is open in the editor, so change the frontmatter in <code>text</code> instead.</td>
+</tr>
+<tr>
+<td><code>cursor</code></td>
+<td>In a plugin: where the cursor ends up.</td>
+</tr>
+<tr>
+<td><code>select</code></td>
+<td>In a plugin: a selection to leave, <code>{ from, to }</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Return nothing (or <code>null</code>) to change nothing. In a plugin the changes go into the editor as one step that Undo takes back; in other rules the page is written, and if it changed while the script ran, nothing is written and the rule tries again on the next change.</p>
+<h2 id="helpers-for-markdown-text">Helpers for Markdown text</h2>
+<p>These work on any text, so you can use them on <code>text</code> or on a piece of it. They already skip the <strong>frontmatter</strong> and <strong>fenced code</strong> (<code>```</code> and <code>~~~</code>), so a <code>#</code> inside a code block is not a heading.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Helper</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>outline(text)</code></td>
+<td>Every heading, in order: <code>{ level, text, line, start, end, textStart }</code>. <code>start</code> and <code>end</code> are the offsets of the heading line, and <code>textStart</code> is where the heading's words begin (after <code>## </code>).</td>
+</tr>
+<tr>
+<td><code>headingAt(text, pos)</code></td>
+<td>The heading the position is under (the last one that starts at or before it), or <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>nextHeading(text, pos, maxLevel)</code></td>
+<td>The next heading that starts after <code>pos</code>. With <code>maxLevel</code> it must be that level or higher up (<code>nextHeading(text, pos, 2)</code> finds the next <code>#</code> or <code>##</code>).</td>
+</tr>
+<tr>
+<td><code>previousHeading(text, pos, maxLevel)</code></td>
+<td>The last heading that starts before <code>pos</code>, with the same <code>maxLevel</code> rule.</td>
+</tr>
+<tr>
+<td><code>section(text, pos)</code></td>
+<td>The section of the heading <code>pos</code> is under: <code>{ heading, start, end }</code>. It runs to the next heading of the same level or higher, so it includes the sub-headings.</td>
+</tr>
+<tr>
+<td><code>fences(text)</code></td>
+<td>The fenced code blocks as <code>{ start, end }</code>.</td>
+</tr>
+<tr>
+<td><code>isInFence(text, pos)</code></td>
+<td><code>true</code> if the position is inside a fenced code block.</td>
+</tr>
+<tr>
+<td><code>frontmatter(text)</code></td>
+<td>The frontmatter's <code>{ start, end }</code>, or <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>lineAt(text, pos)</code></td>
+<td><code>{ line, column, start, end, text }</code> for the line holding <code>pos</code>.</td>
+</tr>
+<tr>
+<td><code>offsetAt(text, line, column)</code></td>
+<td>The offset of a line and column.</td>
+</tr>
+<tr>
+<td><code>applyEdits(text, edits)</code></td>
+<td>Makes several changes at once and keeps the offsets right. Each edit is <code>{ from, to, insert }</code> (replace <code>from</code> to <code>to</code> with <code>insert</code>). Returns <code>{ text, map }</code>, where <code>map(oldOffset)</code> gives the matching offset in the new text, which is how a script keeps the cursor where it was.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Making edits from the last to the first by hand works too, but <code>applyEdits</code> does that bookkeeping for you.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The script must finish in <strong>2 seconds</strong> (set <code>timeout:</code> in milliseconds beside <code>code:</code>, up to 10 seconds) and may use about <strong>64 MB</strong> of memory. Past either, it is stopped and the rule fails with a message.</li>
+<li>It runs <strong>synchronously</strong>: there is no <code>await</code>, no timer and no <code>fetch</code>.</li>
+<li>It sees only what is listed above. There is no <code>require</code>, no <code>process</code>, no files, and no <code>eval</code>.</li>
+<li>If it throws an error, the rule fails and nothing changes. The message, and the line of the script, appear in the automation log (and as a message when you ran it from the Plugins menu). <code>throw new Error(&quot;Put the cursor in a heading first.&quot;)</code> is the way to tell the person what to fix.</li>
+<li><code>${ }</code> is <strong>not</strong> filled in inside <code>code</code>. Use the variables above instead (<code>props.status</code>, <code>ask.level</code>).</li>
+<li>Inside a rule's YAML, write the script as a block (<code>code: |</code>) so its indentation is kept.</li>
+</ul>
+<h2 id="examples">Examples</h2>
+<h3 id="number-the-headings-at-the-cursor">Number the headings at the cursor</h3>
+<p>Run it with the cursor in or under a heading. It numbers every heading of that level (<code>1. Heading text</code>, <code>2. Another heading</code>) inside the section one level up: with the cursor under a <code>##</code>, only the <code>##</code> headings of that <code>#</code> section. At the top level it numbers the whole page. Running it again renumbers; it never stacks numbers (<code>1. 1. Intro</code>).</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">number-headings</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">plugin:</span> <span class="hljs-string">&quot;Number headings at this level&quot;</span> }
+    <span class="hljs-attr">do:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run_js:</span>
+          <span class="hljs-attr">code:</span> <span class="hljs-string">|
+            if (!cursor) throw new Error(&quot;This plugin needs the editor&#x27;s cursor.&quot;);
+            const here = headingAt(text, cursor.offset);
+            if (!here) throw new Error(&quot;Put the cursor in or under a heading first.&quot;);
+</span>
+            <span class="hljs-string">//</span> <span class="hljs-attr">the part of the page to number:</span> <span class="hljs-string">the</span> <span class="hljs-string">section</span> <span class="hljs-string">of</span> <span class="hljs-string">the</span> <span class="hljs-string">heading</span> <span class="hljs-string">one</span> <span class="hljs-string">level</span> <span class="hljs-string">up,</span> <span class="hljs-string">or</span> <span class="hljs-string">the</span> <span class="hljs-string">whole</span> <span class="hljs-string">page</span>
+            <span class="hljs-string">const</span> <span class="hljs-string">parent</span> <span class="hljs-string">=</span> <span class="hljs-string">previousHeading(text,</span> <span class="hljs-string">here.start,</span> <span class="hljs-string">here.level</span> <span class="hljs-bullet">-</span> <span class="hljs-number">1</span><span class="hljs-string">);</span>
+            <span class="hljs-string">const</span> <span class="hljs-string">from</span> <span class="hljs-string">=</span> <span class="hljs-string">parent</span> <span class="hljs-string">?</span> <span class="hljs-attr">parent.start :</span> <span class="hljs-number">0</span><span class="hljs-string">;</span>
+            <span class="hljs-string">const</span> <span class="hljs-string">to</span> <span class="hljs-string">=</span> <span class="hljs-string">parent</span> <span class="hljs-string">?</span> <span class="hljs-string">section(text,</span> <span class="hljs-attr">parent.start).end :</span> <span class="hljs-string">text.length;</span>
+
+            <span class="hljs-string">const</span> <span class="hljs-string">edits</span> <span class="hljs-string">=</span> []<span class="hljs-string">;</span>
+            <span class="hljs-string">let</span> <span class="hljs-string">n</span> <span class="hljs-string">=</span> <span class="hljs-number">0</span><span class="hljs-string">;</span>
+            <span class="hljs-string">for</span> <span class="hljs-string">(const</span> <span class="hljs-string">h</span> <span class="hljs-string">of</span> <span class="hljs-string">outline(text))</span> {
+              <span class="hljs-string">if</span> <span class="hljs-string">(h.start</span> <span class="hljs-string">&lt;</span> <span class="hljs-string">from</span> <span class="hljs-string">||</span> <span class="hljs-string">h.start</span> <span class="hljs-string">&gt;=</span> <span class="hljs-string">to</span> <span class="hljs-string">||</span> <span class="hljs-string">h.level</span> <span class="hljs-type">!==</span> <span class="hljs-string">here.level)</span> <span class="hljs-string">continue;</span>
+              <span class="hljs-string">n++;</span>
+              <span class="hljs-string">const</span> <span class="hljs-string">old</span> <span class="hljs-string">=</span> <span class="hljs-string">/^\d+</span>[<span class="hljs-string">.)</span>]<span class="hljs-string">\s+/.exec(h.text);</span>          <span class="hljs-string">//</span> <span class="hljs-string">a</span> <span class="hljs-string">number</span> <span class="hljs-string">from</span> <span class="hljs-string">an</span> <span class="hljs-string">earlier</span> <span class="hljs-string">run</span>
+              <span class="hljs-string">edits.push(</span>{ <span class="hljs-attr">from:</span> <span class="hljs-string">h.textStart</span>, <span class="hljs-attr">to:</span> <span class="hljs-string">h.textStart</span> <span class="hljs-string">+</span> <span class="hljs-string">(old</span> <span class="hljs-string">?</span> <span class="hljs-string">old</span>[<span class="hljs-number">0</span>]<span class="hljs-string">.length</span> <span class="hljs-string">:</span> <span class="hljs-number">0</span><span class="hljs-string">)</span>, <span class="hljs-attr">insert:</span> <span class="hljs-string">n</span> <span class="hljs-string">+</span> <span class="hljs-string">&quot;. &quot;</span> }<span class="hljs-string">);</span>
+            }
+            <span class="hljs-string">const</span> <span class="hljs-string">result</span> <span class="hljs-string">=</span> <span class="hljs-string">applyEdits(text,</span> <span class="hljs-string">edits);</span>
+            <span class="hljs-string">return</span> { <span class="hljs-attr">text:</span> <span class="hljs-string">result.text</span>, <span class="hljs-attr">cursor:</span> <span class="hljs-string">result.map(cursor.offset)</span> }<span class="hljs-string">;</span>
+</code></pre></div>
+<h3 id="numbered-list-to-headings">Numbered list to headings</h3>
+<p>Each top-level item of a numbered or bulleted list becomes a heading of the level you choose, and the items below it move up one level. With level 2, this list</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">1. First
+   - a
+   - b
+2. Second
+   1. x
+</code></pre></div>
+<p>becomes</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">## First
+- a
+- b
+## Second
+1. x
+</code></pre></div>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">list-to-headings</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">plugin:</span> <span class="hljs-string">&quot;Numbered list to headings&quot;</span> }
+    <span class="hljs-attr">ask:</span>
+      <span class="hljs-attr">level:</span> { <span class="hljs-attr">label:</span> <span class="hljs-string">&quot;Heading level for the top items&quot;</span>, <span class="hljs-attr">type:</span> <span class="hljs-string">number</span>, <span class="hljs-attr">default:</span> <span class="hljs-number">2</span>, <span class="hljs-attr">min:</span> <span class="hljs-number">1</span>, <span class="hljs-attr">max:</span> <span class="hljs-number">6</span> }
+    <span class="hljs-attr">do:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run_js:</span>
+          <span class="hljs-attr">code:</span> <span class="hljs-string">|
+            const item = /^(\s*)((?:\d+|[A-Za-z]|[ivxlcdmIVXLCDM]+)[.)]|[-*+])\s+(.*)$/;
+            const width = (s) =&gt; s.replace(/\t/g, &quot;    &quot;).length;
+            const lines = text.split(&quot;\n&quot;);
+            const found = lines.map((l) =&gt; item.exec(l));
+</span>
+            <span class="hljs-string">//</span> <span class="hljs-attr">how far one level of indent is:</span> <span class="hljs-string">the</span> <span class="hljs-string">smallest</span> <span class="hljs-string">indent</span> <span class="hljs-string">in</span> <span class="hljs-string">the</span> <span class="hljs-string">text</span>
+            <span class="hljs-string">const</span> <span class="hljs-string">indents</span> <span class="hljs-string">=</span> <span class="hljs-string">found.filter((m)</span> <span class="hljs-string">=&gt;</span> <span class="hljs-string">m</span> <span class="hljs-string">&amp;&amp;</span> <span class="hljs-string">m[1].length</span> <span class="hljs-string">&gt;</span> <span class="hljs-number">0</span><span class="hljs-string">).map((m)</span> <span class="hljs-string">=&gt;</span> <span class="hljs-string">width(m[1]));</span>
+            <span class="hljs-string">const</span> <span class="hljs-string">step</span> <span class="hljs-string">=</span> <span class="hljs-string">indents.length</span> <span class="hljs-string">?</span> <span class="hljs-attr">Math.min(...indents) :</span> <span class="hljs-number">0</span><span class="hljs-string">;</span>
+
+            <span class="hljs-string">const</span> <span class="hljs-string">hashes</span> <span class="hljs-string">=</span> <span class="hljs-string">&quot;#&quot;</span><span class="hljs-string">.repeat(ask.level);</span>
+            <span class="hljs-string">const</span> <span class="hljs-string">out</span> <span class="hljs-string">=</span> <span class="hljs-string">lines.map((line,</span> <span class="hljs-string">i)</span> <span class="hljs-string">=&gt;</span> {
+              <span class="hljs-string">const</span> <span class="hljs-string">m</span> <span class="hljs-string">=</span> <span class="hljs-string">found</span>[<span class="hljs-string">i</span>]<span class="hljs-string">;</span>
+              <span class="hljs-string">if</span> <span class="hljs-string">(!m)</span> <span class="hljs-string">return</span> <span class="hljs-string">line;</span>                                    <span class="hljs-string">//</span> <span class="hljs-attr">not a list line:</span> <span class="hljs-string">leave</span> <span class="hljs-string">it</span>
+              <span class="hljs-string">const</span> <span class="hljs-string">w</span> <span class="hljs-string">=</span> <span class="hljs-string">width(m</span>[<span class="hljs-number">1</span>]<span class="hljs-string">);</span>
+              <span class="hljs-string">if</span> <span class="hljs-string">(w</span> <span class="hljs-string">===</span> <span class="hljs-number">0</span><span class="hljs-string">)</span> <span class="hljs-string">return</span> <span class="hljs-string">hashes</span> <span class="hljs-string">+</span> <span class="hljs-string">&quot; &quot;</span> <span class="hljs-string">+</span> <span class="hljs-string">m</span>[<span class="hljs-number">3</span>]<span class="hljs-string">;</span>               <span class="hljs-string">//</span> <span class="hljs-attr">top level:</span> <span class="hljs-string">a</span> <span class="hljs-string">heading</span>
+              <span class="hljs-string">return</span> <span class="hljs-string">&quot; &quot;</span><span class="hljs-string">.repeat(Math.max(0</span>, <span class="hljs-string">w</span> <span class="hljs-bullet">-</span> <span class="hljs-string">step))</span> <span class="hljs-string">+</span> <span class="hljs-string">m</span>[<span class="hljs-number">2</span>] <span class="hljs-string">+</span> <span class="hljs-string">&quot; &quot;</span> <span class="hljs-string">+</span> <span class="hljs-string">m</span>[<span class="hljs-number">3</span>]<span class="hljs-string">;</span> <span class="hljs-string">//</span> <span class="hljs-attr">deeper:</span> <span class="hljs-string">one</span> <span class="hljs-string">level</span> <span class="hljs-string">up</span>
+            }<span class="hljs-string">);</span>
+            <span class="hljs-string">return</span> <span class="hljs-string">out.join(&quot;\n&quot;);</span>
+</code></pre></div>
+<h3 id="put-the-word-count-in-a-property">Put the word count in a property</h3>
+<p>A rule that is not a plugin works on the page's file. This one writes the number of words into a <code>words</code> property every morning, for task and note pages.</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">word-count-property</span>
+    <span class="hljs-attr">where:</span> <span class="hljs-string">kind:note</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">schedule:</span> <span class="hljs-string">&quot;0 6 * * *&quot;</span> }
+    <span class="hljs-attr">do:</span>
+      <span class="hljs-bullet">-</span> <span class="hljs-attr">run_js:</span>
+          <span class="hljs-attr">code:</span> <span class="hljs-string">|
+            const front = frontmatter(text);                       // the properties are not part of the writing
+            const body = front ? text.slice(front.end) : text;
+            const words = body.split(/\s+/).filter((w) =&gt; /[\p{L}\p{N}]/u.test(w)).length;
+            return { props: { words } };
+</span></code></pre></div>
+<hr>
+<p>Previous: <a href="../values/">Values and expressions</a> · Next: <a href="../examples/">Examples</a></p>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../examples/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Examples</span></a><a class="next" href="../shell/"><span><small>Next</small>Shell commands</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#turning-it-on">Turning it on</a></li><li class="lvl2"><a href="#a-first-script">A first script</a></li><li class="lvl2"><a href="#what-the-script-can-use">What the script can use</a></li><li class="lvl3"><a href="#positions">Positions</a></li><li class="lvl2"><a href="#what-the-script-returns">What the script returns</a></li><li class="lvl2"><a href="#helpers-for-markdown-text">Helpers for Markdown text</a></li><li class="lvl2"><a href="#limits">Limits</a></li><li class="lvl2"><a href="#examples">Examples</a></li><li class="lvl3"><a href="#number-the-headings-at-the-cursor">Number the headings at the cursor</a></li><li class="lvl3"><a href="#numbered-list-to-headings">Numbered list to headings</a></li><li class="lvl3"><a href="#put-the-word-count-in-a-property">Put the word count in a property</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/automation/javascript.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

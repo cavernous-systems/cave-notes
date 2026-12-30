@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulas and expressions · Cave Notes</title>
+<meta name="description" content="An expression is a small calculation written between ${ and }. It can read properties, add up a column of numbers over all the pages a query finds, count pages, find the largest or smallest value, joi">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../saved-queries/">Saved queries and relations</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Organizing your notes</a></nav>
+      <h1 id="formulas-and-expressions">Formulas and expressions</h1>
+      <p>An <strong>expression</strong> is a small calculation written between <code>${</code> and <code>}</code>. It can read properties, add up a column of numbers over all the pages a query finds, count pages, find the largest or smallest value, join titles, work with dates and format the result. Expressions are not a spreadsheet: there are no cells and no grid. The pages and their properties are the data, a query chooses which pages, and an expression turns them into a value.</p>
+<p>You can use expressions in two places:</p>
+<ul>
+<li><strong>In the text of a page.</strong> <code>Spent so far: ${sum(&quot;under:$this&quot;, &quot;cost&quot;)}</code> shows the total, live, right in the sentence.</li>
+<li><strong>As a property (a formula).</strong> <code>total: ${sum(&quot;under:$this&quot;, &quot;cost&quot;)}</code> in the properties at the top of a page makes <code>total</code> a real property whose value is the result. Queries, sorting, table views and other expressions can use it like any other property.</li>
+</ul>
+<p>Expressions are also allowed in the text of <a href="../../automation/">automation rules</a>, with the same language; see <a href="../../automation/values/">Values and expressions</a> there.</p>
+<h2 id="a-first-example">A first example</h2>
+<p>A folder-page <code>Trip budget</code> has three sub-pages, each with a <code>cost</code> property:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">Trip budget/Flights.md    cost: 420
+Trip budget/Hotel.md      cost: 610.50
+Trip budget/Food.md       cost: 180
+</code></pre></div>
+<p>On the page <code>Trip budget</code> write:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">---
+total: ${sum(&quot;under:$this&quot;, &quot;cost&quot;)}
+items: ${count(&quot;under:$this&quot;)}
+dearest: ${max(&quot;under:$this&quot;, &quot;cost&quot;)}
+cheapest: ${min(&quot;under:$this&quot;, &quot;cost&quot;)}
+average: ${round(avg(&quot;under:$this&quot;, &quot;cost&quot;), 2)}
+---
+# Trip budget
+
+We have spent ${commas(sum(&quot;under:$this&quot;, &quot;cost&quot;), 2)} on ${count(&quot;under:$this&quot;)} things.
+</code></pre></div>
+<p><code>total</code> becomes 1210.5, <code>items</code> 3, <code>dearest</code> 610.5, <code>cheapest</code> 180 and <code>average</code> 403.5. The text shows <em>We have spent 1,210.50 on 3 things.</em> Add a fourth sub-page and everything follows.</p>
+<h2 id="reading-values">Reading values</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Write</th>
+<th>It is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>this.cost</code></td>
+<td>the property <code>cost</code> of the page the expression is on (names ignore capitals)</td>
+</tr>
+<tr>
+<td><code>this.title</code>, <code>this.path</code>, <code>this.name</code></td>
+<td>the page's title, path and file name without its extension</td>
+</tr>
+<tr>
+<td><code>[[Budget]].total</code></td>
+<td>the property <code>total</code> of the page Budget (the page is found like a link is)</td>
+</tr>
+<tr>
+<td><code>page(&quot;Budget&quot;).total</code></td>
+<td>the same, written as a function</td>
+</tr>
+<tr>
+<td><code>today</code>, <code>now</code></td>
+<td>today's date, the date and time now</td>
+</tr>
+<tr>
+<td><code>this[&quot;due date&quot;]</code></td>
+<td>a property whose name has a space or a dot</td>
+</tr>
+</tbody>
+</table></div>
+<p>A property with one value is that value (a number is a number, a date is a date); a property with several values is a list. Missing properties are empty, never an error: an empty value is skipped by <code>sum</code>, <code>avg</code> and the others.</p>
+<p>Expressions understand <code>+ - * / %</code>, comparisons (<code>== != &lt; &lt;= &gt; &gt;=</code>), <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>, <code>test ? a : b</code> and parentheses. <code>+</code> also joins text (<code>&quot;Page &quot; + this.number</code>) and adds a duration to a date (<code>this.due + &quot;7d&quot;</code>).</p>
+<h2 id="totals-counts-largest-and-smallest-over-a-query">Totals, counts, largest and smallest over a query</h2>
+<p>These functions take a <strong>query</strong> (the same words as in the search box and in <a href="../views/">views</a>; write it in quotes) and, where it makes sense, the name of a <strong>property</strong>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Write</th>
+<th>It is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sum(&quot;query&quot;, &quot;attr&quot;)</code></td>
+<td>the total of <code>attr</code> over the pages the query finds</td>
+</tr>
+<tr>
+<td><code>avg(&quot;query&quot;, &quot;attr&quot;)</code></td>
+<td>the average (also <code>average</code>, <code>mean</code>)</td>
+</tr>
+<tr>
+<td><code>min(&quot;query&quot;, &quot;attr&quot;)</code>, <code>max(&quot;query&quot;, &quot;attr&quot;)</code></td>
+<td>the smallest and the largest</td>
+</tr>
+<tr>
+<td><code>median(&quot;query&quot;, &quot;attr&quot;)</code></td>
+<td>the middle value</td>
+</tr>
+<tr>
+<td><code>product(&quot;query&quot;, &quot;attr&quot;)</code></td>
+<td>all the values multiplied</td>
+</tr>
+<tr>
+<td><code>count(&quot;query&quot;)</code></td>
+<td>how many pages the query finds</td>
+</tr>
+<tr>
+<td><code>count(&quot;query&quot;, &quot;attr&quot;)</code></td>
+<td>how many of them have a value for <code>attr</code></td>
+</tr>
+<tr>
+<td><code>values(&quot;query&quot;, &quot;attr&quot;)</code></td>
+<td>the list of values, to give to anything that takes a list</td>
+</tr>
+<tr>
+<td><code>titles(&quot;query&quot;)</code></td>
+<td>the list of titles of the pages</td>
+</tr>
+</tbody>
+</table></div>
+<p>A few queries to start with (all of <a href="../queries/">Queries</a> works):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Pages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>under:$this</code></td>
+<td>the sub-pages of the page the expression is on, at every depth. <code>$this</code> is that page; in text another page pulls in with <code>![[page]]</code> it is the page showing the text</td>
+</tr>
+<tr>
+<td><code>children:$this</code></td>
+<td>only the direct sub-pages</td>
+</tr>
+<tr>
+<td><code>status:done</code></td>
+<td>every page whose <code>status</code> is <code>done</code></td>
+</tr>
+<tr>
+<td><code>saved:Open tasks</code></td>
+<td>the pages of a saved query</td>
+</tr>
+<tr>
+<td><code>project:$this</code></td>
+<td>the pages whose property <code>project</code> links to this page</td>
+</tr>
+<tr>
+<td><code>kind:expense due.month:$now.month</code></td>
+<td>expenses due this month</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules worth knowing:</p>
+<ul>
+<li><strong>The query and the property must be written out in quotes</strong>, not taken from a variable: <code>sum(&quot;status: done&quot;, &quot;hours&quot;)</code>. This is what lets the workspace work out the answer before the rest of the expression runs.</li>
+<li><strong>Only numbers are added.</strong> An empty value, or a value that is not a number (<code>n/a</code>), is skipped, as in a spreadsheet. A page with no value does not count towards <code>avg</code>; use <code>count(&quot;query&quot;, &quot;attr&quot;)</code> to see how many had one.</li>
+<li><strong>Nothing found is not an error.</strong> <code>sum</code> of no pages is 0; <code>avg</code>, <code>min</code>, <code>max</code> and <code>median</code> of no pages are empty (shown as <em>(empty)</em>).</li>
+<li><strong>Lists work as well.</strong> <code>sum(values(&quot;under:$this&quot;, &quot;cost&quot;))</code> is the same as <code>sum(&quot;under:$this&quot;, &quot;cost&quot;)</code>, and <code>values</code> can be combined: <code>max(values(&quot;under:$this&quot;, &quot;cost&quot;)) - min(values(&quot;under:$this&quot;, &quot;cost&quot;))</code> is the spread. Lists of your own can be summed too: <code>sum(this.hours)</code> when <code>hours: [2, 3, 1.5]</code>.</li>
+<li>Dates work with <code>min</code> and <code>max</code> through <code>values</code>: <code>first(sort(values(&quot;kind:meeting&quot;, &quot;date&quot;)))</code> is the earliest meeting.</li>
+<li><strong>Other workspaces</strong> are not searched; a query reads the workspace the page is in.</li>
+</ul>
+<h2 id="formula-properties">Formula properties</h2>
+<p>A property whose <strong>whole value</strong> is one expression is a formula:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-meta">---</span>
+<span class="hljs-attr">total:</span> <span class="hljs-string">${sum(&quot;under:$this&quot;,</span> <span class="hljs-string">&quot;cost&quot;</span><span class="hljs-string">)}</span>
+<span class="hljs-attr">share:</span> <span class="hljs-string">${percent(this.cost,</span> [[<span class="hljs-string">Trip</span> <span class="hljs-string">budget</span>]]<span class="hljs-string">.total)}</span>
+<span class="hljs-meta">---
+</span></code></pre></div>
+<p>How it behaves:</p>
+<ul>
+<li><strong>The file keeps the formula; the index keeps the result.</strong> Open the page and you see the formula. A <a href="../views/">view</a>, a table, a query (<code>total:&gt;1000</code>) and <code>sort:total</code> see the number. The property has the type of its result: a number, a date, true or false, text, or a list.</li>
+<li><strong>It stays current.</strong> Formulas are worked out when the workspace opens and after every change to pages, so a formula that reads other pages follows them. Formulas can read each other (<code>label</code> using <code>total</code>). A formula that uses <code>today</code> or <code>now</code> is brought up to date every half hour and whenever anything changes.</li>
+<li><strong>Mistakes are reported.</strong> A formula that cannot be worked out keeps its text as its value, and the problem is listed with the page's other diagnostics (see <a href="../../the-app/troubleshooting/">Troubleshooting</a>).</li>
+<li><strong>Editing the value in a view replaces the formula.</strong> If you type over a computed cell in a table view, the page gets the typed value and the formula is gone. Change the formula in the page itself.</li>
+<li><strong>Quote it in YAML if it needs it.</strong> A formula with <code>: </code> or <code> #</code> in it must be in quotes: <code>note: &quot;${this.a &gt; 1 ? \&quot;big\&quot; : \&quot;small\&quot;}&quot;</code>. Use single quotes inside the expression (<code>'big'</code>) to avoid escaping.</li>
+<li><strong>Handed down.</strong> A formula in a <code>children:</code> block (<a href="../properties/">Properties</a>) is worked out for every sub-page, with <code>this</code> being that sub-page: every task can have <code>days_left: ${days_between(today, this.due)}</code>.</li>
+<li><strong>It is a plain text value in other programs.</strong> Other programs, and exports, see the formula text.</li>
+</ul>
+<h2 id="in-the-text-of-a-page">In the text of a page</h2>
+<p>An expression in the text of a page is drawn where it stands and worked out again when anything it reads changes. Put the cursor in it to change it. See <a href="../../writing/linking/#values-from-properties-">Values from properties</a> for the links and buttons a property value can become. Anything more than reading one property (<code>this.x</code>, <code>[[Page]].x</code>) is worked out as described here. A list is shown separated by commas. If it cannot be worked out, the text says why, in red.</p>
+<p>Inside code, and in the properties at the top, <code>${…}</code> is not drawn as a value (in the properties it is a formula, above). Expressions are drawn in <a href="../../writing/tables/">table</a> cells too.</p>
+<h3 id="colouring-a-value-highlight">Colouring a value: <code>highlight</code></h3>
+<p><code>${highlight(this.diff, abs(this.diff) &gt; 5)}</code> shows <code>this.diff</code> as usual, on a wash of orange when the test is true, so a number that needs a look stands out the way conditional formatting does in a spreadsheet. A third value picks the colour: <code>${highlight(this.balance, this.balance &lt; 0, &quot;red&quot;)}</code> (red, orange, yellow, green, blue, purple, brown, gray or <code>#rrggbb</code>). The colour is only drawn when the whole expression is the <code>highlight(…)</code> call; written inside something larger, or in a property formula or a rule, it is just the value.</p>
+<h2 id="typing-values-in-thisname">Typing values in: <code>${=this.name}</code></h2>
+<p>An expression that starts with <code>=</code> and names a property of the page itself is drawn as a <strong>box you can type in</strong>:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">---
+opening: 700
+counted: 685
+---
+Envelope at the start: ${=this.opening}
+Counted now: ${=this.counted}
+Missing: ${this.opening - this.counted}
+</code></pre></div>
+<ul>
+<li>The box shows the property's value as it is written in the properties at the top of the page (<code>12.50</code> stays <code>12.50</code>; a list shows its items with spaces between them).</li>
+<li><strong>Enter</strong> or leaving the box saves what you typed into the properties. <strong>Tab</strong> saves and goes on to the next box on the page, <strong>Shift+Tab</strong> to the one before. <strong>Esc</strong> puts the value back. Ctrl+Z takes a save back like any other change.</li>
+<li>Every expression that reads the property, including formulas, follows once the page is saved.</li>
+<li>A number is written as you typed it; other text is quoted only when YAML needs it (<code>a: b</code> becomes <code>&quot;a: b&quot;</code>). An empty box leaves the property empty (<code>name:</code>). If the page has no such property, it is added at the end of the properties; if the page has no properties at all, they are made.</li>
+<li><strong>Pasting</strong> several lines into a box (a column of amounts copied from another program) puts them on one line with spaces between them, which <code>numbers()</code> reads back as a list: <code>${sum(numbers(this.amounts))}</code>.</li>
+<li>Only the page's own properties can be typed into: <code>${=this.name}</code>, or <code>${=this[&quot;two words&quot;]}</code> for a name with a space. Anything else after <code>=</code> is shown in red with a note saying so.</li>
+<li>Put the cursor next to the box (with the arrow keys) to see and change the text <code>${=this.name}</code> itself.</li>
+<li>In a <a href="../../writing/tables/">table</a>, a cell that holds nothing but <code>${=this.name}</code> is an input cell: you type the value into the cell itself.</li>
+</ul>
+<h2 id="using-it-some-ideas">Using it: some ideas</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a project's progress</td>
+<td><code>done: ${count(&quot;under:$this status:done&quot;)}</code> and <code>progress: ${percent(this.done, count(&quot;under:$this&quot;), 0)}</code> shown as <code>${this.progress}%</code></td>
+</tr>
+<tr>
+<td>hours spent</td>
+<td><code>hours: ${sum(&quot;project:$this&quot;, &quot;hours&quot;)}</code> on a project page whose tasks have <code>project: [[Project]]</code> and <code>hours</code></td>
+</tr>
+<tr>
+<td>the next deadline</td>
+<td><code>next_due: ${first(sort(values(&quot;under:$this -status:done&quot;, &quot;due&quot;)))}</code></td>
+</tr>
+<tr>
+<td>overdue tasks</td>
+<td><code>overdue: ${count(&quot;under:$this -status:done due:&lt;$now.day&quot;)}</code></td>
+</tr>
+<tr>
+<td>a reading list's average rating</td>
+<td><code>${round(avg(&quot;kind:book read:true&quot;, &quot;rating&quot;), 1)}</code></td>
+</tr>
+<tr>
+<td>a grade</td>
+<td><code>grade: ${round(sum(&quot;student:$this&quot;, &quot;score&quot;) / sum(&quot;student:$this&quot;, &quot;max&quot;) * 100)}</code></td>
+</tr>
+<tr>
+<td>stock to reorder</td>
+<td><code>low: ${count(&quot;kind:part stock:&lt;5&quot;)}</code> and <code>${join(titles(&quot;kind:part stock:&lt;5&quot;), &quot;, &quot;)}</code></td>
+</tr>
+<tr>
+<td>someone's age</td>
+<td><code>age: ${years_between(this.born, today)}</code></td>
+</tr>
+<tr>
+<td>money, nicely</td>
+<td><code>${commas(this.total, 2)}</code>, or <code>${fixed(this.total, 2)}</code> without separators</td>
+</tr>
+<tr>
+<td>amounts pasted into one property</td>
+<td><code>${sum(numbers(this.amounts))}</code> when <code>amounts: 12.50 30 7.25</code></td>
+</tr>
+<tr>
+<td>a difference that stands out</td>
+<td><code>${highlight(this.diff, abs(this.diff) &gt; 5)}</code></td>
+</tr>
+<tr>
+<td>a number to type in on the page</td>
+<td><code>${=this.counted}</code></td>
+</tr>
+<tr>
+<td>days until something</td>
+<td><code>${days_between(today, this.due)}</code> days left</td>
+</tr>
+<tr>
+<td>who is on what</td>
+<td><code>${join(titles(&quot;assignee:$this&quot;), &quot;, &quot;)}</code></td>
+</tr>
+<tr>
+<td>an average over the last 30 days</td>
+<td><code>${avg(&quot;kind:log mtime:&gt;$now.day-30&quot;, &quot;weight&quot;)}</code></td>
+</tr>
+<tr>
+<td>a count by kind</td>
+<td><code>${count(&quot;kind:bug status:open&quot;)} open bugs, ${count(&quot;kind:bug status:closed&quot;)} closed</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="formatting-numbers">Formatting numbers</h2>
+<p>The result of arithmetic is shown without floating-point noise (<code>0.1 + 0.2</code> is <code>0.3</code>). To control how many decimals show:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Example</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>round(n, digits)</code></td>
+<td><code>round(2.456, 2)</code></td>
+<td><code>2.46</code></td>
+</tr>
+<tr>
+<td><code>fixed(n, digits)</code></td>
+<td><code>fixed(2.5, 2)</code></td>
+<td><code>2.50</code></td>
+</tr>
+<tr>
+<td><code>commas(n, digits)</code></td>
+<td><code>commas(1234567.891, 1)</code></td>
+<td><code>1,234,567.9</code></td>
+</tr>
+<tr>
+<td><code>percent(part, whole, digits)</code></td>
+<td><code>percent(3, 8)</code></td>
+<td><code>37.5</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="every-function">Every function</h2>
+<p><a href="../../reference/functions/">Functions</a> lists them all: dates and durations, choosing a value, text, lists, numbers, totals and averages, and reading queries and pages.</p>
+<h2 id="limits">Limits</h2>
+<p>An expression has to end: there are no loops. It is limited to ten thousand steps, and a query can find at most 100,000 pages. A formula can read other pages, but not itself. Expressions cannot change anything; to change properties use an <a href="../../automation/">automation</a>.</p>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../saved-queries/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Saved queries and relations</span></a><a class="next" href="../templates/"><span><small>Next</small>Templates, snippets and dynamic blocks</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#a-first-example">A first example</a></li><li class="lvl2"><a href="#reading-values">Reading values</a></li><li class="lvl2"><a href="#totals-counts-largest-and-smallest-over-a-query">Totals, counts, largest and smallest over a query</a></li><li class="lvl2"><a href="#formula-properties">Formula properties</a></li><li class="lvl2"><a href="#in-the-text-of-a-page">In the text of a page</a></li><li class="lvl3"><a href="#colouring-a-value-highlight">Colouring a value: highlight</a></li><li class="lvl2"><a href="#typing-values-in-thisname">Typing values in: ${=this.name}</a></li><li class="lvl2"><a href="#using-it-some-ideas">Using it: some ideas</a></li><li class="lvl2"><a href="#formatting-numbers">Formatting numbers</a></li><li class="lvl2"><a href="#every-function">Every function</a></li><li class="lvl2"><a href="#limits">Limits</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/organizing/formulas.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

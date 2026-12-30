@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvases · Cave Notes</title>
+<meta name="description" content="A canvas is a page you arrange on a surface instead of writing down a column: cards of text, pages, pictures and web links, put where you like, with arrows between them and groups around them. Use one">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../charts/">Charts</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Writing</a></nav>
+      <h1 id="canvases">Canvases</h1>
+      <p>A canvas is a page you arrange on a surface instead of writing down a column: cards of text, pages, pictures and web links, put where you like, with arrows between them and groups around them. Use one to map out an argument, plan a project, lay out a chapter, sketch how ideas in your pages relate, or gather what you need for a task on one screen.</p>
+<p>A canvas is a plain <strong><code>.canvas</code> file</strong> in <a href="https://jsoncanvas.org" rel="noopener">JSON Canvas</a> format, the one Obsidian uses, so a canvas made there opens here, and the other way round (unless it has <a href="#properties">properties</a>).</p>
+<h2 id="getting-started">Getting started</h2>
+<ol>
+<li><strong>New ▸ New Canvas…</strong> (the arrow beside the New Page button) asks for a name and makes <code>Name.canvas</code> where a page would go. Any <code>.canvas</code> file in the workspace is a page: it is in the page tree, can have sub-pages, shows up in search and can be linked to with <code>[[Name]]</code>.</li>
+<li><strong>Double-click</strong> the empty canvas to add a note card, and type.</li>
+<li><strong>Drag a page</strong> from the page tree onto the canvas to add a card for it.</li>
+<li>Point at a card and <strong>drag from one of the dots that appear beside it</strong> onto another card to join them with an arrow.</li>
+<li>Select several cards and press <strong>Ctrl+G</strong> to put a group around them.</li>
+</ol>
+<p>Everything you do is saved as you go, and every finished change is one step of <strong>Undo</strong>.</p>
+<h2 id="the-surface">The surface</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>To</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Move around</td>
+<td>drag the empty canvas, or scroll; <strong>Alt</strong>-drag or a middle-button drag also pans</td>
+</tr>
+<tr>
+<td>Zoom</td>
+<td><strong>Ctrl</strong>+scroll or pinch; <code>+</code> and <code>−</code>; the zoom buttons at the top left (on a canvas shown inside a page, the buttons at its bottom right); a click on the percentage goes back to 100%</td>
+</tr>
+<tr>
+<td>See everything</td>
+<td>the button beside the zoom buttons, or <strong>Home</strong> (or <code>0</code>)</td>
+</tr>
+<tr>
+<td>Switch to view mode</td>
+<td>the pencil / eye button beside the zoom buttons (see <a href="#view-mode">View mode</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="cards">Cards</h2>
+<p>There are four kinds of cards.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Card</th>
+<th>What it is</th>
+<th>Add it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>📝 <strong>Note</strong></td>
+<td>Text, written like any page: live preview, lists, <code>[[links]]</code>, spell checking</td>
+<td>double-click empty canvas, or the 📝 button on the left</td>
+</tr>
+<tr>
+<td>📄 <strong>Page or file</strong></td>
+<td>A page of the workspace (shown by name; its text and pictures can be shown too), or a picture</td>
+<td><strong>drag a page from the page tree</strong> onto the canvas (several selected pages make several cards), or the 📄 button and type its name or a file's path</td>
+</tr>
+<tr>
+<td>🔗 <strong>Link</strong></td>
+<td>A web address</td>
+<td>the 🔗 button</td>
+</tr>
+<tr>
+<td>▣ <strong>Group</strong></td>
+<td>A frame around other cards, with a name</td>
+<td>the ▣ button, or select cards and press <strong>Ctrl+G</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Edit a note</strong> by double-clicking anywhere on it (or select it and press <strong>Enter</strong>); <strong>Esc</strong> finishes. The text sits in the middle of the card, and every line break you type is a line break (a blank line is an empty line), unlike a page, where the lines of a paragraph run together. When what you type no longer fits, the card grows downward to hold it; a card whose text was already too big for it keeps its size and scrolls.</li>
+<li><strong>Show more of a page card.</strong> A page card is small, with its name and place; the ▸ button on it (or making it taller) shows the page itself, ▾ folds it up again. A page card follows its page when that is renamed or moved.</li>
+<li><strong>Open what a card shows:</strong> double-click a page card (or press <strong>Enter</strong>) to open the page; a link card opens in your browser.</li>
+<li><strong>Groups.</strong> A group holds the cards that lie wholly inside it, and moving the group moves them. A group you make does not take the cards it happens to land on: it takes them when you move or resize it over them, or when you drag a card into it. Drag a card out of a group to take it out. A group is always drawn behind the cards and the arrows, so a card or an arrow in it can be clicked and dragged like any other. Double-click a group (or press <strong>Aa</strong> in the bar above it when it is selected) to name it; the name is typed in its tab above the group.</li>
+</ul>
+<h3 id="selecting-moving-and-sizing">Selecting, moving and sizing</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>To</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Select</td>
+<td>click; <strong>Shift</strong>-click adds; <strong>Shift</strong>-drag draws a box; <strong>Ctrl+A</strong> selects all</td>
+</tr>
+<tr>
+<td>Move</td>
+<td>drag a card, or its border (also while you are writing in it: the pointer turns into a move cross on the border); the arrow keys nudge (<strong>Shift</strong>: further)</td>
+</tr>
+<tr>
+<td>Resize</td>
+<td>drag a handle at a corner or side</td>
+</tr>
+<tr>
+<td>Snap to a grid</td>
+<td>the <strong>⊞</strong> button on the left turns snapping on and off while you move and resize. The grid is the dots of the background: a card you drag or resize lands on the dots or halfway between them. The button remembers how you left it</td>
+</tr>
+<tr>
+<td>Duplicate, delete</td>
+<td><strong>Ctrl+D</strong>; <strong>Delete</strong></td>
+</tr>
+<tr>
+<td>Bring to the front, send to the back</td>
+<td>right-click ▸ <strong>Bring to Front</strong> / <strong>Bring Forward</strong> / <strong>Send Backward</strong> / <strong>Send to Back</strong> (<code>Ctrl+]</code> / <code>Ctrl+Shift+]</code> / <code>Ctrl+Shift+[</code> / <code>Ctrl+[</code>). Cards are drawn in the order of the file, later ones on top. Arrows are drawn beneath the cards and above the groups, but beneath the groups' names; <strong>Bring to Front</strong> on an arrow puts it over the cards and group names (a field <code>front</code>), <strong>Send to Back</strong> beneath them again, and <strong>Bring Forward</strong> / <strong>Send Backward</strong> step it past one arrow at a time (and over or under the cards from the last one)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="aligning-cards">Aligning cards</h3>
+<p>Select two or more cards and <strong>right-click</strong> one of them. The menu offers:</p>
+<ul>
+<li><strong>Align Left</strong>, <strong>Align Horizontal Center</strong>, <strong>Align Right</strong>: the cards line up along their left edges, their middles (a vertical line) or their right edges;</li>
+<li><strong>Align Top</strong>, <strong>Align Vertical Center</strong>, <strong>Align Bottom</strong>: the same across;</li>
+<li>with three or more, <strong>Space Evenly Across</strong> and <strong>Space Evenly Down</strong>, which keep the outermost cards where they are and put the same gap between the others.</li>
+</ul>
+<p>Right-clicking also offers Edit or Open, Duplicate, Group and Delete for a card, and for empty canvas Add Note Card Here, Add Page, Add Web Link, Add Group Here, Select All and Show Everything.</p>
+<h2 id="pictures">Pictures</h2>
+<p>A canvas can show pictures in three ways.</p>
+<ul>
+<li><strong>A picture as a card.</strong> Drag a picture from the folder bar onto the canvas (or add it with the 📄 button and its path): the card is the picture. Resize the card to resize the picture.</li>
+<li><strong>A picture in the text of a note card.</strong> Write it as in any page, <code>![description](/Pictures/map.png)</code>, or right-click the card and choose <strong>Insert Image…</strong>, or use <em>Insert a picture into the text…</em> in the sidebar. Both ask for the path of a picture of the workspace from its top folder (<code>Pictures/map.png</code>) and add the picture at the end of the text. A path starting with <code>/</code> is from the top of the workspace; one without is from the folder the canvas is in. In view mode and in an embedded canvas the pictures are drawn too. Text with spaces in the path goes in angle brackets: <code>![map](&lt;/Pictures/my map.png&gt;)</code>.</li>
+<li><strong>A picture behind a card.</strong> Select one or more cards (a note, a page, a link or a group) and right-click ▸ <strong>Set Background Image…</strong>, or <strong>Background picture ▸ Choose…</strong> in the sidebar. The picture is drawn inside the card's shape, behind its text, which is given a soft halo so it can still be read. <strong>Picture fits</strong> chooses how: <em>Fill the card</em> (the picture is cropped to cover it), <em>Show all of it</em> (the whole picture, with the card showing at the sides) or <em>Tile it</em>. <strong>Remove</strong> (or <strong>Remove Background Image</strong> in the menu) takes it away. A fill colour shows through the parts the picture does not cover. A group with a picture behind it makes a map you can lay cards over.</li>
+</ul>
+<p>The picture is stored by its path, so it follows nothing: if the file is moved or renamed the card shows without it until the path is put right.</p>
+<h2 id="arrows">Arrows</h2>
+<ul>
+<li><strong>Join two cards:</strong> point at one (its four dots appear when the pointer comes near, each joined to the card by a short line) and drag from a dot onto the other. The four sides of the card under the pointer show; the arrow joins at the nearest one. Let go over empty canvas instead and the arrow ends there.</li>
+<li><strong>An arrow on its own:</strong> the ↗ button on the left, or <strong>Add Arrow Here</strong> in the right-click menu of empty canvas, puts an arrow on the canvas that joins nothing. Drag it by its line to move it.</li>
+<li><strong>Move an end:</strong> select the arrow and drag the dot at either end onto another card or another side of the same one, or onto empty canvas to take it off its card. Only the end you drag moves: the other end keeps its card, side and place. On a card, the end jumps to whichever is nearest the pointer of the middles of its four sides and the spot on the card nearest the other end. When the other end is level with the card, or right above or below it, that spot is straight across from it. Past another arrow's end on the same side, it changes places with it.</li>
+<li><strong>Straight arrows:</strong> an arrow drawn or dropped onto a card where the two cards overlap side to side (or one above the other) runs exactly level (or upright). You need not reach the card: while the pointer is on the level or upright line out from the arrow's other end, the card that line meets is a target, shown as you near it. Such an arrow is kept straight (a field <code>straight</code>). Resizing a card leaves its ends where they are, sliding the side under them. Otherwise, when a card is moved, or an end is moved aside for another arrowhead, the other end slides along its side to match, and only if it cannot reach do both move to where the cards still overlap.</li>
+<li><strong>Copy, paste, duplicate:</strong> an arrow can be copied and pasted by itself (<strong>Ctrl+C</strong>, <strong>Ctrl+V</strong>, <strong>Ctrl+D</strong>). An end that was on a card that is not copied with it becomes a free end, where it was.</li>
+<li><strong>Several arrows at one place:</strong> a dot can start any number of arrows, also a second one the same way between the same cards. Arrows that follow exactly the same path are drawn side by side, so each can be seen and picked. Arrows that leave (or reach) the same side of a card for different places meet it at one shared point, unless you set an arrow's <strong>Ends</strong> to <em>Side by side with other arrows</em> (in the sidebar, or the right-click menu): then it meets the card at a point of its own beside the others. The choice is stored in a field of the arrow, <code>separateEnds</code>, that Obsidian ignores. Arrows side by side are put in the order of where they go; to change it, select one and drag the dot at its end along the side, past the arrow beside it, and let go there: it now comes from the other side of that arrow, and the order stays (in fields <code>fromOrder</code> / <code>toOrder</code> of the arrows there).</li>
+<li><strong>Label it:</strong> double-click the arrow, or <strong>Edit Label</strong> in the right-click menu.</li>
+<li><strong>Arrowheads:</strong> select the arrow and press the arrow button in the little bar above it, or the arrowheads button in the sidebar. Each press goes to the next of four looks: <code>→</code> an arrowhead at the far end, <code>←</code> at the near end, <code>↔</code> at both, <code>—</code> at neither.</li>
+<li><strong>Colour:</strong> the little bar above a selected arrow or card offers the six preset colours; the sidebar offers any colour.</li>
+<li><strong>Line:</strong> solid, dashed or dotted: the line button of the bar above a selected arrow goes through them, the right-click menu has them under <strong>Line</strong>, and the sidebar also sets how thick it is drawn. A card's border is changed the same ways (solid, dashed, dotted or none).</li>
+</ul>
+<p>Edges leave from the middle of a side of a card.</p>
+<h2 id="the-sidebar">The sidebar</h2>
+<p>With a canvas open, the right sidebar's first tab is <strong>Objects</strong> (instead of Outline; on a phone, the drawer's tab says Objects too).</p>
+<p><strong>The list</strong> shows everything on the canvas, a group first and the cards inside it beneath it, then the arrows. Click one to select it on the canvas (the canvas scrolls to it if it is out of sight); <strong>Shift</strong>- or <strong>Ctrl</strong>-click selects several. What is selected on the canvas is highlighted in the list.</p>
+<p><strong>The properties</strong> of what is selected are below the list:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X, Y, Width, Height</td>
+<td>where it is and how big. Type a number and press Enter to move or resize it exactly</td>
+</tr>
+<tr>
+<td>Background picture</td>
+<td>a picture behind the card, and how it fits (see <a href="#pictures">Pictures</a>)</td>
+</tr>
+<tr>
+<td>Border colour</td>
+<td>one of the six presets, none, or any colour</td>
+</tr>
+<tr>
+<td>Fill colour</td>
+<td>the inside of the card. A preset colour tints the card softly; any other colour fills it solidly, with black or white text, whichever reads better. <em>No colour</em> is the normal card</td>
+</tr>
+<tr>
+<td>Shape</td>
+<td>rounded (the normal one), square corners, pill, ellipse, diamond, triangle, hexagon, parallelogram or star. A group is rounded or square</td>
+</tr>
+<tr>
+<td>Border</td>
+<td>default, solid, dashed, dotted or none; and its width</td>
+</tr>
+<tr>
+<td>Text</td>
+<td>of a note card or shape: type here or in the card itself, and the other follows</td>
+</tr>
+<tr>
+<td>Name</td>
+<td>of a group</td>
+</tr>
+<tr>
+<td>Address</td>
+<td>of a link card</td>
+</tr>
+<tr>
+<td>Label, colour, arrowheads</td>
+<td>of an arrow</td>
+</tr>
+</tbody>
+</table></div>
+<p>With several cards selected, a change applies to all of them; a property they do not share shows <em>(mixed)</em>. In view mode the properties are shown but cannot be changed. The text of cards is drawn in the interface's sans-serif font.</p>
+<h2 id="properties">Properties</h2>
+<p>A canvas can have <a href="../../organizing/properties/">properties</a> like any page: <code>order</code> to choose its place in the page tree, <code>icon</code>, <code>status</code>, anything you like. <strong>Add properties</strong>, beside the zoom buttons, lists them in a small window: change a value, take one away, or add one by its name and value. A property the workspace's schema describes gets its choices, date picker or checkbox. After that the button says how many there are. Dragging a canvas to another place in the page tree sets its <code>order</code> too.</p>
+<p>They are written above the drawing, between <code>---</code> lines, as on any page:</p>
+<pre><code>---
+order: 2
+status: draft
+---
+{
+	&quot;nodes&quot;:[ … ],
+	&quot;edges&quot;:[ … ]
+}
+</code></pre>
+<p>The code button at the top right shows the file as text, for what does not fit on one line (a <a href="../../organizing/inheritance/"><code>children:</code> block</a>, say). Properties are found by queries and shown in views, sub-pages can get them from the canvas, and drawing on the canvas leaves them alone.</p>
+<p><strong>Other programs:</strong> JSON Canvas has no place for properties, so Obsidian does not open a canvas that has some. Remove the last property and the file is plain JSON Canvas again.</p>
+<h2 id="view-mode">View mode</h2>
+<p>The pencil button beside the zoom buttons (it becomes an eye) switches a canvas to <strong>view mode</strong>: nothing can be changed, so a card cannot be moved or edited by accident, and a <strong>single click</strong> goes to what a card shows:</p>
+<ul>
+<li>a page card opens the page;</li>
+<li>a link card opens the address in your browser;</li>
+<li>a <code>[[link]]</code> or web link inside a note card is followed.</li>
+</ul>
+<p>Dragging still moves the view, so you can look around, and the sidebar still lists and selects the objects. The ✎ button goes back to editing. The mode is remembered, so a canvas you keep for looking at can open that way. A canvas on a page that is read-only (a page of the documentation, say) is always in view mode.</p>
+<h2 id="from-a-diagram">From a diagram</h2>
+<p>A Mermaid flowchart written in a page can be made into a canvas laid out like it: see <a href="../diagrams/#convert-to-canvas">Diagrams</a>.</p>
+<h2 id="a-canvas-inside-a-page">A canvas inside a page</h2>
+<p><code>![[Name]]</code> (or <code>![[Name.canvas]]</code>) alone on a line shows the canvas inside the page, like any other embed:</p>
+<ul>
+<li>it is in view mode, and sized to show all of it at the width of the page;</li>
+<li>drag to move about, zoom with the buttons or <strong>Ctrl</strong>+scroll (plain scrolling still scrolls the page), and click a card to go to what it shows;</li>
+<li><strong>Edit</strong> (top right of the canvas) opens the canvas in a new tab;</li>
+<li>it follows the canvas when that changes.</li>
+</ul>
+<h2 id="ideas">Ideas</h2>
+<ul>
+<li><strong>A map of a study.</strong> One note card per idea, page cards for the pages that treat it, arrows labelled <em>supports</em> and <em>answers</em>, a group for each section. Embed the canvas in the introduction page.</li>
+<li><strong>A project board.</strong> A group per stage (<em>to do</em>, <em>doing</em>, <em>done</em>), page cards for the tasks. Moving a card into a group is moving it between stages. Give each group a fill colour.</li>
+<li><strong>A map with pins.</strong> A group with a picture of a map behind it (<em>Show all of it</em>), note cards laid over it as labels, arrows to the places they mean.</li>
+<li><strong>A flow chart.</strong> Diamonds for decisions, pills for start and end, arrows with labels. Turn on snapping and use the align commands to keep it tidy.</li>
+<li><strong>A reading table.</strong> Page cards laid out in the order you want to read them, with a note card for what you want to remember from each.</li>
+</ul>
+<h2 id="what-it-holds">What it holds</h2>
+<p><code>[[wikilinks]]</code> written in a note card count as links of the canvas, so the page they name lists it under its backlinks, and they follow it when it is renamed or moved, as in any page. Search finds the words on a canvas (note cards, group names, arrow labels, the names of the pages it shows), never the JSON around them.</p>
+<h2 id="the-file">The file</h2>
+<p>The file is laid out as Obsidian writes it: tabs, <strong>one card and one arrow per line</strong>. Changing one card changes one line, so a sync can merge two edits to different cards, and a diff stays readable. Anything in the file this app does not know (a field another program added) is kept exactly as it was. A picture behind a card is stored in <code>background</code> and <code>backgroundStyle</code> (<code>cover</code>, <code>ratio</code> or <code>repeat</code>), the fields JSON Canvas names for the background of a group, here used for every kind of card. The rest of a card's look is stored in four fields of its own, <code>shape</code>, <code>fill</code>, <code>borderStyle</code> and <code>borderWidth</code>, and an arrow's line in two, <code>lineStyle</code> and <code>lineWidth</code>, that Obsidian ignores and keeps. JSON Canvas only knows arrows between two cards, so an arrow with a free end (<code>fromX</code>, <code>fromY</code> or <code>toX</code>, <code>toY</code> in place of a card) is written under a key of its own, <code>looseEdges</code>, next to <code>edges</code>. A file that is not valid JSON is shown as text, so it can be repaired and is never overwritten.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Pictures and page previews are drawn small; a card far off screen is not drawn until you come near it.</li>
+<li>Edges leave from the middle of a side; a free-floating end is not possible (the format has none).</li>
+<li>Pages that are not Markdown and are not pictures show their name only.</li>
+<li>Obsidian shows the colour of a card but not its shape, fill or border style, nor the line style and width of an arrow. It does not show arrows with a free end, and may drop them if it saves the file.</li>
+</ul>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../charts/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Charts</span></a><a class="next" href="../../organizing/"><span><small>Next</small>Organizing your notes</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#getting-started">Getting started</a></li><li class="lvl2"><a href="#the-surface">The surface</a></li><li class="lvl2"><a href="#cards">Cards</a></li><li class="lvl3"><a href="#selecting-moving-and-sizing">Selecting, moving and sizing</a></li><li class="lvl3"><a href="#aligning-cards">Aligning cards</a></li><li class="lvl2"><a href="#pictures">Pictures</a></li><li class="lvl2"><a href="#arrows">Arrows</a></li><li class="lvl2"><a href="#the-sidebar">The sidebar</a></li><li class="lvl2"><a href="#properties">Properties</a></li><li class="lvl2"><a href="#view-mode">View mode</a></li><li class="lvl2"><a href="#from-a-diagram">From a diagram</a></li><li class="lvl2"><a href="#a-canvas-inside-a-page">A canvas inside a page</a></li><li class="lvl2"><a href="#ideas">Ideas</a></li><li class="lvl2"><a href="#what-it-holds">What it holds</a></li><li class="lvl2"><a href="#the-file">The file</a></li><li class="lvl2"><a href="#limits">Limits</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/writing/canvas.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

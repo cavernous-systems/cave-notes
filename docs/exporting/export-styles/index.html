@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Export styles · Cave Notes</title>
+<meta name="description" content="A style set says how an exported page looks: paper, fonts, headings, blockquotes, footnotes. Export a page to Word (.docx), OpenDocument (.odt) or PDF from the page menu; when it is done, a window off">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../workspaces/">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/workspace-files/">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../workspaces/preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Exporting and presenting</a></div><ul role="group"><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Exporting and presenting</a></nav>
+      <h1 id="export-styles">Export styles</h1>
+      <p>A style set says how an exported page looks: paper, fonts, headings, blockquotes, footnotes. Export a page to Word (.docx), OpenDocument (.odt) or PDF from the page menu; when it is done, a window offers to show the file in the file manager or open it. The export window's preview shows the pages as they will print, with their breaks and how many there are. Open <strong>Preferences → Import and export → Export Styles…</strong> (or <strong>Edit Styles…</strong> in the export window) to see and change the sets next to a sample page.</p>
+<h2 id="where-they-are-kept">Where they are kept</h2>
+<ul>
+<li><strong>This workspace:</strong> the <code>export-style:</code> section of a file in <code>.cave-notes/styles/</code> (one style per file or several in one; new ones go into <code>styles/export-styles.yaml</code>), or of any settings file in <code>.cave-notes</code> (a style in the main folder wins over one in <code>styles/</code>; see <a href="../../workspaces/workspace-files/">Workspace settings files</a>). It travels with the notes.</li>
+<li><strong>All workspaces:</strong> <code>styles/export-styles.yaml</code> in the app config folder. <strong>The styles that come with the app (Clean, Manuscript and Report) are written there the first time the app runs</strong>, so you can edit them like your own; delete one from the file and the built-in version is used again. A new style you make is kept there too, unless you choose <em>This workspace</em> in the window. Any other YAML file in that <code>styles/</code> folder (for example one added with <strong>Add From a File…</strong>) is read as well, and the styles in <code>export-styles.yaml</code> win over them. (The window edits it; the first time, an older <code>export-styles.yaml</code> from the app's data folder is moved there).</li>
+</ul>
+<p>A set of the same name in the workspace wins over one for all workspaces, which wins over a built-in one (Clean, Manuscript, Report).</p>
+<h2 id="the-file">The file</h2>
+<p>One entry per set. Everything is optional: what you leave out comes from the built-in <em>Clean</em> set, or from the set named in <code>base</code>.</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">My Report:</span>
+  <span class="hljs-attr">base:</span> <span class="hljs-string">Report</span>              <span class="hljs-comment"># start from another set</span>
+  <span class="hljs-attr">units:</span> <span class="hljs-string">in</span>                 <span class="hljs-comment"># cm or in: what bare numbers in lengths mean</span>
+  <span class="hljs-attr">page:</span> { <span class="hljs-attr">size:</span> <span class="hljs-string">Letter</span>, <span class="hljs-attr">margin:</span> <span class="hljs-string">1in</span> }     <span class="hljs-comment"># A4, Letter or A5</span>
+  <span class="hljs-attr">body:</span> { <span class="hljs-attr">font:</span> <span class="hljs-string">Libre</span> <span class="hljs-string">Baskerville</span>, <span class="hljs-attr">size:</span> <span class="hljs-string">11pt</span>, <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#202020&quot;</span>, <span class="hljs-attr">lineHeight:</span> <span class="hljs-number">1.5</span>, <span class="hljs-attr">justify:</span> <span class="hljs-literal">true</span>, <span class="hljs-attr">spaceAfter:</span> <span class="hljs-string">6pt</span>, <span class="hljs-attr">firstLineIndent:</span> <span class="hljs-number">0.</span><span class="hljs-string">5in</span>, <span class="hljs-attr">indentAfterHeading:</span> <span class="hljs-literal">false</span> }
+  <span class="hljs-attr">h1:</span> { <span class="hljs-attr">font:</span> <span class="hljs-string">Open</span> <span class="hljs-string">Sans</span>, <span class="hljs-attr">size:</span> <span class="hljs-string">22pt</span>, <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#7a1f1f&quot;</span>, <span class="hljs-attr">bold:</span> <span class="hljs-literal">true</span>, <span class="hljs-attr">italic:</span> <span class="hljs-literal">false</span>, <span class="hljs-attr">before:</span> <span class="hljs-string">0pt</span>, <span class="hljs-attr">after:</span> <span class="hljs-string">12pt</span> }
+  <span class="hljs-attr">h2:</span> { <span class="hljs-attr">size:</span> <span class="hljs-string">16pt</span> }        <span class="hljs-comment"># h1 to h6</span>
+  <span class="hljs-attr">code:</span> { <span class="hljs-attr">font:</span> <span class="hljs-string">Inconsolata</span>, <span class="hljs-attr">size:</span> <span class="hljs-string">9pt</span>, <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#222222&quot;</span>, <span class="hljs-attr">background:</span> <span class="hljs-string">&quot;#eeeeee&quot;</span> }
+  <span class="hljs-attr">blockquote:</span> { <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#444444&quot;</span>, <span class="hljs-attr">italic:</span> <span class="hljs-literal">true</span>, <span class="hljs-attr">indent:</span> <span class="hljs-string">1cm</span>, <span class="hljs-attr">bar:</span> <span class="hljs-string">&quot;#7a1f1f&quot;</span> }
+  <span class="hljs-attr">link:</span> { <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#7a1f1f&quot;</span>, <span class="hljs-attr">underline:</span> <span class="hljs-literal">false</span> }
+  <span class="hljs-attr">list:</span> { <span class="hljs-attr">indent:</span> <span class="hljs-number">0.</span><span class="hljs-string">8cm</span> }
+  <span class="hljs-attr">table:</span> { <span class="hljs-attr">headerBackground:</span> <span class="hljs-string">&quot;#eeeeee&quot;</span>, <span class="hljs-attr">border:</span> <span class="hljs-string">&quot;#999999&quot;</span> }
+  <span class="hljs-attr">footnotes:</span> { <span class="hljs-attr">size:</span> <span class="hljs-string">9pt</span>, <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#333333&quot;</span>, <span class="hljs-attr">italic:</span> <span class="hljs-literal">false</span>, <span class="hljs-attr">placement:</span> <span class="hljs-string">endnotes</span> }
+  <span class="hljs-attr">title:</span> { <span class="hljs-attr">fromPage:</span> <span class="hljs-literal">true</span> } <span class="hljs-comment"># the page&#x27;s title as a heading when it has none</span>
+  <span class="hljs-attr">header:</span> { <span class="hljs-attr">right:</span> <span class="hljs-string">&quot;{title}&quot;</span> }   <span class="hljs-comment"># running text; see Headers, footers and page numbers</span>
+  <span class="hljs-attr">footer:</span> { <span class="hljs-attr">center:</span> <span class="hljs-string">&quot;{page}&quot;</span> }
+  <span class="hljs-attr">styles:</span>                   <span class="hljs-comment"># named paragraph styles for ::: blocks (see below)</span>
+    <span class="hljs-attr">poem:</span> { <span class="hljs-attr">indent:</span> <span class="hljs-string">2cm</span>, <span class="hljs-attr">italic:</span> <span class="hljs-literal">true</span>, <span class="hljs-attr">after:</span> <span class="hljs-string">0pt</span> }
+  <span class="hljs-attr">css:</span> <span class="hljs-string">&quot;&quot;</span>                   <span class="hljs-comment"># extra CSS for HTML and PDF</span>
+</code></pre></div>
+<h2 id="every-setting-defined">Every setting, defined</h2>
+<p>Each line says what the setting does and what it is measured in. Where two settings look alike, the difference is spelled out.</p>
+<h3 id="spacing-before-after-spaceafter">Spacing: <code>before</code>, <code>after</code>, <code>spaceAfter</code></h3>
+<p>All three are <strong>vertical gaps</strong> (a length; a bare number counts in points) and they only differ in <em>what they belong to</em>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Belongs to</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>body.spaceAfter</code></td>
+<td>every ordinary body paragraph</td>
+<td>The gap left <strong>below each paragraph</strong> of running text, before whatever comes next.</td>
+</tr>
+<tr>
+<td><code>h1.before</code> … <code>h6.before</code></td>
+<td>that heading level</td>
+<td>The gap <strong>above the heading</strong>, between it and what came before.</td>
+</tr>
+<tr>
+<td><code>h1.after</code> … <code>h6.after</code></td>
+<td>that heading level</td>
+<td>The gap <strong>below the heading</strong>, between it and the text that follows.</td>
+</tr>
+<tr>
+<td><code>before</code> / <code>after</code> in a <code>styles:</code> entry</td>
+<td>paragraphs written in that named style (<code>::: poem</code>)</td>
+<td>The gap above and below <em>each paragraph of that style</em>, replacing <code>body.spaceAfter</code> for them.</td>
+</tr>
+</tbody>
+</table></div>
+<p>So <code>after</code> and <code>spaceAfter</code> are the same kind of gap on different things: <code>spaceAfter</code> is the one for body text (there is no <code>body.before</code>), and <code>after</code> is a heading's (or a named style's) own. Word and OpenDocument add the gap below one block to the gap above the next; HTML and PDF let the two gaps share the space (the larger one wins), so a heading with a large <code>before</code> right under a paragraph with a large <code>spaceAfter</code> can sit a little tighter in a PDF.</p>
+<p>Presentation themes read the same <code>body:</code>, <code>h1</code> … <code>h6</code> and <code>list:</code> entries, so you can copy them from an export style into a theme; see <a href="../presentations/themes-and-layouts/#body-text-headings-and-spacing">Body text, headings and spacing</a> for what differs on a slide.</p>
+<h3 id="page-and-text">Page and text</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>units</code></td>
+<td><code>cm</code> or <code>in</code>: what a bare number means in <em>page</em> measures (<code>margin</code>, <code>indent</code>, <code>firstLineIndent</code>). Type measures (<code>size</code>, <code>before</code>, <code>after</code>, <code>spaceAfter</code>) are always points when bare.</td>
+</tr>
+<tr>
+<td><code>page.size</code></td>
+<td>The paper: <code>A4</code>, <code>Letter</code> or <code>A5</code>.</td>
+</tr>
+<tr>
+<td><code>page.margin</code></td>
+<td>The margin on all four sides, between the paper's edge and the text (and where headers and footers sit: halfway into it).</td>
+</tr>
+<tr>
+<td><code>body.font</code></td>
+<td>Font family of running text. Word and LibreOffice need it installed; see Fonts below.</td>
+</tr>
+<tr>
+<td><code>body.size</code></td>
+<td>Type size in points.</td>
+</tr>
+<tr>
+<td><code>body.color</code></td>
+<td>Text colour, <code>&quot;#rrggbb&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>body.lineHeight</code></td>
+<td>Line spacing as a multiple of the type size: <code>1.5</code> is one and a half lines, <code>2</code> is double.</td>
+</tr>
+<tr>
+<td><code>body.justify</code></td>
+<td><code>true</code> spreads each line to both margins; <code>false</code> leaves the right edge ragged.</td>
+</tr>
+<tr>
+<td><code>body.firstLineIndent</code></td>
+<td>How far the <strong>first line</strong> of each paragraph is pushed in (see below). <code>body.indent</code> is another name for it.</td>
+</tr>
+<tr>
+<td><code>body.indentAfterHeading</code></td>
+<td><code>false</code> leaves the paragraph right after a heading flush left.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="headings-h1--h6">Headings (<code>h1</code> … <code>h6</code>)</h3>
+<p><code>font</code>, <code>size</code> (points), <code>color</code>, <code>bold</code>, <code>italic</code> and <code>lineHeight</code> work as for the body. <code>before</code> and <code>after</code> are the gaps above and below the heading (see Spacing).</p>
+<h3 id="everything-else">Everything else</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>code.font</code>, <code>code.size</code>, <code>code.color</code></td>
+<td>The type of code, inline and in blocks.</td>
+</tr>
+<tr>
+<td><code>code.background</code></td>
+<td>The shading behind code blocks.</td>
+</tr>
+<tr>
+<td><code>blockquote.indent</code></td>
+<td>How far each level of quote is moved in from the left margin.</td>
+</tr>
+<tr>
+<td><code>blockquote.rightIndent</code></td>
+<td>The right indent of quotes: how far each level of quote is moved in from the right margin (the default, <code>0</code>, leaves the right edge where the text's is). In the Export Styles dialog it is <strong>Right indent</strong>, under <strong>Blockquotes</strong>.</td>
+</tr>
+<tr>
+<td><code>blockquote.bar</code></td>
+<td>The colour of the vertical bar down the quote's left edge.</td>
+</tr>
+<tr>
+<td><code>blockquote.color</code>, <code>blockquote.italic</code></td>
+<td>The quote's text colour and whether it is slanted.</td>
+</tr>
+<tr>
+<td><code>link.color</code>, <code>link.underline</code></td>
+<td>How links look.</td>
+</tr>
+<tr>
+<td><code>list.indent</code></td>
+<td>How far each level of a list is moved in; the bullet or number hangs in that space.</td>
+</tr>
+<tr>
+<td><code>table.headerBackground</code></td>
+<td>Shading of the header row.</td>
+</tr>
+<tr>
+<td><code>table.border</code></td>
+<td>Colour of the lines between cells.</td>
+</tr>
+<tr>
+<td><code>footnotes.size</code>, <code>.color</code>, <code>.italic</code></td>
+<td>The type of notes.</td>
+</tr>
+<tr>
+<td><code>footnotes.placement</code></td>
+<td><code>footnotes</code> (foot of the page) or <code>endnotes</code> (collected at the end).</td>
+</tr>
+<tr>
+<td><code>title.fromPage</code></td>
+<td><code>true</code> prints the page's own title as a heading at the top when the page has none.</td>
+</tr>
+<tr>
+<td><code>styles:</code></td>
+<td>Your own paragraph styles for <code>:::</code> blocks (below).</td>
+</tr>
+<tr>
+<td><code>css:</code></td>
+<td>Raw CSS added to HTML, PDF and the editor (below).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="lengths">Lengths</h3>
+<p><code>2.5cm</code>, <code>25mm</code>, <code>1in</code> or <code>72pt</code>. A number without a unit counts in the set's <code>units</code> for page measures (<code>margin</code>, <code>indent</code>) and in points for type measures (<code>size</code>, <code>before</code>, <code>after</code>, <code>spaceAfter</code>). Colours are <code>&quot;#rrggbb&quot;</code>. A value that cannot be read is ignored and the base set's value is used. Whatever the unit you choose, the form shows and edits lengths in it too.</p>
+<h3 id="first-line-indents">First-line indents</h3>
+<p><code>body.firstLineIndent</code> indents the first line of every body paragraph (<code>0.5in</code>, <code>1.27cm</code>; the default is none). It applies to ordinary paragraphs only: not to headings, lists, quotes, tables or footnotes. <code>indentAfterHeading: false</code> leaves the paragraph right after a heading flush left, as many books do.</p>
+<p>A paragraph that a block quote cuts in two is <strong>one paragraph</strong>: the text after the quote is not indented as if it began a new one, as long as no blank line separates the parts. Because Markdown pulls a plain line that follows a quote into the quote, end the quote with a bare <code>&gt;</code> line:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">He wrote:
+&gt; Grace is not a thing we earn.
+&gt;
+and the argument goes on from there.
+</code></pre></div>
+<p>With a blank line before or after the quote, each side is its own paragraph and is indented.</p>
+<p>A paragraph can also go on after a <strong>list</strong>. A plain line right under a list is pulled into the list's last item, so the same trick is a line holding only <code>&lt;!-- --&gt;</code> (an HTML comment, which prints nothing) under the list:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">There are three things to remember:
+- grace
+- faith
+- works
+&lt;!-- --&gt;
+and none of them is earned.
+</code></pre></div>
+<p>The last line is not part of the <em>works</em> item, and in the export it goes on with the paragraph above the list: it is not indented as a new paragraph would be. Leave a blank line after the <code>&lt;!-- --&gt;</code> and it is a new paragraph again. Other Markdown programs show the comment as nothing and the last line as a paragraph of its own, so the page still reads well there.</p>
+<p>The same works after a <strong>block quote</strong>. A plain line right under a quote is pulled into the quote (Markdown calls that a lazy continuation), so a line holding only <code>&lt;!-- --&gt;</code> under the quote ends the quote without ending the paragraph:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">He said it plainly:
+&gt; Grace is not a thing we earn.
+&lt;!-- --&gt;
+and the argument goes on from there.
+</code></pre></div>
+<p>The quote is a quote, and the last line is outside it and goes on with the paragraph above the quote, without the indent of a new paragraph. A blank line after the comment makes it a new paragraph again.</p>
+<h3 id="hanging-indents-and-your-own-paragraph-styles">Hanging indents and your own paragraph styles</h3>
+<p>Write a block between two lines of colons (the notation Pandoc, Quarto and MyST use for &quot;fenced divs&quot;, so other programs understand it too) and name the style after the opening colons:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">::: hanging
+Augustine. *Confessions*. Translated by Henry Chadwick. Oxford: Oxford University Press, 1991.
+
+Aquinas, Thomas. *Summa Theologiae*. Notre Dame: Ave Maria Press, 1981.
+:::
+</code></pre></div>
+<p>Every paragraph in the block takes the style. <code>::: {.hanging}</code> and Pandoc's <code>::: {custom-style=&quot;Name&quot;}</code> mean the same; several names (<code>::: hanging wide</code>) combine, later ones winning. The closing line is <code>:::</code> alone. An opening line that nothing closes is not a block: it stays text, as in Pandoc, so a block whose closing line has been moved or deleted never takes in the rest of the page (and its lists). Enter at the end of an opening line that has no closing line yet puts the closing <code>:::</code> under it, at the same indent, with the cursor on an empty line between. Blocks work at the top level of a page and in list items (indent the colon lines to the item's text, as you would a code block), and a <code>:::</code> line inside a code block is only text. In the editor a block has a thin frame around it, the colon lines dimmed at its top and bottom, and its lines are shown with the style; a block inside a block gets a frame of its own. In a block in a list item, Enter starts a new line of the block (at the block's indent), not a new item, so the block stays whole. A block is part of the list item above it when its opening colon line is indented past the item's number or bullet, even if it does not reach the item's text; all of its lines are then the item's, whatever their indent, a <code>+++</code> or <code>---</code> among them included, so the item moves with Alt+Up and Alt+Down and indents with Tab as a whole, and the list goes on after it. A block whose colon line is not indented past the number or bullet is not part of the item and breaks the list (the next item starts a new list), even when its text is indented: the editor shows it outside the list, and exports and slides read its text as the block's text, not as code. Tab with the cursor on its opening colon line moves the whole block into the item.</p>
+<h3 id="blocks-inside-blocks-and-leaving-a-block-out-of-the-word-count">Blocks inside blocks, and leaving a block out of the word count</h3>
+<p>A block can hold other blocks, and a block can have several names. A block named <strong><code>nocount</code></strong> is <strong>not counted in the word count</strong> (the count in the status bar, and in the export window; with text selected, the status bar also shows how many words are selected), with everything in it. A bibliography, for example, can be left out and still have its hanging indent, in either of two ways:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">::: hanging nocount
+Augustine. *Confessions*. Translated by Henry Chadwick. Oxford: Oxford University Press, 1991.
+
+Aquinas, Thomas. *Summa Theologiae*. Notre Dame: Ave Maria Press, 1981.
+:::
+</code></pre></div>
+<p>or with the block around the heading too:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">::: nocount
+# Bibliography
+::: hanging
+Augustine. *Confessions*. Oxford: Oxford University Press, 1991.
+
+Aquinas, Thomas. *Summa Theologiae*. Notre Dame: Ave Maria Press, 1981.
+::: :::
+</code></pre></div>
+<p>Each line of colons closes the innermost block that is open. A line of <strong>several</strong> (<code>::: :::</code>) closes that many at once, innermost first, so the two blocks above end on one line. <code>nocount</code> itself changes nothing on the page: it only says what is not counted.</p>
+<p>Footnotes are not counted either, unless you ask. A block named <strong><code>count</code></strong> counts everything in it, even inside a <code>nocount</code> block, and footnotes whose notes are <strong>written inside it</strong> are counted too:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">Some text with a note.[^1] And another.[^2]
+
+::: count
+[^1]: This note is counted.
+[^2]: So is this one.
+:::
+</code></pre></div>
+<p>A footnote that stays outside the block is left out of the count, as before. The block prints nothing itself, and the notes still appear where the style puts them.</p>
+<p>A block named <strong><code>table</code></strong> holds a table whose cells can be merged, or a list table whose cells hold paragraphs, headings and lists: see <a href="../../writing/tables/#merged-cells">Merged cells</a> and <a href="../../writing/tables/#several-lines-and-markdown-in-a-cell">Several lines and Markdown in a cell</a>.</p>
+<p>Built-in styles: <code>hanging</code> (a 1.27 cm hanging indent), <code>noindent</code>, <code>center</code> and <code>right</code>, and <code>align-left</code>, <code>align-center</code>, <code>align-right</code> and <code>align-justify</code> (also written <code>::: {align=right}</code>). <code>right</code> and <code>align-right</code> look the same in an export; they differ only on slides, where <code>right</code> can mean the right-hand column (see <a href="../presentations/">Left and right in Presentations</a>). Change them or add your own under <code>styles:</code> in a set, or once for the whole workspace in a <code>styles:</code> section of any file in <code>.cave-notes</code> (a set's own definition wins; bare lengths in a workspace's <code>styles:</code> count in cm, so write units):</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">styles:</span>
+  <span class="hljs-attr">hanging:</span> { <span class="hljs-attr">indent:</span> <span class="hljs-number">1.</span><span class="hljs-string">27cm</span>, <span class="hljs-attr">hanging:</span> <span class="hljs-number">1.</span><span class="hljs-string">27cm</span> }   <span class="hljs-comment"># left margin, and how far the first line sticks out</span>
+  <span class="hljs-attr">poem:</span>    { <span class="hljs-attr">indent:</span> <span class="hljs-string">2cm</span>, <span class="hljs-attr">italic:</span> <span class="hljs-literal">true</span>, <span class="hljs-attr">lineHeight:</span> <span class="hljs-number">1.2</span>, <span class="hljs-attr">after:</span> <span class="hljs-string">0pt</span> }
+  <span class="hljs-attr">warning:</span> { <span class="hljs-attr">background:</span> <span class="hljs-string">&quot;#fff2cc&quot;</span>, <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#7a4b00&quot;</span>, <span class="hljs-attr">font:</span> <span class="hljs-string">Open</span> <span class="hljs-string">Sans</span>, <span class="hljs-attr">size:</span> <span class="hljs-string">10pt</span> }
+</code></pre></div>
+<p>Properties: <code>indent</code> (left margin), <code>hanging</code>, <code>firstLineIndent</code>, <code>align</code> (<code>left</code>, <code>right</code>, <code>center</code>, <code>justify</code>), <code>font</code>, <code>size</code>, <code>color</code>, <code>background</code>, <code>bold</code>, <code>italic</code>, <code>lineHeight</code>, <code>before</code>, <code>after</code>. Word, OpenDocument, HTML, PDF and the editor all read them.</p>
+<p><strong>Your own CSS.</strong> <code>css:</code> (in a set, or as a <code>css:</code> section for the workspace) is raw CSS added to the editor, HTML and PDF. A block is <code>&lt;div class=&quot;cn-NAME&quot;&gt;</code> in exports and its lines carry <code>cm-div-NAME</code> in the editor. Word and OpenDocument files cannot use CSS, so use <code>styles:</code> for anything they should show:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">css:</span> <span class="hljs-string">|
+  .cn-poem &gt; p { letter-spacing: 0.02em; }      /* exports */
+  .cm-line.cm-div-poem { letter-spacing: 0.02em; }  /* editor */
+</span></code></pre></div>
+<h3 id="blockquotes">Blockquotes</h3>
+<p>The <code>blockquote</code> entry styles text that starts with <code>&gt;</code> (older files that say <code>quote</code> still work). Its left indent (<code>indent</code>) and right indent (<code>rightIndent</code>) move each level of quote in from the left and right margins; in the Export Styles dialog they are <strong>Indent</strong> and <strong>Right indent</strong>, under <strong>Blockquotes</strong>. Quotes are the only text with a right indent: paragraph styles and body text have none.</p>
+<h3 id="footnotes">Footnotes</h3>
+<p><code>placement: footnotes</code> puts the notes at the foot of the page, <code>endnotes</code> collects them at the end. Word and OpenDocument files get real footnotes (and real endnotes in OpenDocument). The preview and PDF follow the choice too: with <code>footnotes</code>, each page shows the notes it refers to at its foot. The printing engine cannot place notes per page by itself, so the page is cut into sheets first and the sheets are printed. Each page keeps just the room its own notes need: lines are added to a page for as long as its notes still fit under them. A paragraph may be split between pages (never leaving a single line alone), and a heading is not left alone at the foot of a page. HTML always has the notes at the end. In Word, endnotes are written as a numbered <em>Notes</em> list at the end.</p>
+<h3 id="page-breaks">Page breaks</h3>
+<p>A line with only <code>+++</code> starts a new page: the text after it begins on the next page in Word, OpenDocument and PDF files, and in the page preview. In the editor the line is drawn as a dashed rule (the plain <code>+++</code> shows while the cursor is on it). It also ends whatever it follows: a paragraph, a list item or a table; indented in a list item (or in a block that is part of one), it ends the paragraph but stays in the item. The text after it is a paragraph of its own, not a continuation of the list item above it. Inside a code block it is just text. Slides ignore it, because every slide is a page already.</p>
+<h2 id="headers-footers-and-page-numbers">Headers, footers and page numbers</h2>
+<p><code>header:</code> and <code>footer:</code> put running text above and below the text of every page. Each has three places, <code>left</code>, <code>center</code> and <code>right</code>:</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-attr">My Report:</span>
+  <span class="hljs-attr">footer:</span>
+    <span class="hljs-attr">center:</span> <span class="hljs-string">&quot;{page}&quot;</span>                 <span class="hljs-comment"># a page number in the middle of every page</span>
+  <span class="hljs-attr">header:</span>
+    <span class="hljs-attr">right:</span> <span class="hljs-string">&quot;{title}&quot;</span>
+    <span class="hljs-attr">firstPage:</span> <span class="hljs-literal">false</span>                 <span class="hljs-comment"># no header on the first page (a title page)</span>
+    <span class="hljs-attr">size:</span> <span class="hljs-string">9pt</span>
+    <span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#666666&quot;</span>
+</code></pre></div>
+<p>In the text, <code>{page}</code> is the number of the page, <code>{pages}</code> how many pages there are and <code>{title}</code> the page's title (so <code>&quot;Page {page} of {pages}&quot;</code> works). Word and OpenDocument keep these as live fields, so they stay right when the file is edited.</p>
+<p><strong>Odd and even pages</strong> can differ, for a book that is bound on one side. Put the three places under <code>odd:</code> and <code>even:</code> (page 1 is odd):</p>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml">  <span class="hljs-attr">footer:</span>
+    <span class="hljs-attr">odd:</span>  { <span class="hljs-attr">right:</span> <span class="hljs-string">&quot;{page}&quot;</span> }        <span class="hljs-comment"># the outer edge of a right-hand page</span>
+    <span class="hljs-attr">even:</span> { <span class="hljs-attr">left:</span> <span class="hljs-string">&quot;{page}&quot;</span>, <span class="hljs-attr">center:</span> <span class="hljs-string">&quot;{title}&quot;</span> }
+</code></pre></div>
+<p>Places written beside <code>odd:</code> and <code>even:</code> apply to both, and either one can override them. A place left out is empty. <code>firstPage: false</code> leaves the first page without that header or footer (the footer, say, can stay while the header goes). <code>size</code> and <code>color</code> set the type; the font is the body font. Headers and footers sit halfway into the margin, so the margin must be large enough to hold a line of text.</p>
+<p>The export window's preview shows each page's header and footer. They work in Word, OpenDocument and PDF files.</p>
+<h2 id="page-and-slide-counts">Page and slide counts</h2>
+<p>Give a page the property <code>exportStyle: My Report</code> and the sidebar under the outline counts its <strong>pages</strong> (laid out as an export in that style would, with the engine that prints PDFs, and without its <code>::: slide</code> blocks) as well as its words. The export window then starts with that style. Choosing another style there and exporting writes it into the page's <code>exportStyle</code> property, so the page remembers it; <strong>Cancel, but save theme</strong> (beside Cancel) saves the choice without exporting. The property can be handed down by <code>children:</code> to a whole folder (see <a href="../../organizing/inheritance/">Handing properties down</a>). A page without it shows only words; a presentation (a page with <code>presentationTheme:</code>) shows <strong>slides</strong> instead. Word and LibreOffice may break a page or two differently from the PDF, so the count is exact for PDF and close for the others.</p>
+<h2 id="fonts">Fonts</h2>
+<p>Linux Libertine, Crimson Pro, Libre Baskerville, Open Sans, Roboto and Inconsolata come with Cave Notes (all under the SIL Open Font License). They are used in previews and PDFs on any computer. Word and LibreOffice use fonts installed on the computer, so install the bundled ones to see the same there: <strong>Export Styles → Fonts that come with Cave Notes → Install for Me</strong> (copies them to <code>~/.local/share/fonts/cave-notes</code>), or <strong>Save the Font Files…</strong> to put them in a folder of your choice.</p>
+<h2 id="what-an-exported-file-contains">What an exported file contains</h2>
+<p>Word and OpenDocument files are checked against pandoc and LibreOffice (and python-docx and odfpy) with the tests in <code>packages/core-export</code>; the same page reads back with the same headings, links, lists, tables, code and notes.</p>
+<ul>
+<li><code>${toc()}</code> becomes the program's own contents list (see <a href="../../writing/editing/#a-table-of-contents">A table of contents</a>). OpenDocument files and PDFs have its page numbers at once; Word fills them in when you answer <strong>Yes</strong> to its question on opening.</li>
+<li>A note referred to twice (<code>[^a]</code> used in two places) is written twice, each with its own number, as Word and LibreOffice number notes by reference.</li>
+<li>Tables are as GitHub reads them: every row has as many cells as the header, short rows are padded and extra cells ignored. A table inside a list item is written after the text that comes before it, and the list carries on with its numbering afterwards (OpenDocument cannot hold a table inside a list item).</li>
+<li>HTML tags in a page are not printed, only the text between them; text in angle brackets that is not HTML (<code>&lt;like this&gt;</code>) is kept. HTML comments are dropped.</li>
+<li>Images are written as their description in square brackets.</li>
+<li>A page that starts with <code>---</code> followed by a blank line is a horizontal rule, not front matter.</li>
+<li>Word and LibreOffice measure “140% line spacing” a little differently, so a page can break a line or two differently in the two programs even though the file says the same thing.</li>
+</ul>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Exporting and presenting</span></a><a class="next" href="../presentations/"><span><small>Next</small>Presentations</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#where-they-are-kept">Where they are kept</a></li><li class="lvl2"><a href="#the-file">The file</a></li><li class="lvl2"><a href="#every-setting-defined">Every setting, defined</a></li><li class="lvl3"><a href="#spacing-before-after-spaceafter">Spacing: before, after, spaceAfter</a></li><li class="lvl3"><a href="#page-and-text">Page and text</a></li><li class="lvl3"><a href="#headings-h1--h6">Headings (h1 … h6)</a></li><li class="lvl3"><a href="#everything-else">Everything else</a></li><li class="lvl3"><a href="#lengths">Lengths</a></li><li class="lvl3"><a href="#first-line-indents">First-line indents</a></li><li class="lvl3"><a href="#hanging-indents-and-your-own-paragraph-styles">Hanging indents and your own paragraph styles</a></li><li class="lvl3"><a href="#blocks-inside-blocks-and-leaving-a-block-out-of-the-word-count">Blocks inside blocks, and leaving a block out of the word count</a></li><li class="lvl3"><a href="#blockquotes">Blockquotes</a></li><li class="lvl3"><a href="#footnotes">Footnotes</a></li><li class="lvl3"><a href="#page-breaks">Page breaks</a></li><li class="lvl2"><a href="#headers-footers-and-page-numbers">Headers, footers and page numbers</a></li><li class="lvl2"><a href="#page-and-slide-counts">Page and slide counts</a></li><li class="lvl2"><a href="#fonts">Fonts</a></li><li class="lvl2"><a href="#what-an-exported-file-contains">What an exported file contains</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/exporting/export-styles.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ignoring files, folders and workspaces: .caveignore · Cave Notes</title>
+<meta name="description" content="A file called .caveignore tells Cave Notes to pretend that some files, folders or workspaces are not there. What it lists is not indexed at all and shows up nowhere: not in the file tree, not in searc">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../workspace-files/">Workspace settings files</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Workspaces, sync and settings</a></nav>
+      <h1 id="ignoring-files-folders-and-workspaces-caveignore">Ignoring files, folders and workspaces: .caveignore</h1>
+      <p>A file called <code>.caveignore</code> tells Cave Notes to pretend that some files, folders or workspaces are not there. What it lists is <strong>not indexed at all and shows up nowhere</strong>: not in the file tree, not in search, queries or the sub-page bar, not in the list of files, and it is not watched for changes.</p>
+<p>Put a <code>.caveignore</code> in any folder: the top of a workspace, a folder inside it, or a folder you scan for workspaces (such as your home folder). Its lines are read relative to the folder it is in. It is a plain text file; it syncs with your notes like any other. There is also one for the whole computer, and all of them can be edited in the app (see below).</p>
+<h2 id="where-the-files-are-and-editing-them-in-the-app">Where the files are, and editing them in the app</h2>
+<p>There are three kinds of place for a <code>.caveignore</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Whole computer</strong>: <code>.caveignore</code> in the app's config folder</td>
+<td>every workspace you open and every scan for workspaces on this computer</td>
+</tr>
+<tr>
+<td><strong>This workspace</strong>: at the top of the workspace folder</td>
+<td>that workspace</td>
+</tr>
+<tr>
+<td><strong>A folder</strong>: any folder, inside a workspace or outside one</td>
+<td>that folder and what is in it</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can edit all of them without leaving the app: open <strong>Preferences → Ignore Files</strong>. The page lists the file for the whole computer and the one for the workspace you have open (a file that is not made yet is shown as <em>not made yet</em> and is created when you press <strong>Create</strong>), and every other <code>.caveignore</code> it finds: in the open workspace, in the folders that are scanned for workspaces (your home folder unless you chose others, see <a href="../preferences/">Preferences</a>) and in the folders you added by hand. Pick one to read and change it, then <strong>Save</strong>. <strong>Revert</strong> goes back to what is on disk and <strong>Delete File</strong> removes the file.</p>
+<p><strong>Add for a Folder…</strong> opens a folder picker. Choose any folder, inside or outside a workspace, and a <code>.caveignore</code> is made in it (with a comment line to start from) and added to the list; the folder is remembered, so the file stays in the list even if it lies outside the places that are searched. A <code>.caveignore</code> in a folder outside every workspace only has an effect on the search for workspaces; one in a folder inside a workspace works for that part of the workspace.</p>
+<p>Changes take effect as soon as you save: open workspaces look at what the file hides again, and so does the search for workspaces.</p>
+<h3 id="suggested-folders">Suggested folders</h3>
+<p>Under the workspace's own file, the page lists <strong>Suggested folders</strong>: folders of the workspace that are mostly files Cave Notes does not open (pictures, data, downloads), at least 20 of them and four out of five of the files there. Each row says how many other files and how many notes it holds. <strong>Add</strong> puts the lines that keep only the files the app opens (see <a href="#keeping-only-the-files-the-app-opens">Keeping only the files the app opens</a>) at the end of the file; press <strong>Save</strong> to apply them. What is already hidden is not counted, so a folder you have dealt with is not offered again.</p>
+<h3 id="the-file-for-the-whole-computer">The file for the whole computer</h3>
+<p>It is read first, so a <code>.caveignore</code> in a workspace or folder can bring back what it hides with a <code>!</code> line. Two things are different from the other files:</p>
+<ul>
+<li>A line is matched <strong>wherever it fits</strong>, also when it has a slash in the middle: <code>node_modules</code> and <code>*/docs/.cave-notes</code> work in every folder.</li>
+<li>To name <strong>one place on the disk</strong>, start the line with a slash: <code>/home/me/Downloads</code>.</li>
+</ul>
+<p>It never hides the workspace you opened (only what is inside it), and, like the other files, a line that would leave no workspace at all in the scan is ignored. It is kept in the config folder of the app, so it is not synced with your notes: each computer has its own.</p>
+<h2 id="the-lines">The lines</h2>
+<p>The lines are read in order, and for any file or folder <strong>the last line that matches it decides</strong>. So a line can be undone by a later one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code># a comment</code></td>
+<td>nothing: blank lines and lines that start with <code>#</code> are skipped</td>
+</tr>
+<tr>
+<td><code>secret.md</code></td>
+<td>ignores a file or folder called <code>secret.md</code>, at any depth below this folder</td>
+</tr>
+<tr>
+<td><code>*.psd</code></td>
+<td><code>*</code> stands for any characters inside one name; <code>?</code> for exactly one</td>
+</tr>
+<tr>
+<td><code>*.{md,txt}</code></td>
+<td><code>{a,b}</code> stands for either one: everything that ends in <code>.md</code> or in <code>.txt</code>. A line may give at most 256 alternatives this way; a line with more is skipped</td>
+</tr>
+<tr>
+<td><code>attachments/</code></td>
+<td>with a slash at the end: <strong>folders only</strong> (<code>folder:attachments</code> says the same)</td>
+</tr>
+<tr>
+<td><code>file:*.tmp</code></td>
+<td>with <code>file:</code> at the start: <strong>files only</strong>. <code>file:*</code> is every file and no folder</td>
+</tr>
+<tr>
+<td><code>/archive</code></td>
+<td>with a slash at the start (or anywhere in the middle): counted from this folder only, not at any depth</td>
+</tr>
+<tr>
+<td><code>*/docs/.cave-notes</code></td>
+<td><code>*</code> is one folder level here: the <code>.cave-notes</code> of any <code>docs</code> folder one level down</td>
+</tr>
+<tr>
+<td><code>**/old</code></td>
+<td><code>**</code> crosses folder levels: any <code>old</code>, anywhere</td>
+</tr>
+<tr>
+<td><code>!keep.md</code></td>
+<td>a line that starts with <code>!</code> <strong>brings back</strong> what an earlier line ignored. It can be followed by <code>file:</code> or <code>folder:</code> too</td>
+</tr>
+<tr>
+<td><code>*@notes</code></td>
+<td><code>@notes</code> stands for the endings of <strong>every file the app opens</strong>: your note types (<code>.md</code> and any others you chose), <code>.canvas</code> and <code>.view</code>, in small or capital letters. Write <code>\@notes</code> for the text itself</td>
+</tr>
+</tbody>
+</table></div>
+<p>A folder that matches is ignored together with everything in it, <strong>unless a later <code>!</code> line brings something in it back</strong>. Names are matched exactly as written (capital letters count).</p>
+<h3 id="keeping-only-the-files-the-app-opens">Keeping only the files the app opens</h3>
+<p>A folder of pictures, downloads or data with a few notes among them: to hide the other files and keep the notes, the canvases, the views and every folder, write</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">file:Pictures/**
+!file:Pictures/**/*@notes
+</code></pre></div>
+<p>The first line ignores every <em>file</em> below <code>Pictures</code> (folders are left alone, so the tree still shows them), the second brings back the files that end in one of the app's own endings. <code>@notes</code> follows the note types: add <code>.txt</code> to them and <code>.txt</code> files in there come back too. The <strong>Suggested folders</strong> list writes these lines for you.</p>
+<h3 id="keeping-only-some-kinds-of-file">Keeping only some kinds of file</h3>
+<p>To ignore everything in a folder except certain files, ignore it all, then bring back what you want, and its folders so the app can get to them:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">attachments/**
+!attachments/**/
+!attachments/**/*.{md,txt}
+</code></pre></div>
+<p>The first line ignores everything below <code>attachments</code>, the second brings back its folders (a pattern that ends in a slash is about folders), and the third brings back the <code>.md</code> and <code>.txt</code> files in them. A picture or a PDF in there is not indexed and shows nowhere; a folder in which nothing is brought back does not show up at all unless a line brings the folder itself back, as the second line does.</p>
+<p>The same with the kinds the other way round: <code>file:*.tmp</code> ignores the files that end in <code>.tmp</code> and leaves a folder with such a name alone; <code>folder:cache</code> ignores folders called <code>cache</code> and not files.</p>
+<h2 id="keeping-a-folder-from-being-a-workspace">Keeping a folder from being a workspace</h2>
+<p>Any folder with a <code>.cave-notes</code> folder inside it is a workspace of its own. That is not always wanted: a project you keep in your notes may carry a <code>docs/.cave-notes</code> of its own that you do not want to see as a separate workspace. List the <code>.cave-notes</code> folder:</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">*/docs/.cave-notes
+</code></pre></div>
+<p>Then <code>docs</code> is an ordinary folder, and its pages belong to the workspace around it. (The workspace you open is never affected: its own <code>.cave-notes</code> cannot be ignored.)</p>
+<p>When Cave Notes scans your computer for workspaces (the list of recent workspaces), it reads the <code>.caveignore</code> files of the folders it scans. <strong>A line that would leave no workspace at all is ignored</strong>: if the scan finds nothing while some line kept it from looking, it looks again without those lines, and the log says which. So a line like <code>.cave-notes</code> cannot make every workspace disappear.</p>
+<p>The same rules are applied to the <strong>list of workspaces you opened before</strong>. A workspace that a <code>.caveignore</code> hides (or that lies in a folder the scan is told to leave out) is not offered in the lists any more, even if you opened it earlier. It is only left out of the lists: opening it by its folder (<strong>Open Folder…</strong>) still works, and it is offered again when you take the line out. A workspace outside every folder that is scanned is not covered by any <code>.caveignore</code> and is always offered.</p>
+<p>For a workspace that no <code>.caveignore</code> covers, use <strong>Remove from list</strong>: the ✕ on its row in the welcome page, in the <strong>+</strong> menu and (on the phone) in the list of workspaces. Nothing on disk changes, and an <em>Undo</em> is offered. Opening the folder again with <strong>Open Folder…</strong> puts it back.</p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Changing a <code>.caveignore</code> takes effect straight away, also in open workspaces.</li>
+<li>Things that start with a dot are never notes anyway; <code>.caveignore</code> is for the rest.</li>
+<li>To keep a file out of <em>syncing</em> (not out of Cave Notes), use your sync tool's own ignore list.</li>
+</ul>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../workspace-files/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Workspace settings files</span></a><a class="next" href="../preferences/"><span><small>Next</small>Preferences</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#where-the-files-are-and-editing-them-in-the-app">Where the files are, and editing them in the app</a></li><li class="lvl3"><a href="#suggested-folders">Suggested folders</a></li><li class="lvl3"><a href="#the-file-for-the-whole-computer">The file for the whole computer</a></li><li class="lvl2"><a href="#the-lines">The lines</a></li><li class="lvl3"><a href="#keeping-only-the-files-the-app-opens">Keeping only the files the app opens</a></li><li class="lvl3"><a href="#keeping-only-some-kinds-of-file">Keeping only some kinds of file</a></li><li class="lvl2"><a href="#keeping-a-folder-from-being-a-workspace">Keeping a folder from being a workspace</a></li><li class="lvl2"><a href="#notes">Notes</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/workspaces/caveignore.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>

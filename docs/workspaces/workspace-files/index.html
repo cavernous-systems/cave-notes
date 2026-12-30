@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace settings files · Cave Notes</title>
+<meta name="description" content="A workspace keeps its settings in YAML files in its .cave-notes folder. Which file holds what does not matter. The app reads every .yaml and .yml file in that folder and takes each section from wherev">
+<link rel="icon" href="../../../assets/cave-notes.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../assets/site.css?02f8c8d0">
+<script>try{var t=localStorage.getItem('cn-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="docs">
+<header class="headerbar">
+  <button class="icon-button only-narrow" type="button" data-toggle="drawer" title="Pages and outline" aria-label="Pages and outline"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>
+  <a class="brand" href="../../../"><img src="../../../assets/cave-notes.svg" alt="" width="24" height="24"><span>Cave Notes</span></a>
+  <nav class="tabbar" aria-label="Site">
+    <a class="tab" href="../../../"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="tab-title">Home</span></a>
+    <a class="tab active" href="../../../docs/introduction/" aria-current="page"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span class="tab-title">Documentation</span></a>
+    <a class="tab" href="../../../#download"><svg class="icon tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span class="tab-title">Download</span></a>
+  </nav>
+  <div class="hb-right">
+    <button class="icon-button" type="button" data-toggle="search" title="Search the documentation (/)" aria-label="Search the documentation"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg></button>
+    <button class="icon-button" type="button" data-toggle="theme" title="Light or dark" aria-label="Light or dark theme"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></button>
+    <a class="icon-button" href="https://github.com/cavernous-systems/cave-notes" title="Cave Notes on GitHub" aria-label="Cave Notes on GitHub"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </div>
+</header>
+<div class="window">
+  <aside class="sidebar left" aria-label="Pages">
+    <div class="sidebar-top"><button class="find-button" type="button" data-toggle="search"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><span>Search</span><kbd>/</kbd></button></div>
+    <nav class="tree-scroll" aria-label="Documentation"><ul class="tree" role="tree"><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Getting started" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../introduction/">Getting started</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/first-workspace/">Your first workspace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../introduction/the-window/">The window</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Writing" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../writing/">Writing</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/editing/">Editing a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/linking/">Links, embeds and footnotes</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/tables/">Tables</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/comments/">Highlights and comments</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/search-and-replace/">Search and replace</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/code-blocks/">Code blocks</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/html/">HTML in a page</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/diagrams/">Diagrams</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/charts/">Charts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../writing/canvas/">Canvases</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Organizing your notes" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../organizing/">Organizing your notes</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/attributes/">Attributes and inheritance</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/properties/">Properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/inheritance/">Handing properties down</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/views/">Views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/data-files/">Data files in views</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/queries/">Queries</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/saved-queries/">Saved queries and relations</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/formulas/">Formulas and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../organizing/templates/">Templates, snippets and dynamic blocks</a></div></li></ul></li><li class="open"><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Workspaces, sync and settings" aria-expanded="true"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../">Workspaces, sync and settings</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../sync-and-conflicts/">Sync, conflicts and plain files</a></div></li><li class="open"><div class="tree-row current"><span class="tree-toggle-space"></span><a href="./" aria-current="page">Workspace settings files</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../caveignore/">Ignoring files, folders and workspaces: .caveignore</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../preferences/">Preferences</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Automations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/">Automations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/rules/">Writing a rule</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Triggers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/triggers/">Triggers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/triggers/buttons/">Buttons that run a rule</a></div></li></ul></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/actions/">Actions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/values/">Values and expressions</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/examples/">Examples</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/javascript/">JavaScript in rules</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/shell/">Shell commands</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/computers/">Several computers</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/safety/">Safety nets and the background</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Plugins" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../automation/plugins/">Plugins</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/menu/">The Plugins menu: rules you start from the editor</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/making/">Making a plugin</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/outside-services/">Plugins that call outside services</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../automation/plugins/installing/">A rule that installs rules</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Exporting and presenting" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/">Exporting and presenting</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/export-styles/">Export styles</a></div></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Presentations" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../exporting/presentations/">Presentations</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/presenting/">Presenting</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../exporting/presentations/themes-and-layouts/">Themes and layouts</a></div></li></ul></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under The app" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../the-app/">The app</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/updates/">Updating the app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/troubleshooting/">Troubleshooting and logs</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/security/">What protects your computer, and the limits</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/developer-mode/">Themes and developer mode</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../the-app/android/">The Android app</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under Reference" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../reference/">Reference</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/shortcuts/">Keyboard shortcuts</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/reserved-properties/">Reserved properties</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../reference/functions/">Functions</a></div></li></ul></li><li class=""><div class="tree-row"><button class="tree-toggle" type="button" aria-label="Show or hide the pages under For developers" aria-expanded="false"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><a href="../../developers/">For developers</a></div><ul role="group"><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/packaging/">Packaging as an AppImage</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/android-build/">Building the Android app</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/website/">The website</a></div></li><li class=""><div class="tree-row"><span class="tree-toggle-space"></span><a href="../../developers/releasing/">Making a release</a></div></li></ul></li></ul></nav>
+  </aside>
+  <main class="view" id="main">
+    <article class="page">
+      <nav class="crumbs" aria-label="Where this page is"><a href="../">Workspaces, sync and settings</a></nav>
+      <h1 id="workspace-settings-files">Workspace settings files</h1>
+      <p>A workspace keeps its settings in YAML files in its <code>.cave-notes</code> folder. <strong>Which file holds what does not matter.</strong> The app reads every <code>*.yaml</code> and <code>*.yml</code> file in that folder and takes each section from wherever it finds it. Keep the settings in separate files (<code>schema.yaml</code>, <code>automations.yaml</code> and so on, made with New Page in <em>Open Workspace Config Folder</em>) or all in one. You can also share a setup as a single file, or just a part of one, and drop it into another workspace.</p>
+<h2 id="the-sections">The sections</h2>
+<p>Each section is a top-level key. The name tells the app what it is.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it holds</th>
+<th>Written as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>attributes:</code></td>
+<td>Properties every page has (<a href="../../organizing/properties/">Properties</a>)</td>
+<td>name: value</td>
+</tr>
+<tr>
+<td><code>files:</code></td>
+<td>Properties of files that are not notes</td>
+<td>path: properties</td>
+</tr>
+<tr>
+<td><code>schema:</code></td>
+<td>The types of properties (date, select, number …)</td>
+<td>name: <code>{ type: … }</code></td>
+</tr>
+<tr>
+<td><code>queries:</code></td>
+<td>Saved queries (<a href="../../organizing/queries/">Queries</a>)</td>
+<td>name: query</td>
+</tr>
+<tr>
+<td><code>relations:</code></td>
+<td>Relations between saved queries, one-way or mutual (<code>from</code>, <code>to</code>, <code>attribute</code>, <code>multiple</code>, <code>backattribute</code>, <code>backname</code>, <code>backmultiple</code>; every field is defined in <a href="../../organizing/saved-queries/#relations">Queries</a>)</td>
+<td>a list</td>
+</tr>
+<tr>
+<td><code>rules:</code></td>
+<td>Automation rules (<a href="../../automation/">Automations</a>)</td>
+<td>a list</td>
+</tr>
+<tr>
+<td><code>settings:</code></td>
+<td>Settings of the automation engine</td>
+<td>name: value</td>
+</tr>
+<tr>
+<td><code>export-style:</code></td>
+<td>Styles for exporting pages (<a href="../../exporting/export-styles/">Export styles</a>)</td>
+<td>style name: settings</td>
+</tr>
+<tr>
+<td><code>notes:</code></td>
+<td>Which files count as notes (<code>extensions</code>, <code>create</code>)</td>
+<td>map</td>
+</tr>
+<tr>
+<td><code>presentation-themes</code>, <code>presentation-rules</code></td>
+<td>Slide themes and which layout each kind of slide gets (see <a href="../../exporting/presentations/">Presentations</a>)</td>
+<td>a map; a list</td>
+</tr>
+<tr>
+<td><code>styles</code>, <code>css</code></td>
+<td>Named paragraph styles for <code>::: name</code> blocks, and extra CSS (see <a href="../../exporting/export-styles/">Export styles</a>)</td>
+<td>a map; text</td>
+</tr>
+<tr>
+<td><code>color</code>, <code>icon</code>, <code>font</code>, <code>fontSize</code></td>
+<td>How the workspace looks</td>
+<td>single values</td>
+</tr>
+</tbody>
+</table></div>
+<p>A key that is not in this list is reported as a warning and ignored, so a typo does not go unnoticed.</p>
+<p>A file named <code>custom.css</code> in the folder is not read as settings: it is the workspace's own CSS for the look of the app itself (see <a href="../../the-app/developer-mode/">Themes and developer mode</a>). The <code>css:</code> section above is something else: extra CSS for <em>exported</em> pages.</p>
+<h2 id="one-file-for-everything">One file for everything</h2>
+<div class="code"><span class="code-lang">yaml</span><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs language-yaml"><span class="hljs-comment"># .cave-notes/setup.yaml</span>
+<span class="hljs-attr">color:</span> <span class="hljs-string">&quot;#3584e4&quot;</span>
+<span class="hljs-attr">schema:</span>
+  <span class="hljs-attr">due:</span>    { <span class="hljs-attr">type:</span> <span class="hljs-string">date</span> }
+  <span class="hljs-attr">status:</span> { <span class="hljs-attr">type:</span> <span class="hljs-string">select</span>, <span class="hljs-attr">values:</span> [<span class="hljs-string">todo</span>, <span class="hljs-string">doing</span>, <span class="hljs-string">done</span>] }
+<span class="hljs-attr">attributes:</span>
+  <span class="hljs-attr">status:</span> <span class="hljs-string">todo</span>
+<span class="hljs-attr">queries:</span>
+  <span class="hljs-attr">open:</span> <span class="hljs-string">status:todo,doing</span>
+<span class="hljs-attr">rules:</span>
+  <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">finish</span>
+    <span class="hljs-attr">on:</span> { <span class="hljs-attr">change:</span> <span class="hljs-string">status</span>, <span class="hljs-attr">to:</span> <span class="hljs-string">done</span> }
+    <span class="hljs-attr">do:</span> [ { <span class="hljs-attr">set_property:</span> { <span class="hljs-attr">property:</span> <span class="hljs-string">done_on</span>, <span class="hljs-attr">value:</span> <span class="hljs-string">$today</span> } } ]
+<span class="hljs-attr">export-style:</span>
+  <span class="hljs-attr">Plain:</span>
+    <span class="hljs-attr">units:</span> <span class="hljs-string">cm</span>
+    <span class="hljs-attr">body:</span> { <span class="hljs-attr">font:</span> <span class="hljs-string">Georgia</span>, <span class="hljs-attr">size:</span> <span class="hljs-string">12pt</span> }
+</code></pre></div>
+<h2 id="the-folders-plugins-styles-and-templates">The folders: <code>plugins/</code>, <code>styles/</code> and <code>templates/</code></h2>
+<p>Beside the settings files, the <code>.cave-notes</code> folder has three folders. Cave Notes <strong>always</strong> puts what it makes into them: a new automation in <code>plugins/</code>, a new export style in <code>styles/</code>, a new template in <code>templates/</code>. You can arrange your own files however you like; the app reads them wherever they are.</p>
+<div class="code"><button class="copy" type="button" title="Copy" aria-label="Copy"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><pre><code class="hljs">.cave-notes/
+  workspace.yaml            the main folder: your settings, which win over everything below
+  schema.yaml
+  plugins/
+    estimate-pages.yaml     a simple plugin: one YAML file
+    Chess.md                a bigger plugin: a notes page (its readme) ...
+    Chess/                  ... and a folder of the same name with its files
+      rules.yaml
+      helpers.js
+  styles/
+    College paper.yaml      export styles, one file each or several in one file
+  templates/
+    Meeting.md              a template: one file
+    Project kit.md          a template set: a notes page (its readme) ...
+    Project kit/            ... and a folder of the same name; each page in it is a template
+      Brief.md
+      Plan.md
+</code></pre></div>
+<ul>
+<li>A <strong>plugin</strong> is any combination of <code>schema</code>, <code>attributes</code>, <code>files</code>, <code>queries</code>, <code>relations</code>, <code>rules</code> and <code>settings</code> that comes as a unit. A simple one is its own YAML file; a complex one is a notes page with a folder of the same name, which can hold several YAML files and helper files (scripts and so on). Because a plugin is one unit, it can be installed and removed by adding or deleting that file or page. Files in a plugin folder that are not YAML are never read as settings; the plugin's rules can use them.</li>
+<li><strong>Export styles</strong> (<code>export-style:</code>, and <code>styles:</code> / <code>css:</code> for paragraph styles) are in <code>styles/</code>, one file each or several in a single file. There are no folders inside <code>styles/</code>.</li>
+<li><strong>Templates</strong> are pages (see <a href="../../organizing/templates/">Templates and dynamic blocks</a>): one file, or a set.</li>
+<li>A section is only read from a subfolder when it belongs there: plugins may hold the sections above, styles the style sections. Anything else in such a file (a colour, an icon) is shown as a warning and left out; put it in a file in the main folder.</li>
+</ul>
+<p><strong>Who wins.</strong> Anything in the main folder wins over the same thing in a subfolder: a rule in <code>workspace.yaml</code> with the same <code>id</code> as one in a plugin replaces it, and so does a query or style with the same name. That is how a workspace changes a plugin without editing it. And a workspace always wins over the app's own folder (see below).</p>
+<h2 id="adding-a-plugin-export-styles-or-a-template-from-a-file">Adding a plugin, export styles or a template from a file</h2>
+<p>Plugins, export styles and templates come as files, so you can pass them around, download them or keep them in a folder of your own. Three places in the app add one from a file:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Button</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Plugins → Browse plugins…</strong></td>
+<td><strong>Add from file…</strong></td>
+</tr>
+<tr>
+<td><strong>File → Export Styles…</strong></td>
+<td><strong>Add From a File…</strong></td>
+</tr>
+<tr>
+<td>the <strong>New Page</strong> window</td>
+<td><strong>Start from → Add a template from a file…</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each opens the same window, <strong>Add a Plugin</strong>. <strong>Drag</strong> a file, a folder or a zip onto it, or use <strong>Browse for files…</strong> or <strong>Browse for a folder…</strong> (the system's chooser cannot do both at once). The next step shows what it is: its description, the questions it asks you (see <a href="../../automation/plugins/making/">Making a plugin</a>), <strong>what it adds</strong>, <strong>what it can do</strong> (it says so plainly when it changes pages, runs on its own, runs JavaScript or runs programs) and any name that is taken. Then choose where it goes:</p>
+<ul>
+<li><strong>This workspace</strong>: this workspace only, on every computer that has it, because it syncs with the notes. It goes into one folder of <code>.cave-notes/plugins/</code>.</li>
+<li><strong>The whole app</strong>: every workspace on this computer, and only this computer. It goes into the same kind of folder in the app config folder.</li>
+<li><strong>Shared from this workspace</strong>: like the first, and every section that can be shared (<code>rules</code>, <code>schema</code>, <code>attributes</code>, <code>queries</code>, <code>relations</code>, <code>export-style</code>) is tagged <code>!global</code>, so every workspace on every computer that has this workspace is offered it (they ask first; see <a href="../../organizing/inheritance/#settings-shared-with-every-workspace-global">Settings shared with every workspace</a>).</li>
+</ul>
+<p>A plugin can bring automations, definitions (properties, saved searches, relations), export styles, templates, a starter page and pictures, all in one folder, and <strong>Remove</strong> on its page under <strong>Plugins → Installed plugins…</strong> takes it out again in one step (its starter pages stay, as ordinary pages). Loose files work too: a YAML file is split by what its sections are for, a note becomes a template, and the result is added like any other plugin.</p>
+<p>Nothing that is already there is overwritten. A name that is taken (an export style, a template, a saved search) is kept by the one that was there, and the plugin's gets <strong>(plugin name)</strong> after it; a page that exists gets a number. A zip is read by the app itself and refused if it holds a path that leaves its folder or is unreasonably big. Adding from a file needs the desktop app.</p>
+<h2 id="several-files">Several files</h2>
+<p>When more than one file has the same section:</p>
+<ul>
+<li><strong>Lists</strong> (<code>relations</code>, <code>rules</code>) are joined, in the order of the files.</li>
+<li><strong>Maps</strong> (<code>attributes</code>, <code>schema</code>, <code>queries</code>, <code>export-style</code> …) are merged by name.</li>
+<li>If two files in the same folder give the <strong>same name</strong>, the file that comes later wins and the app shows a warning saying so. The order is <code>workspace.yaml</code> first, then the other files by name. A file in the main folder wins over one in <code>plugins/</code> or <code>styles/</code> without a warning.</li>
+</ul>
+<h2 id="where-a-change-is-saved">Where a change is saved</h2>
+<p>When you change something in the app (a colour, a saved query, a box in Preferences → Workspace → YAML), it is written into the file that already has that section, and comments and the order of keys are kept. A section that no file has yet goes into the usual place for it: automations (<code>rules:</code>, <code>settings:</code>) into <code>plugins/automations.yaml</code> and export styles into <code>styles/export-styles.yaml</code> (made if missing); the schema into <code>schema.yaml</code> and the rest into <code>workspace.yaml</code> if they exist, otherwise into the one settings file in the main folder. If a section is spread over several files, saving its box in Preferences gathers it into the first of them.</p>
+<p>A file that is not valid YAML is not used at all while it is broken, and the app keeps the settings it had until it is fixed. The warning names the file.</p>
+<h2 id="sharing-with-other-workspaces">Sharing with other workspaces</h2>
+<p>Any section can be tagged <code>!global</code>, in whichever file it is (see <a href="../../organizing/inheritance/#settings-shared-with-every-workspace-global">Settings shared with every workspace</a>). <code>schema: !global</code> shares the schema; <code>rules: !global</code> shares automation rules. A tag on a single list item or entry shares just that one, and only what is tagged is shared even when several files have the same section.</p>
+<h2 id="not-settings">Not settings</h2>
+<p><code>state.yaml</code> and files that start with a dot are ignored, and so are the files in the <code>templates</code> and <code>devices</code> folders. To keep files or whole folders out of Cave Notes altogether, see <a href="../caveignore/">Ignoring files, folders and workspaces: <code>.caveignore</code></a>. Files other than YAML are never read for settings.</p>
+<h2 id="the-app-config-folder">The app config folder</h2>
+<p>Besides each workspace's <code>.cave-notes</code> folder, the app has one of its own, for what is the same in every workspace: the <strong>plugins, export styles and templates you want in all of them</strong>. <strong>It is read exactly like a workspace's folder</strong>, with the same layout and the same file formats, and lies under the workspace's own settings: a workspace's own entry with the same <code>id</code> or name wins, and an empty <code>rules:</code> in a workspace does not switch off the app's. It opens in a tab: in the page tree's toolbar, the arrow beside <em>Show unlisted files and templates</em> has <strong>Open App Config Folder</strong>. It lives in the app's data folder (<code>app-config/.cave-notes/</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plugins/</code></td>
+<td>Automations (<code>on: { menu: &quot;Name&quot; }</code>, see <a href="../../automation/plugins/menu/">Plugins</a>), definitions and installed plugin folders, as in a workspace.</td>
+</tr>
+<tr>
+<td><code>styles/</code></td>
+<td>Export styles, under <code>export-style:</code> as in a workspace. (A file of the styles themselves, written the old way for this folder, is still read.)</td>
+</tr>
+<tr>
+<td><code>templates/</code></td>
+<td>Pages that every workspace offers as templates, after the workspace's own (see <a href="../../organizing/templates/">Templates</a>).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Plugins from the <a href="../../automation/plugins/menu/#the-plugin-store">plugin store</a> or a file are installed there when you choose <strong>the whole app</strong>. You can edit their files: the first update after that keeps your version as <a href="../../automation/plugins/menu/#updating-plugins">your own copy</a>.</p>
+<p>A workspace's own plugin, style or template with the same <code>id</code> or name wins over the app's.</p>
+
+      
+      <nav class="pager" aria-label="Previous and next page"><a class="prev" href="../sync-and-conflicts/"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Previous</small>Sync, conflicts and plain files</span></a><a class="next" href="../caveignore/"><span><small>Next</small>Ignoring files, folders and workspaces: .caveignore</span><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></nav>
+    </article>
+    <footer class="site-footer">
+  <span>Cave Notes 0.40.0 · <a href="https://github.com/cavernous-systems/cave-notes/blob/main/LICENSE">MIT-0 licence</a> · <a href="https://github.com/cavernous-systems/cave-notes">Source on GitHub</a></span>
+  <span><a href="../../../docs/introduction/">Documentation</a> · <a href="https://github.com/cavernous-systems/cave-notes/releases">Releases</a> · <a href="https://github.com/cavernous-systems/cave-notes/issues">Report a problem</a></span>
+</footer>
+  </main>
+  <aside class="sidebar right" aria-label="Outline">
+    <div class="pane-switch"><span class="pane-tab active">Outline</span></div>
+    <ol class="outline"><li class="lvl2"><a href="#the-sections">The sections</a></li><li class="lvl2"><a href="#one-file-for-everything">One file for everything</a></li><li class="lvl2"><a href="#the-folders-plugins-styles-and-templates">The folders: plugins/, styles/ and templates/</a></li><li class="lvl2"><a href="#adding-a-plugin-export-styles-or-a-template-from-a-file">Adding a plugin, export styles or a template from a file</a></li><li class="lvl2"><a href="#several-files">Several files</a></li><li class="lvl2"><a href="#where-a-change-is-saved">Where a change is saved</a></li><li class="lvl2"><a href="#sharing-with-other-workspaces">Sharing with other workspaces</a></li><li class="lvl2"><a href="#not-settings">Not settings</a></li><li class="lvl2"><a href="#the-app-config-folder">The app config folder</a></li></ol>
+    <p class="edit-link"><a href="https://github.com/cavernous-systems/cave-notes/blob/main/docs/workspaces/workspace-files.md"><svg class="icon " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg> Edit this page on GitHub</a></p>
+  </aside>
+</div>
+<div class="scrim" data-toggle="drawer"></div>
+<div class="search-overlay" hidden data-root="../../../">
+  <div class="search-box" role="dialog" aria-label="Search the documentation">
+    <div class="search-entry"><svg class="icon " width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><path d="M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></svg><input type="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <ol class="search-results" role="listbox"></ol>
+  </div>
+</div>
+<script src="../../../assets/site.js?4f47d20a" defer></script>
+
+</body>
+</html>
