@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import { fileOfRecord, isRecordPath, type Controller } from '../controller';
 import { FloatingMenu, MenuItem } from './Overlays';
 
@@ -86,6 +87,7 @@ export function PageMenuHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       </FloatingMenu>
     );
   }
+  if (ctl.caps.softKeyboard) return <TouchPageMenu key={`${menu.path}\0${menu.x}\0${menu.y}`} ctl={ctl} menu={menu} blocked={blocked} on={on} close={close} />;
   return (
     <FloatingMenu x={menu.x} y={menu.y} onClose={close}>
       <MenuItem icon="plus" label="New Page Inside" onClick={on((p) => void ctl.newPageIn(p))} />
@@ -102,7 +104,38 @@ export function PageMenuHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       {ctl.caps.systemFileActions && <MenuItem icon="folder" label="Reveal in File Explorer" onClick={on((p) => void ctl.revealPage(p))} />}
       <MenuItem icon="cave" label="Make Workspace…" onClick={on((p) => void ctl.promotePage(p))} />
       <div class="menu-separator" />
-      <MenuItem icon="trash" label={ctl.caps.softKeyboard ? 'Delete' : 'Move to Trash'} shortcut="Del" destructive onClick={on((p) => void ctl.deletePage(p))} />
+      <MenuItem icon="trash" label="Move to Trash" shortcut="Del" destructive onClick={on((p) => void ctl.deletePage(p))} />
+    </FloatingMenu>
+  );
+}
+
+/** The same menu on a phone: the few things done every day, and the others one tap further. */
+function TouchPageMenu({ ctl, menu, blocked, on, close }: { ctl: Controller; menu: { x: number; y: number; path: string }; blocked: boolean; on: (run: (p: string) => void) => () => void; close: () => void }): JSX.Element {
+  const [more, setMore] = useState(false);
+  return (
+    <FloatingMenu key={more ? 'more' : 'first'} x={menu.x} y={menu.y} onClose={close}>
+      {more ? (
+        <>
+          <MenuItem icon="back" label="Back" onClick={() => setMore(false)} />
+          <div class="menu-separator" />
+          <MenuItem icon="gallery" label="Set Icon…" onClick={on((p) => ctl.openPageIcon(p))} />
+          {ctl.tree.rows.find((r) => r.path === menu.path)?.indicatorsIgnored && <MenuItem icon="page" label="Show Indicators Again" onClick={on((p) => void ctl.unignoreIndicators(p))} />}
+          <MenuItem icon="page" label="Apply Template…" onClick={on((p) => void ctl.applyTemplate(p))} />
+          <MenuItem icon="copy" label="Duplicate" onClick={on((p) => void ctl.duplicatePages([p]))} />
+          <MenuItem icon="copy" label="Copy to…" onClick={on((p) => ctl.openTransfer([p], 'copy'))} />
+          <MenuItem icon="cave" label="Make Workspace…" onClick={on((p) => void ctl.promotePage(p))} />
+        </>
+      ) : (
+        <>
+          <MenuItem icon="plus" label="New Page Inside" onClick={on((p) => void ctl.newPageIn(p))} />
+          <MenuItem icon="page" label="Open in New Tab" onClick={on((p) => void ctl.openInNewTab(p))} />
+          <MenuItem icon="rename" label="Rename…" disabled={blocked} onClick={on((p) => void ctl.renamePage(p))} />
+          <MenuItem icon="folder" label="Move to…" disabled={blocked} onClick={on((p) => ctl.openTransfer([p], 'move'))} />
+          <MenuItem icon="menu" label="More…" onClick={() => setMore(true)} />
+          <div class="menu-separator" />
+          <MenuItem icon="trash" label="Delete" destructive onClick={on((p) => void ctl.deletePage(p))} />
+        </>
+      )}
     </FloatingMenu>
   );
 }

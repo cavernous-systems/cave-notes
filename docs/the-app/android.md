@@ -39,6 +39,12 @@ Opening a big folder takes a while the first time: the app reads the whole folde
 
 **All pages** slides the page list in from the side; tapping a page puts it away. The **…** at its top makes a canvas or a view, shows unlisted files and templates, and opens the workspace's preferences. **Collapsing idle branches** (Preferences → Pages) works differently here: the seconds count only while the list is **closed**. Open the list and the count stops; close it, and it starts again from zero. A branch that you have open and then put the list away is collapsed that many seconds later, never while you are looking at it.
 
+Press and hold a page for its menu: a new page inside it, a new tab, rename, move and delete, with the rest (icon, template, copies, a workspace of its own) under **More…**.
+
+## Database views
+
+The **…** button at the top right of a view has its sorting, filters and other options, bringing in a spreadsheet, saving the rows as CSV, and the settings as text.
+
 ## The toolbar
 
 When you are editing, a toolbar is docked above the keyboard. It is **one row**, and it scrolls sideways if it does not fit. **Undo** takes back the last change at once. Each of the others opens a panel of its kind of tools just above the row:
@@ -52,6 +58,8 @@ When you are editing, a toolbar is docked above the keyboard. It is **one row**,
 | **Select** | select all, as text or as HTML |
 
 The name of each tool is under it. Choosing something closes its panel. The toolbar stays where it is while you select text; it is not taken away and put back.
+
+In a **table cell** the toolbar holds what a cell needs instead: **Undo**, **Previous** and **Next** cell (Next in the last cell adds a row), the **Row** and **Column** menus (insert, delete, sort, align) and **Done**, which puts the keyboard away.
 
 ## Typing and reading: two modes
 

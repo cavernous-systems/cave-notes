@@ -1151,6 +1151,8 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 @media (pointer: coarse) {
   .transfer-row { min-height: 44px; }
   .editor-pane { --child-row: 42px; }
+  .vb-toolbar .vb-spacer { flex: 0; }
+  .vb-toolbar .vb-quick, .vb-toolbar .vb-quick:focus { flex: 1 1 110px; width: auto; min-width: 90px; min-height: 40px; box-sizing: border-box; }
   .search-tools .pill-button.small, .search-tools select { min-height: 38px; }
 }
 .phone-add:active { filter: brightness(1.15); }

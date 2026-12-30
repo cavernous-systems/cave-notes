@@ -319,3 +319,51 @@ suite('the panels of the touch toolbar', () => {
     expect(labels).toEqual(expect.arrayContaining(['Bold', 'Heading', 'Checklist', 'Table', 'Database', 'All text']));
   });
 });
+
+suite('a table cell on a touch screen', () => {
+  const TABLE = '| A | B |\n| --- | --- |\n| one | two |';
+  const setup = (type: string) => {
+    const ed = make(`Words‸\n\n${TABLE}\n\nend`);
+    const cell = (r: number, c: number): HTMLElement => ed.view.dom.querySelector<HTMLElement>(`[data-r="${r}"][data-c="${c}"]`)!;
+    const enter = (r: number, c: number): void => {
+      const e = new MouseEvent('pointerdown', { bubbles: true, button: 0 });
+      Object.defineProperty(e, 'pointerType', { value: type });
+      cell(r, c).dispatchEvent(e);
+      document.dispatchEvent(new Event('pointerup'));
+      cell(r, c).tabIndex = 0;
+      cell(r, c).focus();
+    };
+    return { ed, cell, enter };
+  };
+  const bar = (): HTMLElement | null => document.querySelector('.cm-cell-dock');
+  const press = (name: string): void => bar()!.querySelector<HTMLElement>(`[aria-label="${name}"]`)!.click();
+
+  it('has a toolbar of its own; with a mouse there is none', () => {
+    setup('mouse').enter(1, 0);
+    expect(bar()).toBeNull();
+    setup('touch').enter(1, 0);
+    expect([...bar()!.querySelectorAll('.cm-dock-name')].map((n) => n.textContent)).toEqual(['Undo', 'Previous', 'Next', 'Row', 'Column', 'Done']);
+  });
+
+  it('Undo takes back what was typed in the cell, and the cell does not write it again', () => {
+    const { ed, cell, enter } = setup('touch');
+    const before = ed.text();
+    enter(1, 0);
+    cell(1, 0).textContent = 'changed';
+    cell(1, 0).dispatchEvent(new Event('input', { bubbles: true }));
+    expect(ed.text()).toContain('changed');
+    press('Undo');
+    expect(ed.text()).toBe(before);
+    expect(cell(1, 0).textContent).toBe('one');
+  });
+
+  it('Next at the last cell adds a row; Done leaves the table', () => {
+    const { ed, enter } = setup('touch');
+    enter(1, 1);
+    press('Next cell');
+    expect(ed.view.dom.querySelectorAll('[data-r="2"]').length).toBe(2);
+    enter(1, 1);
+    press('Done');
+    expect(ed.view.dom.contains(document.activeElement)).toBe(false);
+  });
+});

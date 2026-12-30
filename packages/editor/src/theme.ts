@@ -343,10 +343,12 @@ export const formatMenuCss = `
 .cm-spell-none { padding: 5px 8px; color: var(--dim-fg, #888); font-style: italic; }
 .cm-synonym-list { min-width: 190px; max-height: 320px; overflow-y: auto; }
 .cm-synonym-title { padding: 5px 8px 3px; color: var(--dim-fg, #888); font-size: 11px; text-transform: none; letter-spacing: .02em; }
-.cm-table-menu { position: fixed; z-index: 1000; display: flex; flex-direction: column; min-width: 11rem; padding: 4px; border-radius: 10px;
+.cm-table-menu { position: fixed; z-index: 1002; display: flex; flex-direction: column; min-width: 11rem; padding: 4px; border-radius: 10px;
   background: var(--popover-bg, var(--view-bg)); color: var(--view-fg); border: 1px solid var(--border); box-shadow: 0 4px 18px rgba(0,0,0,.28);
   font-family: var(--ui-font, inherit); font-size: 14px; }
-.cm-table-menu-item { text-align: left; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; padding: 6px 10px; cursor: pointer; }
+.cm-table-menu { max-height: calc(100vh - 16px); overflow-y: auto; box-sizing: border-box; }
+.cm-cell-dock { z-index: 1001; }
+.cm-table-menu-item { text-align: left; flex: none; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; padding: 6px 10px; cursor: pointer; }
 .cm-table-menu-item:hover:not(:disabled), .cm-table-menu-item:focus-visible { background: var(--hover-bg, rgba(127,127,127,.18)); outline: none; }
 .cm-table-menu-item:disabled { opacity: .45; cursor: default; }
 @media (pointer: coarse) { .cm-table-menu-item { padding: 12px 12px; } }

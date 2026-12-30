@@ -140,6 +140,7 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
   const [expanded, setExpanded] = useState(false);
   const [dropOver, setDropOver] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [more, setMore] = useState<{ x: number; y: number } | null>(null);
   const page = ctl.current.value?.path ?? null;
   const tick = ctl.viewTick.value;
   const [panel, setPanel] = useState<'filter' | 'props' | 'sort' | 'colors' | null>(null);
@@ -572,6 +573,12 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
           <input class="vb-input vb-quick" type="search" aria-label="Filter the rows shown" placeholder="Filter rows" value={quick} onKeyDown={(e) => e.stopPropagation()} onInput={(e) => setQuick((e.currentTarget as HTMLInputElement).value)} />
         )}
         <input ref={fileInput} type="file" accept={`.csv,text/csv,${SPREADSHEET_ACCEPT}`} hidden data-import-csv onChange={(e) => { const f = (e.currentTarget as HTMLInputElement).files?.[0]; (e.currentTarget as HTMLInputElement).value = ''; if (f) void importCsv(f); }} />
+        {ctl.caps.softKeyboard ? (
+          // no pointer to rest on an icon for its name, and no room for four of them: one button, and a menu that says what each does
+          <button class="icon-button small" title="More for this view" aria-label="More for this view" aria-haspopup="menu" onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setMore({ x: r.right, y: r.bottom + 4 }); }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5" fill="currentColor" /><circle cx="8" cy="8" r="1.5" fill="currentColor" /><circle cx="13" cy="8" r="1.5" fill="currentColor" /></svg>
+          </button>
+        ) : <>
         {!api.readOnly && !isData && <button class="icon-button small vb-csv" title="Import records from a spreadsheet or CSV file" aria-label="Import from a spreadsheet or CSV file" onClick={() => fileInput.current?.click()}><Icon name="upload" size={13} /></button>}
         <button class="icon-button small vb-csv" title="Export all rows as CSV" aria-label="Export as CSV" data-export-csv onClick={() => void exportCsv()}><Icon name="download" size={13} /></button>
         <button class="icon-button small" title="Edit settings as text" aria-label="Edit view settings" onClick={() => api.edit()}>
@@ -580,8 +587,17 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
         <button class={`icon-button small vb-expand ${controlsOpen ? 'active' : ''}`} aria-expanded={controlsOpen} title={controlsOpen ? 'Hide the view controls' : 'Show the view controls'} aria-label="View controls" data-vb-expand onClick={() => { if (controlsOpen) { setExpanded(false); setPanel(null); } else setExpanded(true); }}>
           <Icon name="chevron-down" size={13} style={{ transform: controlsOpen ? 'rotate(180deg)' : 'none' }} />
         </button>
+        </>}
       </div>
 
+      {more && (
+        <FloatingMenu x={more.x} y={more.y} onClose={() => setMore(null)}>
+          <MenuItem icon="filter" label={controlsOpen ? 'Hide the options' : 'Sort, filter and options'} onClick={() => { setMore(null); if (controlsOpen) { setExpanded(false); setPanel(null); } else setExpanded(true); }} />
+          {!api.readOnly && !isData && <MenuItem icon="upload" label="Import a spreadsheet…" onClick={() => { setMore(null); fileInput.current?.click(); }} />}
+          <MenuItem icon="download" label="Export as CSV" onClick={() => { setMore(null); void exportCsv(); }} />
+          <MenuItem icon="code" label="Edit settings as text" onClick={() => { setMore(null); api.edit(); }} />
+        </FloatingMenu>
+      )}
       {controlsOpen && (
         <div class="vb-controls">
           <div class="vb-row" role="group" aria-label="How the view looks">

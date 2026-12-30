@@ -1,6 +1,7 @@
 import { abbreviationsIn, markAbbreviations } from './abbreviations';
 import { syntaxTree } from '@codemirror/language';
 import { Facet, type EditorState, type Extension, type Text as DocText } from '@codemirror/state';
+import { undo } from '@codemirror/commands';
 import { EditorView, WidgetType } from '@codemirror/view';
 import { installFormatMenuStyles } from './theme';
 import { knownHeight, rememberHeight } from './blockHeights';
@@ -922,6 +923,36 @@ const MIN_COL = 40;
 const MIN_ROW = 24;
 
 /** One table drawn as a grid. Row 0 of the grid is the header; body row i is grid row i + 1. */
+/** The last press on a grid was a finger: its cells get the toolbar of the touch screen (undo, the next cell, rows and columns). */
+let byTouch = false;
+/** The toolbar over the keyboard while a cell is typed in, and the grid it belongs to. */
+let cellBar: { el: HTMLElement; owner: TableEditor; tuck: () => void } | null = null;
+
+function closeCellBar(): void {
+  if (!cellBar) return;
+  window.removeEventListener('resize', cellBar.tuck);
+  cellBar.el.remove();
+  cellBar = null;
+}
+
+const CELL_ICONS = {
+  undo: 'M4.2 6.2h5.1a3.2 3.2 0 0 1 0 6.4H6 M6.6 3.6L4 6.2l2.6 2.6',
+  prev: 'M10 3.5L5.5 8l4.5 4.5',
+  next: 'M6 3.5L10.5 8 6 12.5',
+  row: 'M2.5 3h11v10h-11z M2.5 6.3h11 M2.5 9.7h11',
+  col: 'M2.5 3h11v10h-11z M6.2 3v10 M9.8 3v10',
+  done: 'M3.5 8.5l3 3 6-7',
+};
+
+function cellIcon(d: string): SVGElement {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 16 16', width: '20', height: '20', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', d);
+  s.append(p);
+  return s;
+}
+
 class TableEditor {
   readonly dom: HTMLElement;
   private table!: HTMLTableElement;
@@ -967,6 +998,12 @@ class TableEditor {
     this.dom.addEventListener('paste', (e) => this.onPaste(e));
     this.dom.addEventListener('focusout', (e) => {
       const to = e.relatedTarget as Node | null;
+      // the toolbar of a cell goes with it, unless the next cell (of the grid as it is drawn again, too) has the focus a moment later
+      if (cellBar?.owner === this) {
+        setTimeout(() => {
+          if (cellBar?.owner === this && !(document.activeElement as HTMLElement | null)?.closest('.cm-table-cell')) closeCellBar();
+        }, 250);
+      }
       if (this.guard || (to && (this.dom.contains(to) || this.menu?.contains(to)))) return;
       this.clearSelection();
     });
@@ -1240,6 +1277,7 @@ class TableEditor {
   dispose(): void {
     // the grid is gone (another page, or its text changed): a menu of it would stay on the screen with nothing under it
     this.sel = null; // (closing gives the focus back to a grid with a selection)
+    if (cellBar?.owner === this) closeCellBar();
     this.closeMenu?.();
     this.valueWatch?.disconnect();
     for (const td of [...this.cleanups.keys()]) this.stopDrawing(td);
@@ -1397,7 +1435,9 @@ class TableEditor {
   private wireCell(td: HTMLElement, r: number, c: number): void {
     td.addEventListener('pointerdown', (e) => this.onCellDown(e, td, r, c));
     td.addEventListener('contextmenu', (e) => this.onCellMenu(e, r, c));
+    td.enterKeyHint = 'next';
     td.addEventListener('focus', () => {
+      if (byTouch && !this.view.state.readOnly) this.openCellBar();
       if (td.dataset.editing === '1') return;
       td.dataset.editing = '1';
       this.stopDrawing(td);
@@ -1521,6 +1561,7 @@ class TableEditor {
   }
 
   private onCellDown(e: PointerEvent, td: HTMLElement, r: number, c: number): void {
+    byTouch = e.pointerType === 'touch';
     if (e.button !== 0) return;
     if (e.shiftKey && this.sel !== null || (e.shiftKey && document.activeElement instanceof HTMLElement && document.activeElement.dataset.r)) {
       const a = this.anchorCell();
@@ -1644,6 +1685,97 @@ class TableEditor {
       this.select({ r0: 0, c0: 0, r1: this.nRows - 1, c1: this.nCols - 1 });
     }
   }
+
+  /** The cell being typed in. */
+  private typedIn(): { td: HTMLElement; r: number; c: number } | null {
+    const td = document.activeElement as HTMLElement | null;
+    return td && td.dataset.r !== undefined && this.dom.contains(td) ? { td, r: Number(td.dataset.r), c: Number(td.dataset.c) } : null;
+  }
+
+  /** On a touch screen: a row of buttons over the keyboard for what a keyboard's Ctrl+Z and Tab and the small grips do elsewhere. */
+  private openCellBar(): void {
+    if (cellBar?.owner === this) return void setTimeout(cellBar.tuck, 60);
+    closeCellBar();
+    installFormatMenuStyles();
+    const el = document.createElement('div');
+    el.className = 'cm-format-menu cm-format-dock cm-cell-dock';
+    el.setAttribute('role', 'toolbar');
+    el.setAttribute('aria-label', 'Table cell');
+    const row = document.createElement('div');
+    row.className = 'cm-format-row';
+    const add = (name: string, title: string, icon: string, run: (at: { td: HTMLElement; r: number; c: number }, b: HTMLElement) => void): void => {
+      const b = this.button('cm-format-btn cm-dock-launch', '', title, () => {
+        const at = this.typedIn();
+        if (at) run(at, b);
+      });
+      const face = document.createElement('span');
+      face.className = 'cm-dock-face';
+      face.append(cellIcon(icon));
+      const label = document.createElement('span');
+      label.className = 'cm-dock-name';
+      label.textContent = name;
+      b.append(face, label);
+      row.append(b);
+    };
+    add('Undo', 'Undo', CELL_ICONS.undo, (at) => this.undoFrom(at));
+    add('Previous', 'Previous cell', CELL_ICONS.prev, ({ r, c }) => {
+      const p = this.nextCell(r, c, -1);
+      if (p) this.arrive(p.r, p.c);
+    });
+    add('Next', 'Next cell', CELL_ICONS.next, ({ r, c }) => {
+      const n = this.nextCell(r, c, 1);
+      if (n) this.arrive(n.r, n.c);
+      else this.mutate(() => this.insertRow(this.nRows), { row: this.nRows, col: 0 });
+    });
+    add('Row', 'Row: insert, delete', CELL_ICONS.row, ({ r }, b) => this.gripClick(b, 'row', r));
+    add('Column', 'Column: insert, delete, sort, align', CELL_ICONS.col, ({ c }, b) => this.gripClick(b, 'col', c));
+    add('Done', 'Done', CELL_ICONS.done, ({ td }) => td.blur());
+    el.append(row);
+    document.body.append(el);
+    // the cell stays in sight: over the toolbar, also once the keyboard has come up and made the window smaller
+    const tuck = (): void => {
+      const td = this.typedIn()?.td;
+      if (!td || !el.isConnected) return;
+      const under = td.getBoundingClientRect().bottom + 12 - el.getBoundingClientRect().top;
+      if (under > 0) this.view.scrollDOM.scrollTop += under;
+    };
+    cellBar = { el, owner: this, tuck };
+    window.addEventListener('resize', tuck);
+    setTimeout(tuck, 60);
+  }
+
+  /** Go to a cell with the cursor at the end of its text (selected text would bring up the phone's own copy and paste bar). */
+  private arrive(r: number, c: number): void {
+    const td = this.cell(r, c);
+    if (!td) return;
+    this.pointerFocus = true;
+    td.focus();
+    const sel = window.getSelection();
+    sel?.selectAllChildren(td);
+    sel?.collapseToEnd();
+  }
+
+  /** Take back the last change of the page, and stay in the cell (the grid is drawn again from the page's text). */
+  private undoFrom({ td, r, c }: { td: HTMLElement; r: number; c: number }): void {
+    // an attribute's value is written when its cell is left: until then only the browser knows what was typed
+    if (td.dataset.attr) return void document.execCommand?.('undo');
+    const at = this.range();
+    if (!at) return;
+    const mine = { view: this.view, from: at.from, row: r, col: c };
+    pending = mine;
+    this.gone = true; // the cell that loses its place in the page must not write its text back
+    undo(this.view);
+    if (this.dom.isConnected) {
+      this.gone = false;
+      if (pending === mine) pending = null;
+    } else {
+      // the change taken back may have been another one, which leaves no such cell: then nothing waits for it
+      setTimeout(() => {
+        if (pending === mine) pending = null;
+      }, 500);
+    }
+  }
+  private gone = false;
 
   /** Put the text cursor on the line after the table. */
   private leave(): void {
@@ -2084,6 +2216,7 @@ class TableEditor {
 
   /** Replace the table's text by what the grid holds now. */
   write(structural: boolean): void {
+    if (this.gone) return;
     const at = this.range();
     if (!at) return;
     // a change of shape (the grid is drawn again anyway) makes a table whose cells need it a list table
