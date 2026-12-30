@@ -2,6 +2,7 @@ import {
   AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, ExternalHyperlink, Footer, FootnoteReferenceRun, Header, ImageRun, LevelFormat, PageBreak, PageNumber, Packer, Paragraph, ShadingType, Tab, TabStopType, Table, TableCell, TableOfContents, TableRow, TextDirection, TextRun, WidthType,
   type ILevelsOptions, type ParagraphChild,
 } from 'docx';
+import { dateOf, initialsOf } from './critic';
 import type { Block, Inline, ListKind } from './doc';
 import { diagramName, fitDiagram, fromBase64 } from './diagrams';
 import { LIST_HEADING_SCALE, PAGE_CM, hasHeaderFooter, headerFooterDiffers, hfTokens, resolveNamed, type HeaderFooter, type HeaderFooterText, type NamedStyle, type StyleSet } from './styles';
@@ -51,7 +52,7 @@ export async function renderDocx(blocks: Block[], style: StyleSet, opts: { title
   const occurrences: number[] = [];
   // Word comments: the highlighted text (or the point of a lone comment) is the range, and the comment goes in comments.xml
   const wordIds = new Map<number, number>(); // annotation number -> Word's comment id
-  const commentTexts: string[] = []; // by Word's comment id
+  const commentTexts: Array<NonNullable<Inline['cmt']>> = []; // by Word's comment id
   const wordId = (a: number): number => {
     let w = wordIds.get(a);
     if (w === undefined) {
@@ -91,7 +92,7 @@ export async function renderDocx(blocks: Block[], style: StyleSet, opts: { title
     return items.flatMap((i): ParagraphChild[] => {
       if (i.cmt) {
         const w = wordId(i.cmt.id);
-        commentTexts[w] = i.cmt.text;
+        commentTexts[w] = i.cmt;
         return [...(started.has(i.cmt.id) ? [] : [new CommentRangeStart(w)]), new CommentRangeEnd(w), new TextRun({ children: [new CommentReference(w)] })];
       }
       if (i.hl !== undefined && withComment.has(i.hl) && !started.has(i.hl)) {
@@ -309,7 +310,7 @@ export async function renderDocx(blocks: Block[], style: StyleSet, opts: { title
     creator: 'Cave Notes',
     numbering: { config: configs },
     footnotes,
-    ...(commentTexts.length > 0 ? { comments: { children: commentTexts.map((text, id) => ({ id, author: 'Comment', initials: 'C', date: new Date(), children: [new Paragraph({ children: [new TextRun({ text: text ?? '' })] })] })) } } : {}),
+    ...(commentTexts.length > 0 ? { comments: { children: commentTexts.map(({ text, author, date }, id) => ({ id, author: author ?? 'Comment', initials: initialsOf(author ?? 'Comment'), date: dateOf(date), children: [new Paragraph({ children: [new TextRun({ text: text ?? '' })] })] })) } } : {}),
     styles: {
       default: { document: { run: { font: font(body.font), size: Math.round(body.sizePt * 2), color: hex(body.color) } } },
       // named styles, so that other programs (and pandoc) can tell code from text

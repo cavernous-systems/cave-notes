@@ -1,3 +1,5 @@
+import { mergeCanvas } from './canvas.js';
+import { mergeCsv } from './csv.js';
 import { compareStrings, hunks, matchPairs, merge3, sameTokens } from './diff.js';
 
 const TOKEN = /\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu;
@@ -49,6 +51,69 @@ function mergeText(base, a, b, onConflict) {
   return { text: out, conflicts };
 }
 
+/** The properties in a stretch of the header that both sides set differently (`key: value` lines; `kept` is the side that wins). */
+function headerClashes(base, kept, other) {
+  const read = (text) => {
+    const out = new Map();
+    let key = null;
+    for (const line of text.split(/\r?\n/)) {
+      const m = /^([^\s#:][^:]*?)\s*:(?:\s+(.*))?$/.exec(line);
+      if (m) out.set((key = m[1]), (m[2] ?? '').trim());
+      else if (key !== null && /^\s*(-|\S)/.test(line) && !/^(---|\.\.\.)\s*$/.test(line)) out.set(key, `${out.get(key)}\n${line.trim()}`);
+      if (/^(---|\.\.\.)\s*$/.test(line)) key = null;
+    }
+    return out;
+  };
+  const [b, k, o] = [read(base), read(kept), read(other)];
+  const out = [];
+  for (const [key, v] of k) if (o.has(key) && o.get(key) !== v && o.get(key) !== b.get(key) && v !== b.get(key)) out.push({ what: null, key, kept: v, other: o.get(key) });
+  return out;
+}
+
+const KEY_LINE = /^(?:"([^"]+)"|'([^']+)'|([^\s#:\-][^:]*?))\s*:(?:\s|$)/;
+/** A header as blocks: each property with the lines that belong to it (key null: the fences, and what stands before the first). */
+function headerBlocks(front) {
+  const out = [{ key: null, text: '' }];
+  for (const line of splitLines(front)) {
+    const m = KEY_LINE.exec(line);
+    if (m) out.push({ key: m[1] ?? m[2] ?? m[3], text: line });
+    else if (/^(---|\.\.\.)\s*$/.test(line)) out.push({ key: null, text: line });
+    else out[out.length - 1].text += line;
+  }
+  return out;
+}
+const keysOf = (blocks) => blocks.filter((b) => b.key !== null).map((b) => b.key);
+
+/**
+ * A merged header must not name a property twice (that makes all of it unreadable). It happens when both sides wrote a property
+ * that the known earlier version does not have: line by line those are two additions. Such a property is taken from the side
+ * saved later, whole. Null when the header is fine, or was double already on one of the sides.
+ */
+function withoutDoubles(front, newer, older) {
+  const blocks = headerBlocks(front);
+  const keys = keysOf(blocks);
+  const [n, o] = [headerBlocks(newer), headerBlocks(older)];
+  if ([keysOf(n), keysOf(o)].some((k) => new Set(k).size < k.length) || new Set(keys).size === keys.length) return null;
+  const doubled = new Set(keys.filter((k, i) => keys.indexOf(k) !== i));
+  const pick = (list, k) => list.find((b) => b.key === k);
+  const value = (b) => b.text.slice(b.text.indexOf(':') + 1).trim().split(/\r?\n/).map((l) => l.trim()).join('\n');
+  const done = new Set();
+  const clashes = [];
+  let text = '';
+  for (const b of blocks) {
+    if (b.key === null || !doubled.has(b.key)) {
+      text += b.text;
+      continue;
+    }
+    if (done.has(b.key)) continue;
+    done.add(b.key);
+    const [kept, other] = [pick(n, b.key) ?? b, pick(o, b.key)];
+    text += withNewline(kept.text);
+    if (other && value(other) !== value(kept)) clashes.push({ what: null, key: b.key, kept: value(kept), other: value(other) });
+  }
+  return { text, clashes };
+}
+
 /**
  * Merge two versions of a page that both grew out of `base`.
  *
@@ -57,22 +122,47 @@ function mergeText(base, a, b, onConflict) {
  * - Frontmatter never gets conflict markers (that would break it): a clash there goes to the side saved
  *   later, and the other side's text is reported in `lost` so the caller can keep it in the history.
  * - In the body a clash keeps both versions between marker lines.
+ * - A canvas (`path` ends in .canvas) is merged card by card and a CSV file cell by cell: neither ever gets marker lines.
  *
- * @returns {{ text: string, conflicts: number, lost: string[] }}
+ * `clashes` says which properties (of the page, a card, or a row) both sides set to different values: what was kept, and what
+ * the other side had.
+ *
+ * @returns {{ text: string, conflicts: number, lost: string[], clashes: Array<{ what: string | null, key: string, kept: string, other: string }> }}
  */
-export function mergeDocuments({ base, local, remote, localTime = 0, remoteTime = 0 }) {
-  if (local === remote) return { text: local, conflicts: 0, lost: [] };
-  if (base === local) return { text: remote, conflicts: 0, lost: [] };
-  if (base === remote) return { text: local, conflicts: 0, lost: [] };
+export function mergeDocuments({ base, local, remote, localTime = 0, remoteTime = 0, path = '' }) {
+  const whole = (text) => ({ text, conflicts: 0, lost: [], clashes: [] });
+  if (local === remote) return whole(local);
+  if (base === local) return whole(remote);
+  if (base === remote) return whole(local);
 
   const [B, L, R] = [splitFrontmatter(base), splitFrontmatter(local), splitFrontmatter(remote)];
   const lost = [];
 
   const localNewer = localTime !== remoteTime ? localTime > remoteTime : compareStrings(local, remote) > 0;
+  const sides = (l, r) => (localNewer ? { newer: l, older: r } : { newer: r, older: l });
+  if (/\.(csv|tsv)$/i.test(path)) {
+    const m = mergeCsv({ base, ...sides(local, remote) });
+    return { text: m.text, conflicts: 0, lost: m.clashes.length > 0 ? [localNewer ? remote : local] : [], clashes: m.clashes };
+  }
+  const clashes = [];
   const front = mergeText(B.front, L.front, R.front, (_b, a, b) => {
     lost.push(localNewer ? b : a);
+    clashes.push(...headerClashes(_b, localNewer ? a : b, localNewer ? b : a));
     return localNewer ? a : b;
   });
+  const single = withoutDoubles(front.text, localNewer ? L.front : R.front, localNewer ? R.front : L.front);
+  if (single) {
+    front.text = single.text;
+    lost.push(localNewer ? R.front : L.front);
+    for (const c of single.clashes) if (!clashes.some((x) => x.what === null && x.key === c.key)) clashes.push(c);
+  }
+  if (/\.canvas$/i.test(path)) {
+    const m = mergeCanvas({ base: B.body, ...sides(L.body, R.body) });
+    if (m) {
+      const said = m.clashes.map((c) => ({ what: c.what, key: c.key, kept: String(c.kept), other: String(c.other) }));
+      return { text: front.text + m.text, conflicts: 0, lost: m.clashes.length > 0 ? [...lost, localNewer ? remote : local] : lost, clashes: [...clashes, ...said] };
+    }
+  }
 
   let conflicts = 0;
   const body = mergeText(B.body, L.body, R.body, (_b, a, b) => {
@@ -80,7 +170,7 @@ export function mergeDocuments({ base, local, remote, localTime = 0, remoteTime 
     const [x, y] = compareStrings(a, b) <= 0 ? [a, b] : [b, a];
     return `${CONFLICT_OPEN}\n${withNewline(x)}${CONFLICT_MID}\n${withNewline(y)}${CONFLICT_CLOSE}\n`;
   });
-  return { text: front.text + body.text, conflicts, lost };
+  return { text: front.text + body.text, conflicts, lost, clashes };
 }
 
 /** How many lines differ between two texts (a rough distance). */

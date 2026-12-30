@@ -51,6 +51,8 @@ export interface KnownProperty {
   type: string;
   /** declared in the workspace's schema: then its kind is the schema's, and an import keeps to it */
   declared?: boolean;
+  /** somebody's name: any name goes, whoever is on the team now */
+  person?: boolean;
   schemaType?: string;
   list?: boolean;
   values?: string[];
@@ -198,6 +200,7 @@ export function propertyName(column: string): string {
 /** The kind a property the workspace has already takes. */
 export function kindOfProperty(p: KnownProperty): ImportKind {
   const t = (p.schemaType ?? p.type).toLowerCase();
+  if (p.person) return p.list ? 'multiselect' : 'text';
   if (t === 'number') return 'number';
   if (t === 'date' || t === 'datetime') return 'date';
   if (t === 'bool' || t === 'boolean') return 'checkbox';

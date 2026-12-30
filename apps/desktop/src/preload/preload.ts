@@ -19,7 +19,8 @@ const bridge: RawBridge = {
   platform: process.platform,
   pathForFile: (file) => {
     try {
-      return webUtils.getPathForFile(file);
+      const p = webUtils.getPathForFile(file);
+      return process.platform === 'win32' ? p.replace(/\\/g, '/') : p; // see main/win-paths.ts
     } catch {
       return '';
     }

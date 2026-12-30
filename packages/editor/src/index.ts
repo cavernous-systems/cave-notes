@@ -44,4 +44,4 @@ export { conflicts, findConflicts, resolveConflict, CONFLICT_OPEN, CONFLICT_MID,
 export { viewFileMode, viewFileFlag, type ViewFileApi, type ViewFileEditorHost } from './viewFile';
 export { canvasMode, canvasViewOf, textDiff, type CanvasEditorHost } from './canvas';
 
-export { type Annotation, annotationsOf, annotationAt, insertComment, removeAnnotation, toggleComment } from './critic';
+export { type Annotation, annotationsOf, annotationAt, groupThreads, insertComment, removeAnnotation, setCommentWriter, type Thread, threadsOf, toggleComment } from './critic';

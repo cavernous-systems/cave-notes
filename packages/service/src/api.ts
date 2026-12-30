@@ -104,6 +104,14 @@ export interface PageData {
 }
 
 /** One remembered version of a page. */
+/** A property two people (or two computers) set to different values: what was kept, and what the other had. `what` is the card or row it is about, null for the page itself. */
+export interface MergeClash {
+  what: string | null;
+  key: string;
+  kept: string;
+  other: string;
+}
+
 export interface HistoryEntry {
   id: string;
   t: number;
@@ -432,6 +440,13 @@ export interface ViewData {
 
 export type AttrValue = string | number | boolean | string[];
 
+/** Somebody who writes in a workspace or on this computer. */
+export interface Person {
+  name: string;
+  /** #rrggbb */
+  color: string;
+}
+
 export interface AttributeKey {
   key: string;
   type: string;
@@ -442,6 +457,8 @@ export interface AttributeKey {
   values?: string[];
   /** what the schema declares: string, number, date, bool, enum (a select) or list; only for a declared attribute */
   schemaType?: string;
+  /** a person, or several (`list`): the choices are the people of the workspace and of this computer */
+  person?: boolean;
   /** a column of a data file that cannot be changed: why */
   fixed?: string;
   /** a select's value -> the attributes choosing it sets (`implies` in the schema) */
@@ -597,6 +614,12 @@ export interface WorkerApi {
   automationRetry(ruleId: string, page: string | null): Promise<void>;
   /** The day weeks start on changed (0 = Sunday): `$now.week` and views follow. */
   setFirstDay(day: number): Promise<void>;
+  /** Who `$me` is in queries ('' for nobody). */
+  setMe(name: string): Promise<void>;
+  /** The people of the workspace (`.cave-notes/people/`); none for a file opened on its own. */
+  listPeople(): Promise<Person[]>;
+  addPerson(person: Person): Promise<Person[]>;
+  removePerson(name: string): Promise<Person[]>;
   /** Index the pages of one folder that the index does not know yet (or knows in an older state), ahead of the full scan. */
   syncFolder(parent: string | null): Promise<void>;
   /** Copy a page and its sub-pages next to it: `Name.md` becomes `Name.1.md` (`Name.1.md` becomes `Name.2.md`), the title unchanged. Returns the new page. */
@@ -722,7 +745,7 @@ export interface WorkerApi {
   /** Pages a relation could name for the text typed so far (titles starting with it), for the autocomplete. */
   relationCandidates(relation: string, side: 'forward' | 'back', text: string, exclude: string[]): Promise<RelationPage[]>;
   stats(): Promise<IndexStats>;
-  /** How to treat sync conflict copies (Syncthing's `.sync-conflict-` files): merged in at once, asked about, or left alone. */
+  /** How to treat the conflict copies of sync tools (Syncthing, Nextcloud, Dropbox ...): merged in at once, asked about, or left alone. */
   setSyncOptions(opts: { conflictMerge: ConflictMerge }): Promise<void>;
   /** Merge every conflict copy found in the workspace into its page now. Returns how many were merged. */
   mergeConflictCopies(): Promise<number>;
@@ -947,6 +970,11 @@ export interface Settings {
   automationBackground: boolean;
   /** how this computer is named in `devices:` of the automations file; empty: the computer's own name */
   deviceName: string;
+  /** the people who use the app on this computer, and which of them is writing now ('' when nobody said). This computer only: never part of an exported settings file */
+  people: Person[];
+  me: string;
+  /** more than one person uses this computer: ask who it is when the app starts */
+  askWho: boolean;
   /** the open tabs of the (single) window of older versions; only read once, to migrate */
   tabs: Array<{ root: string; path: string | null }>;
   activeTab: number;
@@ -1210,7 +1238,7 @@ export interface WorkerEvents {
   /** Sync conflict copies were found and the setting says to ask first: the pages they belong to. */
   'sync:conflicts': { pages: string[] };
   /** A conflict copy was merged into its page (and removed). `conflicts` counts spots where both versions were kept. */
-  'sync:merged': { path: string; conflicts: number };
+  'sync:merged': { path: string; conflicts: number; clashes?: MergeClash[] };
 }
 
 export interface WindowEvents {
@@ -1319,7 +1347,7 @@ export const MAIN_METHODS = [
 ] as const satisfies ReadonlyArray<keyof MainApi>;
 
 export const WORKER_METHODS = [
-  'openWorkspace', 'closeWorkspace', 'evaluateColumn', 'prioritizePages', 'listChildren', 'listFiles', 'filePath', 'getNoteTypes', 'setNoteTypes', 'applyAppNoteTypes', 'setFirstDay', 'syncFolder', 'duplicatePage', 'pageSource', 'copyPageIn', 'pageNameTaken', 'attributeSources', 'listSnippets', 'createSnippet', 'templatesFor', 'ensureConfigFolder', 'templateText', 'resolveEmbed', 'evaluateExpression', 'saveEmbed', 'globalsPending', 'globalsOffer', 'globalsDecide', 'globalsEnable', 'createPageNumbered', 'createPages', 'getWorkspaceYaml', 'setWorkspaceYaml', 'getExportStyles', 'setExportStyles', 'rescan', 'reloadIgnore', 'refreshIndex', 'treeAnchor', 'reorderPage', 'getAppearance', 'setAppearance', 'readPage', 'writePage', 'createPage', 'promoteVirtual',
+  'openWorkspace', 'closeWorkspace', 'setMe', 'listPeople', 'addPerson', 'removePerson', 'evaluateColumn', 'prioritizePages', 'listChildren', 'listFiles', 'filePath', 'getNoteTypes', 'setNoteTypes', 'applyAppNoteTypes', 'setFirstDay', 'syncFolder', 'duplicatePage', 'pageSource', 'copyPageIn', 'pageNameTaken', 'attributeSources', 'listSnippets', 'createSnippet', 'templatesFor', 'ensureConfigFolder', 'templateText', 'resolveEmbed', 'evaluateExpression', 'saveEmbed', 'globalsPending', 'globalsOffer', 'globalsDecide', 'globalsEnable', 'createPageNumbered', 'createPages', 'getWorkspaceYaml', 'setWorkspaceYaml', 'getExportStyles', 'setExportStyles', 'rescan', 'reloadIgnore', 'refreshIndex', 'treeAnchor', 'reorderPage', 'getAppearance', 'setAppearance', 'readPage', 'writePage', 'createPage', 'promoteVirtual',
   'planMove', 'applyPlan', 'undoLast', 'lastMove', 'deleteInfo', 'afterDelete', 'pageInfo', 'links', 'backlinks',
   'resolveLink', 'suggestPages', 'findPagePaths', 'getInheritedExportStyles', 'search', 'replaceFind', 'replaceApply', 'attributeKeys', 'attributeValues', 'queryView', 'queryData', 'listDataFiles', 'setDataCell', 'addDataRecord', 'deleteDataRecord', 'restoreData', 'evaluateData', 'readDataText', 'savedQueries', 'saveQuery', 'setAttribute', 'setFileAttributes', 'moveFile', 'mergeTemplateInto', 'templateAttributes', 'editRelation', 'relationCandidates', 'setPageTitle', 'stats', 'getState', 'setState',
   'absolutePath', 'importFile', 'saveImage', 'saveDataFile', 'fileInPage', 'importExternal', 'setSyncOptions', 'mergeConflictCopies', 'historyList', 'historyRead', 'snapshot', 'historyTexts',

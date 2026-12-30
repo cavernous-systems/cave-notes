@@ -42,7 +42,15 @@ export class SettingsStore {
       fs.mkdirSync(path.dirname(this.file), { recursive: true });
       const tmp = `${this.file}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(this.value, null, 2));
-      fs.renameSync(tmp, this.file);
+      for (let i = 0; ; i++) {
+        try {
+          fs.renameSync(tmp, this.file);
+          break;
+        } catch (e) {
+          // on Windows a virus scanner may have the file open for a moment (see platform/win-retry.js); here nothing can wait
+          if (process.platform !== 'win32' || i >= 200) throw e;
+        }
+      }
     } catch {
       /* settings are not worth crashing for */
     }

@@ -53,6 +53,10 @@ export function expandSaved(query: string, saved: ReadonlyMap<string, string>, e
   return out.join(' ');
 }
 
+/** Who `$me` stands for in the filters of views; '' for nobody (it then stays as it is, and finds nothing). */
+let me = '';
+export const setQueryPerson = (name: string): void => void (me = name.trim());
+
 /**
  * Fill in saved queries, `$this` / `$self` / `$parent` and the config's sort, giving the query to run.
  * The view's own `sort` replaces any sort a saved query brings.
@@ -73,6 +77,7 @@ export function resolveQuery(config: Pick<ViewConfig, 'query' | 'sort'>, ctx: { 
       const asLink = t.key !== null && !NOT_ATTRIBUTES.has(t.key) && !/^[a-z]+\.(year|month|day|weekday|week)$/.test(t.key) && t.value === '$this';
       raw = asLink ? `${t.negated ? '-' : ''}${t.key}:${quoteValue(`[[${here}]]`)}` : raw.replace('$this', quoteValue(here));
     }
+    if (me && /^\$me$/i.test(t.value) && t.key !== null) raw = `${t.negated ? '-' : ''}${t.key}:${quoteValue(me)}`;
     if (raw.includes('$self')) {
       if (own === null) continue;
       const asLink = t.key !== null && !NOT_ATTRIBUTES.has(t.key) && !/^[a-z]+\.(year|month|day|weekday|week)$/.test(t.key) && t.value === '$self';
@@ -118,7 +123,7 @@ export function newPageDefaults(query: string): { attrs: Record<string, string>;
       continue;
     }
     if (['sort', 'has', 'is', 'over', 'parent', 'title', 'body', 'path', 'heading', 'links-to', 'linked-from', 'backlinks', 'saved', 'filename', 'filetype'].includes(t.key)) continue;
-    if (/^(<=|>=|<|>)/.test(t.value) || t.value.includes('..') || /[*?]/.test(t.value) || t.value.startsWith('$now')) continue;
+    if (/^(<=|>=|<|>)/.test(t.value) || t.value.includes('..') || /[*?]/.test(t.value) || t.value.startsWith('$now') || /^\$me$/i.test(t.value)) continue;
     if (/\.(year|month|day|weekday|week)$/.test(t.key)) continue;
     attrs[t.key] = t.value.split(',')[0]!;
   }

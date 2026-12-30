@@ -79,7 +79,7 @@ export async function startCsvImport(ctl: Controller, file: File, view: ImportVi
 /** The properties the workspace has. */
 async function knownProperties(ctl: Controller): Promise<KnownProperty[]> {
   await ctl.ensureFacetKeys();
-  return ctl.facetKeys.value.filter((k) => k.declared || k.pages > 0).map((k) => ({ key: k.key, type: k.type, ...(k.declared ? { declared: true } : {}), ...(k.schemaType ? { schemaType: k.schemaType } : {}), ...(k.list ? { list: true } : {}), ...(k.values ? { values: k.values } : {}) }));
+  return ctl.facetKeys.value.filter((k) => k.declared || k.pages > 0).map((k) => ({ key: k.key, type: k.type, ...(k.declared ? { declared: true } : {}), ...(k.person ? { person: true } : {}), ...(k.schemaType ? { schemaType: k.schemaType } : {}), ...(k.list ? { list: true } : {}), ...(k.values ? { values: k.values } : {}) }));
 }
 
 async function planCsvImport(ctl: Controller, fileName: string, columns: string[], records: Array<Record<string, string>>, view: ImportView): Promise<void> {

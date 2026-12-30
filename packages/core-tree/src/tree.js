@@ -42,7 +42,9 @@ export function openTree(rootDir, options = {}) {
   const workspaceDir = options.workspaceDir ?? '.cave-notes';
   const only = options.only ? new Set(options.only.map((n) => n.normalize('NFC'))) : null;
   /** Sync tools leave copies like `Grace.sync-conflict-20260101-120000-ABCDEFG.md` next to a page; they are not pages. */
-  const isConflictCopy = (name) => /\.sync-conflict-\d{8}-\d{6}-[A-Z0-9]{7}(\.[^./]+)?$/.test(name);
+  const isConflictCopy = (name) =>
+    /\.sync-conflict-\d{8}-\d{6}-[A-Z0-9]{7}(\.[^./]+)?$|_conflict-\d{8}-\d{6}(\.[^./]+)?$/.test(name) ||
+    / \((?:[^()]{1,80} )?conflicted copy(?: from [^()]{1,80})? \d{4}-\d{2}-\d{2}(?: \d{4,6})?(?: \(\d+\))?\)(\.[^./]+)?$/i.test(name); // the same forms as core-sync/names.js
 
   const abs = (rel) => (rel === '' ? root : path.join(root, ...rel.split('/')));
   // `.caveignore` files: what they list is not here (not in the tree, not indexed). Not used in single-file mode.

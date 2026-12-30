@@ -10,6 +10,7 @@
  * the highlight it belongs to, or a new one when it stands alone. The writers draw highlights as highlights, and comments as
  * the comments of their format (Word and OpenDocument comments); the PDF/HTML form numbers them and lists them at the end.
  */
+import { readComment } from '@cave-notes/core-md/comments';
 import type { Block, Inline } from './doc';
 
 const TOKEN = /\{==|==\}|\{>>|<<\}/g;
@@ -60,7 +61,8 @@ export function criticize(runs: Inline[], next: () => number): Inline[] {
       } else if (tok === '<<}' && buf !== null) {
         const text = buf.replace(/\s+/g, ' ').trim();
         buf = null;
-        out.push({ text: '', cmt: { id: target ?? next(), text } });
+        const said = readComment(text);
+        out.push({ text: '', cmt: { id: target ?? next(), text: said.text, ...(said.author ? { author: said.author, date: said.date! } : {}) } });
         target = null;
       } else emit(run, tok); // not in the right place: it is just text
     }
@@ -71,10 +73,10 @@ export function criticize(runs: Inline[], next: () => number): Inline[] {
 }
 
 /** Every comment of a document, in the order they come, with the number each is shown by (1, 2, 3 …). */
-export function collectComments(blocks: Block[]): Array<{ id: number; n: number; text: string }> {
-  const found: Array<{ id: number; n: number; text: string }> = [];
+export function collectComments(blocks: Block[]): Array<{ id: number; n: number; text: string; by?: string }> {
+  const found: Array<{ id: number; n: number; text: string; by?: string }> = [];
   const items = (list: Inline[]): void => {
-    for (const i of list) if (i.cmt) found.push({ id: i.cmt.id, n: found.length + 1, text: i.cmt.text });
+    for (const i of list) if (i.cmt) found.push({ id: i.cmt.id, n: found.length + 1, text: i.cmt.text, ...(i.cmt.author ? { by: `${i.cmt.author}, ${i.cmt.date}` } : {}) });
   };
   const walk = (bs: Block[]): void => {
     for (const b of bs) {
@@ -89,4 +91,13 @@ export function collectComments(blocks: Block[]): Array<{ id: number; n: number;
   };
   walk(blocks);
   return found;
+}
+
+/** `LM` for Lynn Martin. */
+export const initialsOf = (name: string): string => name.split(/\s+/).filter(Boolean).slice(0, 3).map((w) => [...w][0]!.toUpperCase()).join('');
+
+/** When a comment says it was written (`2026-12-29 21:15`, by the clock of whoever wrote it), or now. */
+export function dateOf(said: string | undefined): Date {
+  const d = said ? new Date(said.includes(' ') ? said.replace(' ', 'T') : `${said}T00:00`) : new Date();
+  return Number.isNaN(d.getTime()) ? new Date() : d;
 }

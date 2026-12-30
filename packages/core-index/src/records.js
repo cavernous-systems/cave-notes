@@ -5,7 +5,7 @@
  * A record is { title, attrs: { name: [{ type, text, num }] } }. `nameOf(key)` gives the name in `attrs` that a key of the query
  * stands for (`release_date` for “Release Date”), or null when there is none.
  */
-import { DAY_MS, PERIODS, numeric, parseNow, parseQuery, partValue, periodRange, splitPart, weekOfYear } from './query.js';
+import { DAY_MS, PERIODS, numeric, parseNow, parseQuery, partValue, periodRange, splitPart, weekOfYear, withMe } from './query.js';
 
 const fold = (s) => s.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase();
 const wordsOf = (s) => fold(s).match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -66,7 +66,9 @@ export function compileRecords(query, { nameOf, now = new Date() }) {
     if (part) return datePart(t, of, part.part);
     if (t.kind === 'any') {
       if (t.values.length === 0) return null;
-      const tests = t.values.map((v) => {
+      const tests = t.values.map((said) => {
+        const v = withMe(said);
+        if (v === null) return () => false;
         // [[Page]] (what $this stands for): a cell that names the page, by a link, its path or its name alone
         const link = LINK.exec(v.trim());
         if (link) {

@@ -127,6 +127,7 @@ export function MainMenuItems({ ctl, run }: { ctl: Controller; run: (fn: () => v
       <MenuItem icon="folder" label="Open Folder…" shortcut="Ctrl+O" onClick={run(() => void ctl.chooseWorkspace())} />
       {ws && ctl.caps.exportDocuments && ctl.current.value?.exists && <MenuItem icon="page" label={ctl.onCanvas ? 'Export Canvas…' : 'Export Page…'} shortcut="Ctrl+Shift+E" onClick={run(() => ctl.openExport())} />}
       <div class="menu-separator" />
+      <MenuItem icon="rename" label={ctl.settings.value.me ? `Writing as ${ctl.settings.value.me}…` : 'People…'} onClick={run(() => ctl.openPeople())} />
       <MenuItem icon="menu" label="Preferences…" shortcut="Ctrl+," onClick={run(() => ctl.openPreferences())} />
       <div class="menu-separator" />
       {ctl.caps.windows && <MenuItem icon="help" label="Keyboard Shortcuts" shortcut="Ctrl+/" onClick={run(() => ctl.openHelp('shortcuts'))} />}

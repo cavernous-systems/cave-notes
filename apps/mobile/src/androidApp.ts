@@ -176,13 +176,13 @@ export async function createAndroidDeps(): Promise<{ deps: Deps; settings: Andro
               // what changed since then happen afterwards, in the background; the first opening of a folder still waits for them.
               const saved = root !== docsDir && (await own.stat(`${dataDir}/index.db`).then((st) => st.isFile() && st.size > 0, () => false));
               if (!saved) await prime(root, 'open');
-              const info = await target.openWorkspace(given, root === docsDir ? ({ docs: true, dataDir, notes: { exts: ['.md'], create: '.md' }, firstDay: settings.get().firstDayOfWeek } as never) : ({
+              const info = await target.openWorkspace(given, root === docsDir ? ({ docs: true, dataDir, notes: { exts: ['.md'], create: '.md' }, me: settings.get().me, firstDay: settings.get().firstDayOfWeek } as never) : ({
                 dataDir,
                 appConfigDir,
                 ...trustFor(root),
                 notes: { exts: settings.get().noteExts, create: settings.get().noteCreate },
                 deviceName: settings.get().deviceName,
-                firstDay: settings.get().firstDayOfWeek,
+                me: settings.get().me, firstDay: settings.get().firstDayOfWeek,
                 globalsEnabled: false,
                 deferIndexing: saved,
               } as never));

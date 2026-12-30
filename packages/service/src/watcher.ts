@@ -1,3 +1,4 @@
+import { isConflictName } from '@cave-notes/core-sync/pure';
 import fs from 'node:fs';
 import path from 'node:path';
 import { IGNORE_FILE, createIgnoreSync, defaultNoteExt, isNoteFile } from '@cave-notes/core-tree';
@@ -101,7 +102,7 @@ export function watchWorkspace(root: string, onBatch: (batch: WatchBatch) => voi
       // helper files of a plugin: the rules or queries that use them may need to read them again
       automations = true;
       schedule();
-    } else if (r && isNoteFile(r)) {
+    } else if (r && (isNoteFile(r) || (/\.(csv|tsv)$/i.test(r) && isConflictName(r)))) {
       files.add(r);
       schedule();
     } else if (r && !r.startsWith('.')) {

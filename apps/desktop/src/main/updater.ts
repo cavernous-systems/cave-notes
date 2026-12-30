@@ -21,7 +21,7 @@ import { checkRelease, isOfficial, RELEASE_KEYS, signedName } from './release-si
 export const DEFAULT_REPO = 'cavernous-systems/cave-notes';
 
 /** The three kinds of AppImage the project makes (see packaging/build-appimage.sh); they differ in their runtime. */
-export type Variant = 'fuse2' | 'uruntime' | 'type2';
+export type Variant = 'fuse2' | 'uruntime' | 'type2' | /** the Windows installer: the app only says there is a newer one */ 'windows';
 
 /** Which releases of a GitHub repository are offered: `stable` leaves out those marked as a pre-release, `testing` has both. */
 export type Channel = 'stable' | 'testing';
@@ -114,7 +114,7 @@ export function pickAsset(assets: GhAsset[], variant: Variant, arch: string = pr
   const want = arch === 'arm64' ? /aarch64|arm64/i : /x86[_-]?64|amd64|x64/i;
   for (const a of assets) {
     if (typeof a.name !== 'string' || typeof a.browser_download_url !== 'string') continue;
-    if (!/\.AppImage$/i.test(a.name) || !want.test(a.name) || variantOfAsset(a.name) !== variant) continue;
+    if (variant === 'windows' ? !/-setup\.exe$/i.test(a.name) || !want.test(a.name) : !/\.AppImage$/i.test(a.name) || !want.test(a.name) || variantOfAsset(a.name) !== variant) continue;
     const digest = typeof a.digest === 'string' ? /^sha256:([0-9a-f]{64})$/i.exec(a.digest) : null;
     return { name: a.name, url: a.browser_download_url, ...(typeof a.size === 'number' ? { size: a.size } : {}), ...(digest ? { sha256: digest[1]!.toLowerCase() } : {}) };
   }
@@ -152,7 +152,7 @@ function offerFromRelease(rel: Record<string, unknown>, variant: Variant, arch: 
   const v = parseVersion(tag);
   if (!v) return null;
   const asset = pickAsset(Array.isArray(rel.assets) ? (rel.assets as GhAsset[]) : [], variant, arch);
-  if (!asset) throw new UpdateError(`Version ${tag.replace(/^v/i, '')} has no AppImage for this build (${variant}, ${arch}).`);
+  if (!asset) throw new UpdateError(`Version ${tag.replace(/^v/i, '')} has no ${variant === 'windows' ? 'Windows installer yet' : `AppImage for this build (${variant}, ${arch})`}.`);
   const version = versionOf(tag) ?? tag.replace(/^[^\d]*/, '');
   const signed = official ? (rel.assets as GhAsset[]).find((a) => a.name === signedName(version) && typeof a.browser_download_url === 'string') : undefined;
   return { version, ...(official ? { signed: signed ? String(signed.browser_download_url) : null } : {}), url: asset.url, name: asset.name, ...(asset.sha256 ? { sha256: asset.sha256 } : {}), ...(asset.size ? { size: asset.size } : {}), ...(typeof rel.html_url === 'string' ? { notes: rel.html_url } : {}) };

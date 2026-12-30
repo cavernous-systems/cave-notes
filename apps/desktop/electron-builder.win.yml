@@ -1,0 +1,41 @@
+# The Windows installer. Made on GitHub's Windows computers (.github/workflows/windows.yml); see docs/developers/windows.md.
+appId: io.github.elvishcraftsman.CaveNotes
+productName: Cave Notes
+executableName: cave-notes
+copyright: Cave Notes
+asar: false
+# (names the folder it is installed in)
+extraMetadata: { name: cave-notes }
+npmRebuild: false
+buildDependenciesFromSource: false
+directories:
+  output: release
+  buildResources: packaging
+files:
+  - package.json
+  - dist/**
+  - "!dist/**/*.map"
+  - "!**/node_modules/**/{test,tests,__tests__,bench,benchmark,benchmarks,example,examples,docs,.github}/**"
+  - "!**/node_modules/**/*.{md,markdown,ts.map,d.ts}"
+  - "!**/node_modules/better-sqlite3/{deps,src}/**"
+  - "!**/node_modules/better-sqlite3/prebuilds/{darwin-arm64,darwin-x64,win32-arm64,linux-x64,linux-arm64,linuxmusl-x64,linuxmusl-arm64}.node"
+extraResources:
+  - from: ../../docs
+    to: docs
+    filter:
+      - "**/*.md"
+fileAssociations:
+  - { ext: md, name: Cave Notes page, role: Editor }
+  - { ext: canvas, name: Cave Notes canvas, role: Editor }
+  - { ext: view, name: Cave Notes view, role: Editor }
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: packaging/icons/256.png
+  artifactName: Cave_Notes-${version}-windows-x64-setup.exe
+nsis:
+  # for the person who installs it, without asking for an administrator
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+publish: null

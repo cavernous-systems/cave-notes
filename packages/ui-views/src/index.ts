@@ -7,7 +7,7 @@ export { STARTERS, starterMarkdown, starterPageText, type Starter } from './star
 export { helpForData, helpForQueryNote, helpForViewError, type ErrorHelp } from './errorHelp';
 export { SEARCH_KEYS, applyFix, closestName, distance, explainEmpty, type EmptyExplanation, type Fix } from './diagnose';
 export { parseForeign, splitForeign, withoutSort, type ForeignRef, type Split } from './federate';
-export { expandSaved, newPageContent, newPageDefaults, placementOf, resolveQuery } from './query';
+export { expandSaved, newPageContent, newPageDefaults, placementOf, resolveQuery, setQueryPerson } from './query';
 export {
   BUILTIN, BUILTIN_COLUMNS, attrsOf, calendarMonth, dayOf, formatAttr, groupRows, clipTitle, initialMonth, pickColumns, viewColumns, relationAliases, shiftMonth, sortRows, sortRowsBy, toCsv, valuesOf,
   type Attr, type CalendarDay, type CalendarMonth, type Group, type Row,
@@ -18,4 +18,4 @@ export {
 } from './filters';
 export * from './importCsv';
 export { addViewSchemaEntry, cardColumnsOf, setViewRows, sourceToPages } from './config';
-export { mergeViewSchema, readViewSchema, schemaWithoutColumn, viewFileText, withViewSchema, type ViewPropertyDef } from './viewSchema';
+export { mergeViewSchema, readViewSchema, schemaWithoutColumn, viewFileText, withPeople, withViewSchema, type ViewPropertyDef } from './viewSchema';

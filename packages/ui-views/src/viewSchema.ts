@@ -15,12 +15,15 @@ export interface ViewPropertyDef {
   list?: true;
   /** as the workspace's schema names it: string, number, date, bool, enum (a select) or list */
   schemaType: string;
+  /** somebody's name */
+  person?: true;
 }
 
 const KINDS: Record<string, string> = {
   text: 'string', string: 'string', number: 'number', date: 'date',
   bool: 'bool', boolean: 'bool', checkbox: 'bool',
   select: 'enum', enum: 'enum',
+  person: 'string', people: 'list',
   list: 'list', multi: 'list', multiselect: 'list', 'multi-select': 'list',
 };
 const SCALARS = new Set(['string', 'number', 'date', 'bool']);
@@ -37,7 +40,7 @@ export function readViewSchema(raw: unknown): { defs: ViewPropertyDef[]; problem
     const said = typeof def.type === 'string' ? def.type.trim().toLowerCase() : '';
     const kind = Object.hasOwn(KINDS, said) ? KINDS[said]! : undefined;
     if (!kind) {
-      problems.push(`“${key}” in the schema of this view needs a type: text, number, date, checkbox, select or multiselect.`);
+      problems.push(`“${key}” in the schema of this view needs a type: text, number, date, checkbox, person, people, select or multiselect.`);
       continue;
     }
     const given = def.values ?? def.options ?? def.choices;
@@ -49,8 +52,8 @@ export function readViewSchema(raw: unknown): { defs: ViewPropertyDef[]; problem
     if (kind === 'enum') defs.push({ key, type: 'string', values, schemaType: kind });
     else if (kind === 'list') {
       const of = typeof def.of === 'string' && SCALARS.has(def.of) ? (def.of as ViewPropertyDef['type']) : 'string';
-      defs.push({ key, type: of, list: true, ...(values.length ? { values } : {}), schemaType: kind });
-    } else defs.push({ key, type: kind as ViewPropertyDef['type'], schemaType: kind });
+      defs.push({ key, type: of, list: true, ...(values.length ? { values } : {}), schemaType: kind, ...(said === 'people' ? { person: true as const } : {}) });
+    } else defs.push({ key, type: kind as ViewPropertyDef['type'], schemaType: kind, ...(said === 'person' ? { person: true as const } : {}) });
   }
   return { defs, problems };
 }
@@ -73,6 +76,7 @@ interface KeyLike {
   declared?: boolean;
   schemaType?: string;
   implies?: unknown;
+  person?: boolean;
 }
 
 const find = <T extends { key: string }>(all: T[], name: string, data: boolean): number => {
@@ -91,8 +95,8 @@ export function withViewSchema<K extends KeyLike>(keys: K[], schema: ViewPropert
   for (const d of schema) {
     const at = find(out, d.key, data);
     if (at < 0 && data) continue;
-    const { list: _l, values: _v, implies: _i, ...rest } = at < 0 ? ({ key: d.key, pages: 0 } as K) : out[at]!;
-    const next = { ...rest, type: d.type, declared: true, schemaType: d.schemaType, ...(d.list ? { list: true } : {}), ...(d.values ? { values: d.values } : {}) } as unknown as K;
+    const { list: _l, values: _v, implies: _i, person: _p, ...rest } = at < 0 ? ({ key: d.key, pages: 0 } as K) : out[at]!;
+    const next = { ...rest, type: d.type, declared: true, schemaType: d.schemaType, ...(d.list ? { list: true } : {}), ...(d.values ? { values: d.values } : {}), ...(d.person ? { person: true } : {}) } as unknown as K;
     if (at < 0) out.push(next);
     else out[at] = next;
   }
@@ -109,4 +113,9 @@ export function schemaWithoutColumn(columns: string[], schema: ViewPropertyDef[]
 export function viewFileText(source: string | null, opts: { type?: string; formats?: Record<string, string> } = {}): string {
   const settings = source === null ? { query: 'under:$this' } : { source };
   return `---\n${YAML.stringify({ views: [{ type: opts.type ?? 'table', ...settings, ...(opts.formats && Object.keys(opts.formats).length > 0 ? { formats: opts.formats } : {}) }] }, { lineWidth: 0 })}---\n`;
+}
+
+/** Properties that hold a person get `names` as their choices. */
+export function withPeople<K extends KeyLike>(keys: K[], names: string[]): K[] {
+  return !keys.some((k) => k.person) ? keys : keys.map((k) => (k.person ? { ...k, values: names.length > 0 ? names : undefined } : k));
 }

@@ -8,7 +8,7 @@ import { CanvasObjects } from './CanvasPanes';
 import { PresenterPane } from './PresenterPane';
 import { FloatingMenu, MenuItem } from './Overlays';
 import { useState } from 'preact/hooks';
-import type { Annotation } from '@cave-notes/editor';
+import { groupThreads, type Thread } from '@cave-notes/editor';
 import type { Settings } from '../../shared/api';
 import { FindPane, PreviewPane, viewPanesApply } from './RecordPanes';
 
@@ -80,31 +80,63 @@ export function RightSidebar({ ctl }: { ctl: Controller }): JSX.Element {
   );
 }
 
-/** The highlights and comments of the page (CriticMarkup): click one to go to it, delete it with its button or its right-click menu. */
+/** The highlights and comments of the page (CriticMarkup), each with its replies: go to it, answer it, resolve it or delete it. */
 function Annotations({ ctl }: { ctl: Controller }): JSX.Element {
-  const [menu, setMenu] = useState<{ x: number; y: number; a: Annotation } | null>(null);
-  const items = ctl.annotations.value;
-  const label = (a: Annotation): string => (a.text !== '' ? a.text : a.comment !== null ? 'Comment' : 'Highlight').replace(/\s+/g, ' ');
+  const [menu, setMenu] = useState<{ x: number; y: number; t: Thread } | null>(null);
+  const [replying, setReplying] = useState<number | null>(null);
+  const [text, setText] = useState('');
+  const threads = groupThreads(ctl.annotations.value);
+  const locked = !!ctl.workspace.value?.docs;
+  const go = (t: Thread): void => ctl.goToAnnotation(t.comments[0]?.at ?? ctl.annotations.value.find((a) => a.from === t.from)!);
+  const send = (t: Thread): void => {
+    if (text.trim() === '') return;
+    ctl.replyTo(t, text);
+    setText('');
+    setReplying(null);
+  };
+  const row = (t: Thread): JSX.Element => (
+    <li key={t.from} class={`annotation-row${t.resolved ? ' resolved' : ''}`} data-thread onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, t }); }}>
+      <div class="annotation-thread">
+        <button class="annotation-main" onClick={() => go(t)} title={`Line ${t.line}`}>
+          <span class={`annotation-hl ${t.text === '' ? 'lone' : ''}`}>{(t.text !== '' ? t.text : t.comments.length > 0 ? 'Comment' : 'Highlight').replace(/\s+/g, ' ')}</span>
+          {t.comments.map((c) => (
+            <span key={c.at.from} class={`annotation-comment${c.text.trim() === '' ? ' empty' : ''}`}>
+              {c.author && <span class="annotation-by"><span class="people-dot" style={{ background: ctl.personColor(c.author) ?? 'var(--dim-fg)' }} />{c.author} <time>{c.date}</time></span>}
+              {c.text.trim() === '' ? '(no comment yet)' : c.text.trim() === '✓' ? '✓ Resolved' : c.text}
+            </span>
+          ))}
+        </button>
+        {!locked && replying === t.from && (
+          <textarea class="annotation-reply" rows={2} autoFocus placeholder="Reply, then Enter" aria-label="Reply" value={text} onInput={(e) => setText((e.currentTarget as HTMLTextAreaElement).value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(t); } else if (e.key === 'Escape') { e.stopPropagation(); setReplying(null); } }} />
+        )}
+        {!locked && t.comments.length > 0 && (
+          <div class="annotation-actions">
+            {replying === t.from ? <button data-send onClick={() => send(t)}>Send</button> : !t.resolved && <button data-reply onClick={() => { setText(''); setReplying(t.from); }}>Reply</button>}
+            <button data-resolve onClick={() => ctl.resolveThread(t, !t.resolved)}>{t.resolved ? 'Open Again' : 'Resolve'}</button>
+          </div>
+        )}
+      </div>
+      {!locked && <button class="annotation-delete" aria-label={`Remove ${t.text !== '' ? 'the highlight' : 'the comment'} on line ${t.line}`} title="Remove" onClick={() => ctl.removeThread(t)}>
+        <Icon name="trash" size={14} />
+      </button>}
+    </li>
+  );
+  const open = threads.filter((t) => !t.resolved);
+  const done = threads.filter((t) => t.resolved);
   return (
     <>
-      <ul class="annotations" role="list" aria-label="Highlights and comments">
-        {items.map((a) => (
-          <li key={a.from} class="annotation-row" onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, a }); }}>
-            <button class="annotation-main" onClick={() => ctl.goToAnnotation(a)} title={`Line ${a.line}`}>
-              <span class={`annotation-hl ${a.text === '' ? 'lone' : ''}`}>{label(a)}</span>
-              {a.comment !== null && a.comment !== '' && <span class="annotation-comment">{a.comment}</span>}
-              {a.comment === '' && <span class="annotation-comment empty">(no comment yet)</span>}
-            </button>
-            <button class="annotation-delete" aria-label={`Remove ${a.text !== '' ? 'the highlight' : 'the comment'} on line ${a.line}`} title="Remove" onClick={() => ctl.removeAnnotation(a)}>
-              <Icon name="trash" size={14} />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <ul class="annotations" role="list" aria-label="Highlights and comments">{open.map(row)}</ul>
+      {done.length > 0 && (
+        <details class="annotations-done" open={open.length === 0}>
+          <summary>Resolved ({done.length})</summary>
+          <ul class="annotations" role="list" aria-label="Resolved comments">{done.map(row)}</ul>
+        </details>
+      )}
       {menu && (
         <FloatingMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)}>
-          <MenuItem icon="page" label="Go to It" onClick={() => { ctl.goToAnnotation(menu.a); setMenu(null); }} />
-          <MenuItem icon="trash" label={menu.a.text !== '' ? 'Remove Highlight and Comment' : 'Remove Comment'} onClick={() => { ctl.removeAnnotation(menu.a); setMenu(null); }} />
+          <MenuItem icon="page" label="Go to It" onClick={() => { go(menu.t); setMenu(null); }} />
+          {!locked && <MenuItem icon="trash" label={menu.t.comments.length > 1 ? 'Remove the Whole Conversation' : menu.t.text !== '' ? 'Remove Highlight and Comment' : 'Remove Comment'} onClick={() => { ctl.removeThread(menu.t); setMenu(null); }} />}
         </FloatingMenu>
       )}
     </>

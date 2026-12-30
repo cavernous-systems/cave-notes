@@ -1102,6 +1102,7 @@ export async function openIndex(rootDir, options = {}) {
       cur.type = def.type === 'list' ? def.of : def.type === 'enum' ? 'string' : def.type;
       cur.declared = true;
       if (def.values) cur.values = def.values;
+      if (def.person) cur.person = true;
       if (def.type === 'list') cur.list = true;
       cur.schemaType = def.type;
       if (def.implies?.size) cur.implies = Object.fromEntries(def.implies);

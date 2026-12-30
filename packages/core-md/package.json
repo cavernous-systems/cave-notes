@@ -13,6 +13,10 @@
     "./toc": {
       "types": "./src/toc.d.ts",
       "default": "./src/toc.js"
+    },
+    "./comments": {
+      "types": "./src/comments.d.ts",
+      "default": "./src/comments.js"
     }
   },
   "engines": {

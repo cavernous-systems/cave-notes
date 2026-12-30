@@ -6,6 +6,8 @@ order: 1
 
 A Cave Notes AppImage can look for a newer version of itself and put it in its own place. This page says how that works, what it touches, and how to point it at somewhere other than the project's GitHub page.
 
+On Windows, Cave Notes only says that there is a newer version and opens its page; download the new installer there and run it.
+
 ## What happens
 
 On a new installation, the first screen asks whether Cave Notes may update itself (on, unless you turn it off) and whether plugins may (off, unless you turn it on). It also asks what plugins and automations may do. **Skip** it, or just open a folder, and everything but updates of the app stays off. All of it can be changed in Preferences.

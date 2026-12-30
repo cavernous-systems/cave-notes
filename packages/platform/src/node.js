@@ -6,9 +6,10 @@ import crypto from 'node:crypto';
 import { fileURLToPath as nodeFileURLToPath } from 'node:url';
 import nodeOs from 'node:os';
 import { createFsHolder } from './fs-holder.js';
+import { patientFs } from './win-retry.js';
 import { createHostHolder } from './host.js';
 
-const holder = createFsHolder(nodeFs);
+const holder = createFsHolder(process.platform === 'win32' ? patientFs(nodeFs) : nodeFs);
 
 const hostHolder = createHostHolder({
   hostname: () => nodeOs.hostname(),

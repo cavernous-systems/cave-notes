@@ -117,6 +117,7 @@ export function PhoneButtons({ ctl }: { ctl: Controller }): JSX.Element {
             <MenuItem icon="history" label="History and undo…" onClick={run(() => ctl.openActivity())} />
             <MenuItem icon="zap" label="Plugins…" shortcut={waiting > 0 ? `${waiting} waiting` : undefined} onClick={() => { void ctl.refreshPlugins(); setOpen(null); ctl.pluginsMenu.value = ''; }} />
             <div class="menu-separator" />
+            <MenuItem icon="rename" label={ctl.settings.value.me ? `Writing as ${ctl.settings.value.me}…` : 'People…'} onClick={run(() => ctl.openPeople())} />
             <MenuItem icon="menu" label="Preferences…" onClick={run(() => ctl.openPreferences())} />
             <MenuItem icon="help" label="Help" onClick={run(() => ctl.openHelp('docs'))} />
           </div>

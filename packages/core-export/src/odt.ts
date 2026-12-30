@@ -60,7 +60,7 @@ export async function renderOdt(blocks: Block[], style: StyleSet, opts: { title?
     return n;
   };
   const stamp = new Date().toISOString().replace(/\.\d+Z$/, '');
-  const annotation = (name: string, text: string): string => `<office:annotation office:name=\"${name}\"><dc:creator>Comment</dc:creator><dc:date>${stamp}</dc:date><text:p>${esc(text)}</text:p></office:annotation>`;
+  const annotation = (name: string, c: Inline['cmt']): string => `<office:annotation office:name=\"${name}\"><dc:creator>${esc(c?.author ?? 'Comment')}</dc:creator><dc:date>${c?.date ? (c.date.includes(' ') ? `${c.date.replace(' ', 'T')}:00` : `${c.date}T00:00:00`) : stamp}</dc:date><text:p>${esc(c?.text ?? '')}</text:p></office:annotation>`;
   const inl = (items: Inline[]): string => {
     const withComment = new Set(items.filter((x) => x.cmt).map((x) => x.cmt!.id));
     const started = new Set<number>();
@@ -76,14 +76,14 @@ export async function renderOdt(blocks: Block[], style: StyleSet, opts: { title?
     for (const i of items) {
       if (i.cmt) {
         const name = annName(i.cmt.id);
-        commentText.set(name, i.cmt.text);
+        commentText.set(name, i.cmt);
         text.push(started.has(i.cmt.id) ? `<office:annotation-end office:name=\"${name}\"/>` : `\u0001${name}\u0001<office:annotation-end office:name=\"${name}\"/>`);
       } else text.push(lead(i) + one(i));
     }
     // each annotation's start holds its text, which is only known now
-    return text.join('').replace(/\u0001(cn\d+)\u0001/g, (_m, name: string) => annotation(name, commentText.get(name) ?? ''));
+    return text.join('').replace(/\u0001(cn\d+)\u0001/g, (_m, name: string) => annotation(name, commentText.get(name)));
   };
-  const commentText = new Map<string, string>();
+  const commentText = new Map<string, Inline['cmt']>();
   const one = (i: Inline): string => {
         if (i.br) return '<text:line-break/>';
         if (i.note !== undefined) {

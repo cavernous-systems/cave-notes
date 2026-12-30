@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { fromWindowPaths, toWindow, workerToWindow } from './win-paths';
 import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -142,7 +143,7 @@ const wireError = (e: unknown): WireError => {
 };
 
 const sendTo = (w: BrowserWindow | null | undefined, name: string, payload?: unknown, root?: string): void => {
-  if (w && !w.isDestroyed()) w.webContents.send('cave:event', name, payload, root);
+  if (w && !w.isDestroyed()) w.webContents.send('cave:event', name, root === undefined ? toWindow(payload) : workerToWindow(payload), toWindow(root));
 };
 /** To the window the person is using (menu commands go there). */
 const focusedInfo = (): WinInfo | null => {
@@ -986,7 +987,7 @@ async function openForAutomations(root: string): Promise<void> {
   if (!readConfigSync(path.join(root, '.cave-notes')).present.has('rules')) return;
   const a = attach(root, BACKGROUND);
   try {
-    a.opened ??= (workerFor(root).call('openWorkspace', [root, { dataDir: dataDirFor(root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE, ...trustFor(root) }]) as Promise<WorkspaceInfo>).catch((err) => {
+    a.opened ??= (workerFor(root).call('openWorkspace', [root, { dataDir: dataDirFor(root), notes: noteTypesNow(), deviceName: settings.get().deviceName, me: settings.get().me, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE, ...trustFor(root) }]) as Promise<WorkspaceInfo>).catch((err) => {
       a.opened = null;
       throw err;
     });
@@ -1331,6 +1332,7 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
         if (shared.developerMode === false) for (const i of wins.values()) if (!i.win.isDestroyed()) i.win.webContents.closeDevTools();
       }
       if (shared.deviceName !== undefined) for (const [root, a] of attached) if (a.opened && !a.file) void workerFor(root).call('automationSetDevice', [v.deviceName]).catch(() => undefined);
+      if (shared.me !== undefined) for (const [root, a] of attached) if (a.opened) void workerFor(root).call('setMe', [v.me]).catch(() => undefined);
       if (shared.firstDayOfWeek !== undefined) for (const [root, a] of attached) if (a.opened && !a.file) void workerFor(root).call('setFirstDay', [v.firstDayOfWeek]).catch(() => undefined);
       if (shared.automationBackground === false) for (const a of attached.values()) if (a.windows.has(BACKGROUND)) void detach(a.root, BACKGROUND).then(() => maybeQuitIdle());
       if ('noteExts' in shared || 'noteCreate' in shared) {
@@ -1948,17 +1950,18 @@ function registerIpc(): void {
       const fn = api[method];
       if (!fn) throw bad(method);
       const t0 = performance.now();
-      const value = await fn(...(Array.isArray(args) ? args : []));
+      const value = await fn(...(Array.isArray(args) ? fromWindowPaths(args) : []));
       const ms = Math.round(performance.now() - t0);
       if (ms > 750) log.warn(`main.${method} was slow: ${ms} ms`);
-      return { ok: true, value };
+      return { ok: true, value: toWindow(value) };
     } catch (err) {
       return fail(err, `main.${method}`);
     }
   });
 
   // Workspace calls go to the worker of the workspace named by the last argument of invoke.
-  ipcMain.handle('cave:ws', async (e, method: string, args: unknown[], root?: string): Promise<Envelope<unknown>> => {
+  ipcMain.handle('cave:ws', async (e, method: string, args: unknown[], from?: string): Promise<Envelope<unknown>> => {
+    const root = fromWindowPaths(from);
     try {
       if (!fromWindow(e)) throw Object.assign(new Error('Only the window itself may ask'), { code: 'BAD_SENDER' });
       if (!(WORKER_METHODS as readonly string[]).includes(method)) throw bad(method);
@@ -1972,25 +1975,25 @@ function registerIpc(): void {
           // a single file is opened as its folder with just that file in it; the answer names the file as the root again
           const given = Array.isArray(args) ? args : [];
           const callArgs = a.file
-            ? [a.scope, { file: a.file, dataDir: dataDirFor(a.root), notes: noteTypesNow(), appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]
+            ? [a.scope, { file: a.file, dataDir: dataDirFor(a.root), notes: noteTypesNow(), me: settings.get().me, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]
             : a.docs
-            ? [a.root, { docs: true, dataDir: dataDirFor(a.root), notes: DOCS_NOTES, firstDay: settings.get().firstDayOfWeek }]
+            ? [a.root, { docs: true, dataDir: dataDirFor(a.root), notes: DOCS_NOTES, me: settings.get().me, firstDay: settings.get().firstDayOfWeek }]
             : a.config
-            ? [a.root, { config: true, typedFile: path.join(acceptedDir(path.dirname(a.root)), TYPED_FILE), dataDir: dataDirFor(a.root), notes: CONFIG_NOTES, firstDay: settings.get().firstDayOfWeek, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]
-            : [given[0], { dataDir: dataDirFor(a.root), notes: noteTypesNow(), deviceName: settings.get().deviceName, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE, ...trustFor(a.root) }];
+            ? [a.root, { config: true, typedFile: path.join(acceptedDir(path.dirname(a.root)), TYPED_FILE), dataDir: dataDirFor(a.root), notes: CONFIG_NOTES, me: settings.get().me, firstDay: settings.get().firstDayOfWeek, appConfigDir: appConfigDir(), safeMode: SAFE_MODE }]
+            : [given[0], { dataDir: dataDirFor(a.root), notes: noteTypesNow(), deviceName: settings.get().deviceName, me: settings.get().me, firstDay: settings.get().firstDayOfWeek, globalDir: globalDir(), globalsEnabled: settings.get().globalsEnabled, appConfigDir: appConfigDir(), safeMode: SAFE_MODE, ...trustFor(a.root) }];
           a.opened = (worker.call('openWorkspace', callArgs) as Promise<WorkspaceInfo>).then((r) => (a.file ? { ...r, root: a.root } : r)).catch((err) => {
             a.opened = null;
             throw err;
           });
-          return { ok: true, value: await a.opened };
+          return { ok: true, value: workerToWindow(await a.opened) };
         }
         const info = await a.opened;
         const ready = a.lastStatus?.state === 'ready' ? a.lastStatus.pages : undefined;
-        return { ok: true, value: { ...info, ...(ready !== undefined ? { indexed: ready } : {}) } };
+        return { ok: true, value: workerToWindow({ ...info, ...(ready !== undefined ? { indexed: ready } : {}) }) };
       }
       if (method === 'closeWorkspace') return { ok: true, value: undefined };
       if (MOVE_METHODS.has(method)) return { ok: true, value: await loggedMoveCall(worker, method, Array.isArray(args) ? args : [], root) };
-      return { ok: true, value: await worker.call(method, Array.isArray(args) ? args : []) };
+      return { ok: true, value: workerToWindow(await worker.call(method, Array.isArray(args) ? args : []), method === 'absolutePath') };
     } catch (err) {
       return fail(err, `ws.${method}${typeof root === 'string' ? ` (${path.basename(root)})` : ''}`);
     }
@@ -2395,6 +2398,7 @@ let updates: UpdateManager;
 
 /** The variant the running AppImage was built with: a file written into it when it was packed, else its file name. */
 function runningVariant(appImage: string | null): ReturnType<typeof variantOf> {
+  if (process.platform === 'win32') return 'windows';
   let marker: string | null = null;
   try {
     marker = fs.readFileSync(path.join(process.resourcesPath, 'appimage-variant'), 'utf8');

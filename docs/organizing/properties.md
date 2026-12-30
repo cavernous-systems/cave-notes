@@ -57,6 +57,8 @@ These kinds hold in the whole workspace. To describe a property for one view onl
 | `bool` (`boolean`, `checkbox`) | `true` or `false` | Checkbox. |
 | `select` (`enum`) | One of `values`. | Dropdown. |
 | `multiselect` (`multi`, `list`) | Several of `values`, written as a list: `[home, work]`. | Dropdown with several choices. |
+| `person` | A person's name. | Dropdown of [the people](../workspaces/working-together.md#give-things-to-people) of the workspace; `assignee:$me` finds your own. |
+| `people` | Several names, written as a list. | Dropdown with several choices. |
 
 A value that does not fit its declared type (`due: tomorrow`) is kept as text and the page shows a warning.
 

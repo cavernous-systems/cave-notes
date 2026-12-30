@@ -25,6 +25,7 @@ export const HELP_TOPICS: Array<[string, string, string]> = [
   ['organizing/templates.md', 'Templates and dynamic blocks', 'Starting pages from templates, and the templates that come with the app.'],
   ['workspaces.md', 'Workspaces, sync and settings', 'The .cave-notes folder, what to leave out, and the settings: an overview.'],
   ['workspaces/sync-and-conflicts.md', 'Sync, conflicts and plain files', 'Sync programs, conflicts, and what Cave Notes does when files change elsewhere.'],
+  ['workspaces/working-together.md', 'Working with other people', 'Names, assigning things to people, and the ways to share a workspace or one file.'],
   ['workspaces/workspace-files.md', 'Workspace settings files', 'The files of a .cave-notes folder (plugins, styles, templates), and the app config folder.'],
   ['workspaces/caveignore.md', 'Ignoring files and workspaces', 'The .caveignore file: keep files, folders and nested workspaces out of Cave Notes.'],
   ['workspaces/preferences.md', 'Preferences', 'Every setting of the app and of a workspace.'],
@@ -43,5 +44,5 @@ export const HELP_TOPICS: Array<[string, string, string]> = [
   ['reference/shortcuts.md', 'Keyboard shortcuts', 'All the keys.'],
   ['reference/reserved-properties.md', 'Reserved properties', 'Every property name Cave Notes itself reads.'],
   ['reference/functions.md', 'Functions', 'Every function of ${…}, by kind.'],
-  ['developers.md', 'For developers', 'Building the AppImage and the Android app.'],
+  ['developers.md', 'For developers', 'Building the AppImage, the Windows installer and the Android app.'],
 ];

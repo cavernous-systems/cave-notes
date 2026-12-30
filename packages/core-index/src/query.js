@@ -273,6 +273,13 @@ export function setWeekStart(day) {
   const n = Number(day);
   weekStart = Number.isInteger(n) && n >= 0 && n <= 6 ? n : 0;
 }
+/** Who `$me` stands for in a filter (`assignee:$me`); while nobody said who is writing it finds nothing. */
+let me = '';
+export function setMe(name) {
+  me = typeof name === 'string' ? name.trim() : '';
+}
+/** A value with `$me` filled in, or null when it is `$me` and nobody is known. */
+export const withMe = (value) => (/^\$me$/i.test(String(value).trim()) ? me || null : value);
 export const getWeekStart = () => weekStart;
 /** Days to add to a date so that the first day of the week counts as a Monday (what SQLite's %W and weekOfYear assume). */
 const weekShift = () => (8 - weekStart) % 7;
@@ -499,7 +506,9 @@ function attrCondition(term, errors, now, ctx = {}) {
 
   if (term.kind === 'any') {
     if (term.values.length === 0) return null;
-    const ors = term.values.map((v) => {
+    const ors = term.values.map((said) => {
+      const v = withMe(said);
+      if (v === null) return '0';
       // [[Page]]: attributes that hold a link to that page (not the plain words)
       const link = /^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]$/.exec(v.trim());
       if (link) {

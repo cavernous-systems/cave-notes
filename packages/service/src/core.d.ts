@@ -87,6 +87,7 @@ declare module '@cave-notes/core-md' {
 declare module '@cave-notes/core-index' {
   import type { Tree } from '@cave-notes/core-tree';
   export function setWeekStart(day: number): void;
+  export function setMe(name: string): void;
   export function offered(config: { shared?: Record<string, unknown> }): Record<string, unknown>;
   export function parseTagged(text: string): { value: unknown; globalKeys: string[]; globalItems: Record<string, unknown>; error?: string };
   export interface PageRow {
@@ -183,7 +184,7 @@ declare module '@cave-notes/core-links' {
 }
 
 declare module '@cave-notes/core-sync' {
-  export function mergeDocuments(o: { base: string; local: string; remote: string; localTime?: number; remoteTime?: number }): { text: string; conflicts: number; lost: string[] };
+  export function mergeDocuments(o: { base: string; local: string; remote: string; localTime?: number; remoteTime?: number; path?: string }): { text: string; conflicts: number; lost: string[]; clashes: Array<{ what: string | null; key: string; kept: string; other: string }> };
   export function pickBase(candidates: string[], a: string, b: string): string;
   export function isConflictName(name: string): boolean;
   export function conflictOriginal(path: string): string | null;

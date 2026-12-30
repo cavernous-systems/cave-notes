@@ -4,7 +4,9 @@ import { stripNoteExt } from './exts.js';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 const SCHEMA_TYPES = new Set(['string', 'number', 'date', 'bool', 'enum', 'list']);
 /** Friendlier spellings: `select` is a single choice (enum); `multiselect` is a list whose items come from `values`. */
-const TYPE_ALIASES = { select: 'enum', multiselect: 'list', 'multi-select': 'list', multi: 'list', boolean: 'bool', checkbox: 'bool', text: 'string' };
+const TYPE_ALIASES = { select: 'enum', multiselect: 'list', 'multi-select': 'list', multi: 'list', boolean: 'bool', checkbox: 'bool', text: 'string', person: 'string', people: 'list' };
+/** Kinds whose value is somebody's name: the choices are the people of the workspace, and any other name is as good. */
+const PEOPLE_TYPES = new Set(['person', 'people']);
 const MAX_DEPTH = 3;
 /** Type of an attribute row that has no value and no declared type */
 export const EMPTY_TYPE = 'empty';
@@ -54,6 +56,8 @@ export function normalizeSchema(raw) {
         continue;
       }
       const entry = { key, type: def.type };
+      const person = PEOPLE_TYPES.has(rawDef?.type);
+      if (person) entry.person = true;
       if (def.type === 'enum') {
         if (!Array.isArray(def.values) || def.values.length === 0) {
           warnings.push(`schema: select "${key}" needs a non-empty "values" list, like values: [a, b]`);
@@ -68,7 +72,7 @@ export function normalizeSchema(raw) {
           continue;
         }
         entry.of = of;
-        if (def.values !== undefined || rawDef.type !== 'list') {
+        if (!person && (def.values !== undefined || rawDef.type !== 'list')) {
           if (!Array.isArray(def.values) || def.values.length === 0) {
             warnings.push(`schema: list \"${key}\" needs a non-empty \"values\" list`);
             continue;

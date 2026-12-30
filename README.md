@@ -1,6 +1,6 @@
 # Cave Notes
 
-A notes app where you’ll own everything and be happy. Built on Electron, currently built for Linux and Android.
+A notes app where you’ll own everything and be happy. Built on Electron, currently built for Linux, Windows and Android.
 
 # Features
 - Powerful search and automations
@@ -31,7 +31,7 @@ Documentation is installed with the app. Just press F1. It's also [available onl
 
 # Installation
 
-You can see the AppImage release [here](https://github.com/cavernous-systems/cave-notes/releases). Right now there aren’t builds for Windows or Mac, but only Linux. Android is in progress.
+You can see the AppImage release [here](https://github.com/cavernous-systems/cave-notes/releases). There is a Windows installer beside it, built by GitHub (see [The Windows version](docs/developers/windows.md)), and none for Mac yet. Android is in progress.
 
 # Building
 

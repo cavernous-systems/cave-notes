@@ -1,0 +1,57 @@
+# Builds the Windows installer on a Windows computer of GitHub's, so nobody here needs one.
+#  - a release is published (./build.sh): the installer is added to it
+#  - something is pushed to main: tests and a trial build; the installer can be downloaded from the run's page for a week
+#  - by hand (Actions > Windows > Run workflow): the same, and with a tag it is added to that release
+name: Windows
+on:
+  release: { types: [published] }
+  push: { branches: [main] }
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'Release to add the installer to, like v0.40.0 (empty: only build)', required: false }
+permissions:
+  contents: write
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.sha }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      # the packages' install scripts are not needed: better-sqlite3 brings a ready-made file for Windows
+      - run: npm ci --ignore-scripts
+      - run: node node_modules/electron/install.js
+      - name: Tests of the parts
+        # some tests were written for Linux paths: what fails is shown, and does not stop the installer
+        continue-on-error: true
+        shell: bash
+        run: npm test --workspaces --if-present
+      - name: Build
+        working-directory: apps/desktop
+        shell: bash
+        run: |
+          node build.mjs --minify
+          npx electron-builder --win nsis --x64 --publish never --config electron-builder.win.yml -c.electronVersion="$(node -p "require('electron/package.json').version")"
+      - name: Does the built app start and open a workspace?
+        working-directory: apps/desktop
+        shell: bash
+        run: node e2e/windows-smoke.mjs release/win-unpacked/cave-notes.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cave-notes-windows
+          path: apps/desktop/release/*-setup.exe
+          retention-days: 7
+          if-no-files-found: error
+      - name: Add it to the release
+        if: env.TAG != ''
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload "$TAG" apps/desktop/release/*-setup.exe --clobber

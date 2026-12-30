@@ -21,6 +21,8 @@ export interface DataHost {
   attributeKeys(): AttributeKey[];
   /** the app wrote the file: whatever shows it looks again */
   changed(rel: string): void;
+  /** a text of the file that was read or written: what a later merge of two versions can start from */
+  seen?(rel: string, text: string): void;
 }
 
 interface Loaded {
@@ -112,6 +114,7 @@ export class DataFiles {
   }
 
   private remember(l: Loaded): Loaded {
+    this.host.seen?.(l.file, l.text);
     this.loaded.delete(l.key);
     this.loaded.set(l.key, l);
     if (this.loaded.size > KEPT) this.loaded.delete(this.loaded.keys().next().value!);

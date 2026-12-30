@@ -1,5 +1,9 @@
+import { cleanName, cleanPeople } from './people';
 import { BUILTIN_STYLES, cleanStyleSet } from '@cave-notes/core-export';
 import type { Settings, WindowDefaults } from './api';
+
+/** `/home/…`, `C:\\…` or `C:/…`, or a network folder `\\\\server\\…`. */
+const isAbsolutePath = (p: string): boolean => /^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(p);
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark', // dark is the default
@@ -76,6 +80,9 @@ export const DEFAULT_SETTINGS: Settings = {
   automationJsAsk: false,
   automationBackground: false,
   deviceName: '',
+  people: [],
+  me: '',
+  askWho: false,
   openExternal: 'tab',
   tabs: [],
   activeTab: 0,
@@ -300,6 +307,10 @@ export function normalizeSettings(raw: Partial<Settings>): Settings {
   v.presenterWindow = raw.presenterWindow === true;
   v.presenterPlace = raw.presenterPlace === 'pane' ? 'pane' : 'window';
   v.presenterDock = raw.presenterDock === 'right' ? 'right' : 'bottom';
+  v.people = cleanPeople(raw.people);
+  v.me = cleanName(raw.me);
+  if (v.me && !v.people.some((p) => p.name === v.me)) v.me = '';
+  v.askWho = raw.askWho === true;
   v.deviceName = typeof raw.deviceName === 'string' ? raw.deviceName.trim().slice(0, 40) : '';
   if (v.openExternal !== 'tab' && v.openExternal !== 'window') v.openExternal = 'tab';
   v.defaultWindow = cleanWindow(v.defaultWindow);
@@ -310,7 +321,7 @@ export function normalizeSettings(raw: Partial<Settings>): Settings {
   delete (v as { fontSize?: unknown }).fontSize;
   const goodTabs = (list: unknown): Settings['tabs'] => (Array.isArray(list) ? list.filter((t) => t && typeof t.root === 'string').map((t) => ({ root: t.root as string, path: typeof t.path === 'string' ? t.path : null, ...(t.single === true ? { single: true } : {}) })) : []);
   v.tabs = goodTabs(v.tabs);
-  const strs = (x: unknown): string[] => (Array.isArray(x) ? x.filter((p): p is string => typeof p === 'string' && p.startsWith('/')) : []);
+  const strs = (x: unknown): string[] => (Array.isArray(x) ? x.filter((p): p is string => typeof p === 'string' && isAbsolutePath(p)) : []);
   v.found = strs(v.found);
   v.unlistedWorkspaces = strs(v.unlistedWorkspaces);
   v.scanFolders = strs(v.scanFolders);

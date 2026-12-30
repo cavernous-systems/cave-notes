@@ -49,7 +49,7 @@ columns: [title, status, due]
 | `schema` | The kinds of properties for this view only: dropdowns, dates, checkboxes. See [A view with its own property types](#a-view-with-its-own-property-types). |
 | `relationFiles` | `link` or `skip`: what a relation column does with a file that cannot name this page back (see [Editing a relation](saved-queries.md#editing-a-relation)). Without it, you are asked. |
 
-`$this` stands for the page holding the view, and `$parent` for its parent page. `under:$this` lists everything below the current page.
+`$this` stands for the page holding the view, and `$parent` for its parent page. `under:$this` lists everything below the current page. `$me` stands for [whoever is writing](../workspaces/working-together.md#say-who-you-are), as in `assignee:$me`.
 
 You can change settings with the buttons on the view (type, filter, properties, sort) or by editing the text. Editing a value in a table or board changes that page's own properties.
 

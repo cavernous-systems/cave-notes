@@ -21,6 +21,7 @@ const ALL_COUNT = ALL_WORKSPACE_ICONS.length;
 import { stripExt } from '../paths';
 import { SHORTCUTS } from '../../shared/shortcuts';
 import { PagePropsDialog } from './PageProps';
+import { PeopleDialog } from './People';
 import { SnippetDialog } from './Snippets';
 import { ViewRowsDialog } from '../views/viewRows';
 import { SheetDialog } from '../views/sheetPick';
@@ -441,6 +442,8 @@ export function Switch({ checked, onChange, label, hint, disabled }: { checked: 
   );
 }
 
+/** The Windows build only says that there is a newer version; the installer is run by the person. */
+const onWindows = /Windows/.test(navigator.userAgent);
 const UPDATE_CHOICES: Array<{ value: 'install' | 'notify' | 'off'; label: string; hint: string }> = [
   { value: 'install', label: 'Install updates by itself', hint: 'A newer version is downloaded and put in place of this one; you are asked to restart to use it.' },
   { value: 'notify', label: 'Only tell me', hint: 'Look for updates, say when there is one, and wait for you to press Install.' },
@@ -1155,7 +1158,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
         <>
         <section>
           <h3>Syncing</h3>
-          <p class="pref-hint">Changes made on disk (by a sync tool, git, another program) are loaded and merged with what you are typing, so neither side is lost. When Syncthing leaves a conflict copy of a page (<code>Name.sync-conflict-…md</code>):</p>
+          <p class="pref-hint">Changes made on disk (by a sync tool, git, another program) are loaded and merged with what you are typing, so neither side is lost. When a sync tool (Syncthing, Nextcloud, Dropbox) leaves a second copy of a page, a canvas or a CSV file because it was changed in two places:</p>
           <div class="pref-choices" role="radiogroup" aria-label="Sync conflict copies">
             {CONFLICT_CHOICES.map((c) => (
               <label key={c.value} class={`pref-choice ${s.conflictMerge === c.value ? 'on' : ''}`}>
@@ -1201,11 +1204,11 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
               <>
                 <section>
                   <h3>Updating the app</h3>
-                  <p class="pref-hint">A newer AppImage is looked for about once a day. When there is one, it can be put in the old one’s place under the same file name, so launchers and shortcuts keep working. Before the new file is used it is started once as a test, and the old version is kept next to it as a file of its own that can be started instead.</p>
+                  <p class="pref-hint">{onWindows ? 'A newer version is looked for about once a day. When there is one, Cave Notes says so and opens its page, where the new installer is.' : <>A newer AppImage is looked for about once a day. When there is one, it can be put in the old one’s place under the same file name, so launchers and shortcuts keep working. Before the new file is used it is started once as a test, and the old version is kept next to it as a file of its own that can be started instead.</>}</p>
                   <div class="pref-choices" role="radiogroup" aria-label="Updates">
-                    {UPDATE_CHOICES.map((c) => (
-                      <label key={c.value} class={`pref-choice ${s.updateMode === c.value ? 'on' : ''}`}>
-                        <input type="radio" name="update-mode" checked={s.updateMode === c.value} onChange={() => ctl.setPreferences({ updateMode: c.value })} />
+                    {UPDATE_CHOICES.filter((c) => !onWindows || c.value !== 'install').map((c) => (
+                      <label key={c.value} class={`pref-choice ${(onWindows && s.updateMode === 'install' ? 'notify' : s.updateMode) === c.value ? 'on' : ''}`}>
+                        <input type="radio" name="update-mode" checked={(onWindows && s.updateMode === 'install' ? 'notify' : s.updateMode) === c.value} onChange={() => ctl.setPreferences({ updateMode: c.value })} />
                         <span class="pref-label">{c.label}</span>
                         <span class="pref-hint">{c.hint}</span>
                       </label>
@@ -1222,7 +1225,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
                     <input type="text" value={s.updateUrl} placeholder="https://github.com/owner/repository" spellcheck={false} onChange={(e) => ctl.setPreferences({ updateUrl: (e.currentTarget as HTMLInputElement).value.trim() })} />
                   </label>
                   <UpdateRow ctl={ctl} />
-                  <label class="pref-row">
+                  {!onWindows && <label class="pref-row">
                     <span class="pref-text">
                       <span class="pref-label">Earlier versions to keep</span>
                       <span class="pref-hint">After an update, the version it replaced stays next to the AppImage as <code>Cave_Notes-previous-&lt;version&gt;.AppImage</code>. If an update does not start, Cave Notes offers to go back to it.</span>
@@ -1230,7 +1233,7 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
                     <select value={String(s.keepPreviousVersions)} onChange={(e) => ctl.setPreferences({ keepPreviousVersions: Number((e.currentTarget as HTMLSelectElement).value) })}>
                       {[0, 1, 2, 3].map((n) => <option key={n} value={String(n)}>{n === 0 ? 'None' : n === 1 ? 'The last one' : `The last ${n}`}</option>)}
                     </select>
-                  </label>
+                  </label>}
                   <PreviousVersions ctl={ctl} />
                 </section>
               </>
@@ -2615,6 +2618,8 @@ export function DialogHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       return <SnippetDialog ctl={ctl} d={d} />;
     case 'page-props':
       return <PagePropsDialog key={d.path} ctl={ctl} path={d.path} />;
+    case 'people':
+      return <PeopleDialog ctl={ctl} ask={d.ask} />;
     case 'page-icon':
       return <PageIconDialog ctl={ctl} path={d.path} />;
   }

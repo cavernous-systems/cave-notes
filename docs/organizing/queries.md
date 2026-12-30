@@ -124,6 +124,8 @@ group: status
 
 **Pages nothing links to** (to tidy up): `is:orphan -is:virtual`
 
+**My tasks, for whoever looks:** `assignee:$me -status:done`
+
 **What links here, newest first:** `links-to:$this sort:-mtime`
 
 **Overdue:** `due:<2026-10-11 -status:done` (use today's date; queries have no "today" word)

@@ -1,6 +1,6 @@
-import type { Annotation } from '@cave-notes/editor';
+import { type Annotation, setCommentWriter, type Thread } from '@cave-notes/editor';
 import type { CanvasView } from '@cave-notes/ui-canvas';
-import { computed, effect, signal } from '@preact/signals';
+import { computed, effect, signal, untracked } from '@preact/signals';
 import { cleanStem, safeStem } from '@cave-notes/core-tree/paths';
 import type { EditorState } from '@codemirror/state';
 import { CONFLICT_OPEN, mergeDocuments, pickBase, textChanges } from '@cave-notes/core-sync/pure';
@@ -10,11 +10,11 @@ import { SearchSession, setSort, toggleToken, type SessionState } from '@cave-no
 import { type DropPlan, type DropZone, TreeModel, type TreeAction } from '@cave-notes/ui-tree';
 import type { RowsChoice } from './views/viewRows';
 import { withoutViewSettings } from '@cave-notes/core-index/view-settings';
-import { type HeaderEntry, headerEntries, setFrontmatterValue } from '@cave-notes/service/frontmatter';
-import { STARTERS, starterMarkdown, starterPageText, type Starter, PROPERTY_TYPES, addSchemaEntry, schemaDefFor, type PropertyType, expandSaved, newPageContent, newPageDefaults, placementOf, savedViewTemplate, sortRowsBy, splitForeign, withoutSort, viewFileText, type Row } from '@cave-notes/ui-views';
+import { type HeaderEntry, headerEntries, setFrontmatterValue, typedValue } from '@cave-notes/service/frontmatter';
+import { STARTERS, starterMarkdown, starterPageText, type Starter, PROPERTY_TYPES, addSchemaEntry, schemaDefFor, type PropertyType, expandSaved, newPageContent, newPageDefaults, placementOf, savedViewTemplate, sortRowsBy, splitForeign, withoutSort, setQueryPerson, viewFileText, withPeople, type Row } from '@cave-notes/ui-views';
 import YAML from 'yaml';
 import { BUILTIN_STYLES, countWords, needsPaging, tableToCsv, tableToOds, tableToXlsx, imagesInLines, paginate, sheetPrintCss, parseDoc, renderHtml, splitSlides, withoutSlides, hasSlideBlocks, withImageAttrs, type SlideMode, type ImageAttrs, type ImageRef, type DiagramImage, cleanRules, cleanStyleSet, editorCss, namedList, parseStyleSetsYaml, renderSlidesHtml, SLIDE_PT, setSlideLayout, slideCss, themeWarnings, themesFromConfig, type PlacedSlide, type SlideTheme, type StyleSet } from '@cave-notes/core-export';
-import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, AutomationRuleHit, BacklinkInfo, ConflictMerge, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, StorePlugin, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
+import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, Person, AutomationRuleHit, BacklinkInfo, ConflictMerge, MergeClash, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, StorePlugin, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
 import type { Arrival, UninstallResult, WorkspaceTrust } from '../shared/api';
 import type { PermissionPrompt, PermissionStatus } from '../shared/api';
 import { htmlBlocks, shellBlocks } from './scripts';
@@ -90,11 +90,16 @@ export type DialogSpec =
   | { kind: 'export-styles' }
   | { kind: 'exported'; path: string }
   | { kind: 'page-icon'; path: string }
+  | { kind: 'people'; /** only the question who is writing */ ask: boolean }
   | { kind: 'page-props'; path: string }
   | { kind: 'snippet'; /** the editor it goes into, and the text it takes the place of (empty: the cursor) */ view: import('@codemirror/view').EditorView; from: number; to: number; /** the text of a new snippet, to begin with */ text: string; /** start with “New snippet” (from selected text) instead of the list */ startNew: boolean }
   | { kind: 'view-rows'; title: string; body?: string; /** a new view: ask for its name too */ name?: true; /** the data file it shows now, by its path from the top of the workspace */ current: string | null; confirm: string; submit: (name: string, rows: import('./views/viewRows').RowsChoice, /** how a new view shows them */ look: 'table' | 'gallery' | 'list') => Promise<string | null> }
   | { kind: 'sheet-pick'; book: import('./views/sheetPick').OpenBook; next: (p: import('./views/sheetPick').PickedTable) => void }
   | { kind: 'csv-import'; job: import('./views/csvImport').CsvImportJob };
+
+const PERSON_COLORS = ['#3584e4', '#33d17a', '#e5a50a', '#ff7800', '#e01b24', '#9141ac', '#986a44', '#2190a4'];
+/** A name without what has a meaning in a comment, a filter or a property (the same rule as cleanName of the service). */
+const personName = (raw: string): string => raw.replace(/[\u0000-\u001f,:<>{}[\]"|@#]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim();
 
 export type NewPageMode = 'top' | 'sibling' | 'nested';
 
@@ -217,7 +222,7 @@ function toBase64(bytes: Uint8Array): string {
 export class Controller {
   // ---- UI state
   readonly settings = signal<Settings>({
-    theme: 'dark', recent: [], found: [], unlistedWorkspaces: [], scanFolders: [], scanIgnore: [], ignoreFolders: [], scanAuto: true, noteExts: ['.md'], noteCreate: '.md', showNestedWorkspaces: true, hideBareFolders: false, nestedInNewTab: true, childrenFilter: 'all', spellcheck: true, fixCapitals: true, synonyms: true, indexAllWorkspaces: true, dictionary: [], disabledPlugins: [], pluginUpdates: false, workspaceTrust: {}, pluginNews: [], setupDone: true, mutedToasts: [], disabledAutomations: [], updateMode: 'install', updateUrl: '', updateChannel: 'stable', lastUpdateCheck: 0, keepPreviousVersions: 1, developerMode: false, customCss: true, presentScreen: 'auto', presenterWindow: false, presenterPlace: 'window', presenterDock: 'bottom', presenterScreen: 'auto', firstDayOfWeek: 0, tableWordLimit: 22, globalsEnabled: true,
+    people: [], me: '', askWho: false, theme: 'dark', recent: [], found: [], unlistedWorkspaces: [], scanFolders: [], scanIgnore: [], ignoreFolders: [], scanAuto: true, noteExts: ['.md'], noteCreate: '.md', showNestedWorkspaces: true, hideBareFolders: false, nestedInNewTab: true, childrenFilter: 'all', spellcheck: true, fixCapitals: true, synonyms: true, indexAllWorkspaces: true, dictionary: [], disabledPlugins: [], pluginUpdates: false, workspaceTrust: {}, pluginNews: [], setupDone: true, mutedToasts: [], disabledAutomations: [], updateMode: 'install', updateUrl: '', updateChannel: 'stable', lastUpdateCheck: 0, keepPreviousVersions: 1, developerMode: false, customCss: true, presentScreen: 'auto', presenterWindow: false, presenterPlace: 'window', presenterDock: 'bottom', presenterScreen: 'auto', firstDayOfWeek: 0, tableWordLimit: 22, globalsEnabled: true,
     lastWorkspace: null, showLeft: true, showRight: true, leftWidth: 280, rightWidth: 300, rightTab: 'outline', childrenDocked: false, bounds: null, maximized: false,
     autoCollapse: true, autoCollapseSeconds: 10, newPageDefault: 'nested', fontStyle: 'sans', fontSizes: { sans: null, serif: null, mono: null }, outlineOrderedLists: true, orderedListStyles: ['I.', 'A.', '1.', 'a.', 'i.', '1)', 'a)', 'i)'], bulletGlyphs: ['\u2022', '\u25E6', '\u25AA'], hierarchicalLists: true, wrapCode: false, wrapSource: true, dropAction: 'move', dropActionOtherDrive: 'same', exportStyles: [], exportStyle: 'Clean', exportFormat: 'docx', defaultAccent: null, defaultWindow: null, conflictMerge: 'ask', automationShell: false, automationJs: false, automationJsAsk: false, automationBackground: false, deviceName: '', openExternal: 'tab', tabs: [], activeTab: 0, windows: [],
   });
@@ -993,11 +998,16 @@ export class Controller {
     void this.loadFonts();
     void this.refreshIgnoredWorkspaces();
     // a .caveignore may have changed while the app was somewhere else
-    const refocus = (): void => void this.refreshIgnoredWorkspaces();
+    const refocus = (): void => {
+      void this.refreshIgnoredWorkspaces();
+      void this.refreshPeople(); // somebody may have joined on another computer
+    };
     window.addEventListener('focus', refocus);
     this.watchPointer();
     this.disposers.push(() => window.removeEventListener('focus', refocus));
     this.watchKeyboard();
+    this.watchPeople();
+    if (s.askWho && s.people.length > 1) this.openPeople(true);
 
     const on = this.deps.on;
     this.disposers.push(
@@ -1042,7 +1052,7 @@ export class Controller {
       on('page:changed', (e, root) => void this.onPageChanged(e.path, e.hash, root)),
       on('page:moved', (e, root) => void this.onPageMoved(e.from, e.to, e.hash, root)),
       on('sync:conflicts', (e, root) => void this.onConflictCopies(e.pages, root)),
-      on('sync:merged', (e, root) => this.onCopyMerged(e.path, e.conflicts, root)),
+      on('sync:merged', (e, root) => this.onCopyMerged(e.path, e.conflicts, root, e.clashes)),
       on('automation:ran', (e, root) => this.onAutomationRan(e, root)),
       on('arrivals:changed', (list, root) => this.onArrivals(list, root)),
       on('permission:ask', (q) => {
@@ -1257,6 +1267,21 @@ export class Controller {
     this.editor?.goToAnnotation(a);
   }
 
+  private annotationsChanged(): void {
+    if (this.editor) this.annotations.value = this.editor.annotations();
+  }
+  replyTo(t: Thread, text: string): void {
+    this.editor?.replyTo(t.from, text);
+    this.annotationsChanged();
+  }
+  resolveThread(t: Thread, on: boolean): void {
+    this.editor?.resolveThread(t.from, on);
+    this.annotationsChanged();
+  }
+  removeThread(t: Thread): void {
+    this.editor?.removeThread(t.from);
+    this.annotationsChanged();
+  }
   removeAnnotation(a: Annotation): void {
     this.editor?.removeAnnotationAt(a.from);
     if (this.editor) this.annotations.value = this.editor.annotations();
@@ -1840,7 +1865,7 @@ export class Controller {
   }
 
   /** Change one or more preferences (from the preferences dialog). */
-  setPreferences(patch: Partial<Pick<Settings, 'autoCollapse' | 'autoCollapseSeconds' | 'newPageDefault' | 'fontStyle' | 'fontSizes' | 'outlineOrderedLists' | 'exportStyles' | 'exportStyle' | 'exportFormat' | 'orderedListStyles' | 'bulletGlyphs' | 'hierarchicalLists' | 'wrapCode' | 'wrapSource' | 'dropAction' | 'dropActionOtherDrive' | 'defaultAccent' | 'defaultWindow' | 'openExternal' | 'showNestedWorkspaces' | 'hideBareFolders' | 'nestedInNewTab' | 'scanAuto' | 'scanFolders' | 'scanIgnore' | 'automationShell' | 'automationJs' | 'automationJsAsk' | 'automationBackground' | 'deviceName' | 'firstDayOfWeek' | 'tableWordLimit' | 'globalsEnabled' | 'spellcheck' | 'synonyms' | 'indexAllWorkspaces' | 'fixCapitals' | 'dictionary' | 'disabledPlugins' | 'pluginUpdates' | 'pluginNews' | 'mutedToasts' | 'disabledAutomations' | 'updateMode' | 'updateUrl' | 'updateChannel' | 'keepPreviousVersions' | 'developerMode' | 'customCss' | 'presentScreen' | 'presenterWindow' | 'presenterPlace' | 'presenterDock' | 'presenterScreen'>>): void {
+  setPreferences(patch: Partial<Pick<Settings, 'autoCollapse' | 'autoCollapseSeconds' | 'newPageDefault' | 'fontStyle' | 'fontSizes' | 'outlineOrderedLists' | 'exportStyles' | 'exportStyle' | 'exportFormat' | 'orderedListStyles' | 'bulletGlyphs' | 'hierarchicalLists' | 'wrapCode' | 'wrapSource' | 'dropAction' | 'dropActionOtherDrive' | 'defaultAccent' | 'defaultWindow' | 'openExternal' | 'showNestedWorkspaces' | 'hideBareFolders' | 'nestedInNewTab' | 'scanAuto' | 'scanFolders' | 'scanIgnore' | 'automationShell' | 'automationJs' | 'automationJsAsk' | 'automationBackground' | 'deviceName' | 'askWho' | 'firstDayOfWeek' | 'tableWordLimit' | 'globalsEnabled' | 'spellcheck' | 'synonyms' | 'indexAllWorkspaces' | 'fixCapitals' | 'dictionary' | 'disabledPlugins' | 'pluginUpdates' | 'pluginNews' | 'mutedToasts' | 'disabledAutomations' | 'updateMode' | 'updateUrl' | 'updateChannel' | 'keepPreviousVersions' | 'developerMode' | 'customCss' | 'presentScreen' | 'presenterWindow' | 'presenterPlace' | 'presenterDock' | 'presenterScreen'>>): void {
     const next = { ...patch };
     if (next.autoCollapseSeconds !== undefined) next.autoCollapseSeconds = Math.max(1, Math.min(3600, Math.round(Number(next.autoCollapseSeconds)) || 10));
     if (next.globalsEnabled !== undefined && next.globalsEnabled !== this.settings.value.globalsEnabled) {
@@ -3006,7 +3031,7 @@ export class Controller {
 
     void this.ws.snapshot(path, local, 'discarded').catch(() => {});
     const earlier = [this.baseText, ...(await this.ws.historyTexts(path, 12).catch(() => [] as string[]))].filter((t) => t !== local && t !== data.text);
-    const merged = mergeDocuments({ base: pickBase(earlier, local, data.text), local, remote: data.text, localTime: Date.now(), remoteTime: data.mtimeMs ?? 0 });
+    const merged = mergeDocuments({ path, base: pickBase(earlier, local, data.text), local, remote: data.text, localTime: Date.now(), remoteTime: data.mtimeMs ?? 0 });
     if (this.current.value?.path !== path || ed.text() !== local) {
       // typing went on meanwhile: again with the newer text, but not for ever
       if (depth >= 5) {
@@ -3028,7 +3053,8 @@ export class Controller {
     }
     if (merged.conflicts > 0) {
       this.toast(`Merged changes from disk. In ${merged.conflicts === 1 ? 'one place' : `${merged.conflicts} places`} both versions were edited; both are kept.`, { label: 'Show', run: () => this.showConflict() });
-    } else this.toast('Merged changes from disk into this page.');
+    } else if (merged.clashes.length > 0) this.tellClashes(path, merged.clashes);
+    else this.toast('Merged changes from disk into this page.');
     return true;
   }
 
@@ -3126,7 +3152,7 @@ export class Controller {
       const names = pages.slice(0, 3).map((p) => `“${stripExt(p).split('/').pop()}”`).join(', ');
       const pick = await this.choose({
         title: 'Sync conflict copies found',
-        body: `Syncthing kept a second version of ${names}${pages.length > 3 ? ` and ${pages.length - 3} more` : ''}, because the page was edited in two places. Merge such copies into their page automatically, and delete them? Nothing is lost: both versions go to the page history, and edits that clash are kept side by side.`,
+        body: `Your sync tool kept a second version of ${names}${pages.length > 3 ? ` and ${pages.length - 3} more` : ''}, because it was edited in two places. Merge such copies automatically, and delete them? Nothing is lost: both versions go to the page history, and edits that clash are kept side by side.`,
         options: [
           { label: 'Always merge them in', detail: 'Merge, then delete the copy. Changeable in Preferences.', value: 'auto' },
           { label: 'Leave them alone', detail: 'Never touch conflict copies. Changeable in Preferences.', value: 'never' },
@@ -3182,8 +3208,26 @@ export class Controller {
     await this.openPage(path, { focus: true, reveal: true });
   }
 
-  private onCopyMerged(path: string, conflicts: number, root: string | undefined): void {
+  /**
+   * Two people set the same property (of a page, a card of a canvas, or a row of a CSV file) to different values. The later one is
+   * kept; this says what the other was, and for a property of the page offers it.
+   */
+  private tellClashes(path: string, clashes: MergeClash[]): void {
+    const name = stripExt(path).split('/').pop();
+    const c = clashes[0]!;
+    const cut = (v: string): string => { const one = v.replace(/\s*\n\s*/g, ' ').trim(); return one === '' ? '(empty)' : one.length > 60 ? `${one.slice(0, 57)}…` : one; };
+    // a value over several lines cannot be put back with one click
+    const simple = c.what === null && !c.other.includes('\n') && !/^[-[{&*|>!]/.test(c.other);
+    const more = clashes.length > 1 ? ` ${clashes.length - 1} more like it: the other version is in the page history.` : '';
+    this.toast(
+      `“${name}” was changed in two places. For “${c.key}”${c.what !== null ? ` of “${c.what}”` : ''} the later value was kept: ${cut(c.kept)}, not ${cut(c.other)}.${more}`,
+      simple ? { label: `Use ${cut(c.other)}`, run: () => void this.setPageAttribute(path, c.key, typedValue(c.other.replace(/^(["'])(.*)\1$/, '$2'))) } : { label: 'History', run: () => { this.dialog.value = { kind: 'history', path }; } },
+    );
+  }
+
+  private onCopyMerged(path: string, conflicts: number, root: string | undefined, clashes?: MergeClash[]): void {
     if (!this.sessionOf(root)) return;
+    if (clashes?.length && conflicts === 0) return this.tellClashes(path, clashes);
     const name = stripExt(path).split('/').pop();
     this.toast(
       conflicts > 0 ? `Merged a sync conflict copy into “${name}”. Where both versions were edited, both are kept.` : `Merged a sync conflict copy into “${name}”.`,
@@ -5430,10 +5474,111 @@ export class Controller {
     return { rows: limit === undefined ? rows.slice(start) : rows.slice(start, start + limit), total, errors };
   }
 
+  private takeFacetKeys(keys: AttributeKey[]): void {
+    this.facetKeys.value = withPeople(keys, this.peopleNames.value);
+  }
+
+  // ---------------------------------------------------------------- people
+
+  /** The people of the workspace in front (`.cave-notes/people/`). */
+  readonly people = signal<Person[]>([]);
+  /** Who can be chosen for a person property: the people of the workspace, and those who write on this computer. */
+  readonly peopleNames = computed<string[]>(() => {
+    const all = [...this.people.value, ...this.settings.value.people].map((p) => p.name);
+    return all.filter((n, i) => all.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i).sort((a, b) => a.localeCompare(b));
+  });
+  personColor(name: string): string | null {
+    const same = (p: Person): boolean => p.name.toLowerCase() === name.toLowerCase();
+    return (this.people.value.find(same) ?? this.settings.value.people.find(same))?.color ?? null;
+  }
+  /** The name of the workspace in front when it can have people (not a file on its own, the settings or the help). */
+  peoplePlace(): string | null {
+    const ws = this.workspace.value;
+    return ws && !ws.docs && !ws.config && !this.activeSingle.value ? ws.name : null;
+  }
+  async refreshPeople(): Promise<void> {
+    const root = this.workspace.value?.root;
+    const list = this.peoplePlace() === null ? [] : await this.ws.listPeople().catch(() => []);
+    if (this.workspace.value?.root === root) this.people.value = list;
+  }
+  /** Somebody else changes this workspace too, so whoever writes here is put on its list without being asked again. */
+  private async joinShared(): Promise<void> {
+    const me = this.settings.value.me;
+    if (me && this.peoplePlace() !== null && this.trust() === 'others' && !this.people.value.some((p) => p.name.toLowerCase() === me.toLowerCase())) await this.joinWorkspace();
+  }
+  async joinWorkspace(): Promise<void> {
+    const me = this.settings.value.people.find((p) => p.name === this.settings.value.me);
+    if (!me || this.peoplePlace() === null) return;
+    try {
+      this.people.value = await this.ws.addPerson(me);
+    } catch (e) {
+      this.toast(`${me.name} could not be added to the workspace: ${explain(e)}`);
+    }
+  }
+  async leaveWorkspace(name: string): Promise<void> {
+    try {
+      this.people.value = await this.ws.removePerson(name);
+    } catch (e) {
+      this.toast(explain(e));
+    }
+  }
+  setMe(name: string): void {
+    this.patchSettings({ me: name });
+    void this.joinShared();
+  }
+  /** Somebody who writes on this computer. Gives an error text, or null. */
+  addProfile(raw: string): string | null {
+    const name = personName(raw);
+    if (!name) return 'Enter a name.';
+    const { people } = this.settings.value;
+    const have = people.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (!have) this.patchSettings({ people: [...people, { name, color: this.people.value.find((p) => p.name === name)?.color ?? PERSON_COLORS[people.length % PERSON_COLORS.length]! }] });
+    this.setMe(have?.name ?? name);
+    return null;
+  }
+  removeProfile(name: string): void {
+    const people = this.settings.value.people.filter((p) => p.name !== name);
+    this.patchSettings({ people, ...(this.settings.value.me === name ? { me: '' } : {}) });
+  }
+  setProfileColor(name: string, color: string): void {
+    this.patchSettings({ people: this.settings.value.people.map((p) => (p.name === name ? { ...p, color } : p)) });
+    if (this.people.value.some((p) => p.name === name)) void this.ws.addPerson({ name, color }).then((l) => { this.people.value = l; }).catch(() => undefined);
+  }
+  openPeople(ask = false): void {
+    this.dialog.value = { kind: 'people', ask };
+  }
+  private toldUnnamed = false;
+  private watchPeople(): void {
+    setCommentWriter({
+      name: () => this.settings.value.me,
+      unnamed: () => {
+        if (this.toldUnnamed) return;
+        this.toldUnnamed = true;
+        this.toast('Comments can carry your name, so that others see who wrote them.', { label: 'Add my name', run: () => this.openPeople() });
+      },
+    });
+    this.disposers.push(
+      effect(() => {
+        const me = this.settings.value.me;
+        setQueryPerson(me);
+        const root = this.workspace.value?.root;
+        if (root) void this.ws.setMe(me).catch(() => undefined);
+      }),
+      effect(() => {
+        void this.workspace.value?.root;
+        untracked(() => void this.refreshPeople().then(() => this.joinShared()));
+      }),
+      effect(() => {
+        void this.peopleNames.value;
+        untracked(() => this.takeFacetKeys(this.facetKeys.value));
+      }),
+    );
+  }
+
   async refreshFacetKeys(): Promise<void> {
     void this.refreshSavedQueries();
     try {
-      this.facetKeys.value = await this.ws.attributeKeys();
+      this.takeFacetKeys(await this.ws.attributeKeys());
     } catch {
       /* keep the old list */
     }
@@ -5442,7 +5587,7 @@ export class Controller {
   async ensureFacetKeys(): Promise<AttributeKey[]> {
     if (this.facetKeys.value.length === 0) {
       try {
-        this.facetKeys.value = await this.ws.attributeKeys();
+        this.takeFacetKeys(await this.ws.attributeKeys());
       } catch {
         /* none */
       }
@@ -5923,7 +6068,7 @@ export class Controller {
     this.searchOpen.value = true;
     this.searchFocusTick.value++;
     if (prefill !== undefined) this.setSearchQuery(prefill, true);
-    void this.ws.attributeKeys().then((k) => (this.facetKeys.value = k)).catch(() => {});
+    void this.ws.attributeKeys().then((k) => this.takeFacetKeys(k)).catch(() => {});
     void this.refreshSavedQueries();
   }
 
@@ -7538,6 +7683,7 @@ export class Controller {
 
   setOutline(items: OutlineItem[]): void {
     this.outline.value = items;
+    this.annotationsChanged();
     // (the editor reports its outline whenever a page is put on screen: a good moment to see which view it is in)
     const source = this.editorRef?.isSource ?? false;
     if (this.sourceView.value !== source) this.sourceView.value = source;

@@ -1,5 +1,5 @@
 ---
-order: 4
+order: 5
 ---
 
 # Making a release
@@ -17,7 +17,7 @@ There are two kinds of release. The version number decides which one it is:
 ./build.sh             # asks which
 ```
 
-Both build the AppImage and the APK, push the commit and its tag, and create the GitHub release with the two files and their signature. A stable release first checks that the website builds, and publishes it at the end. The script needs `gh` signed in, and everything committed.
+Both build the AppImage and the APK, push the commit and its tag, and create the GitHub release with the two files and their signature. GitHub then builds [the Windows installer](windows.md) and adds it. A stable release first checks that the website builds, and publishes it at the end. The script needs `gh` signed in, and everything committed.
 
 ## The signature
 
@@ -30,6 +30,8 @@ The app installs an update from the project's releases only when it is signed (s
 **Another key.** Add its public half to `release-keys.json` as well, and make a release that is still signed with the old key. Everyone who has that release knows both, and the next one can be signed with the new key. Someone who skipped it has to download the AppImage once by hand. (The Android app cannot change its key this way.)
 
 **A lost key** cannot be replaced: everyone would have to install both apps again by hand. Keep the copy in your password manager.
+
+The Windows installer is made afterwards on GitHub, so it is not covered by the signature. That is why the Windows version only says that there is a newer one, and never installs it by itself.
 
 What a signature does not cover is the code itself: `build.sh` signs whatever is on your computer. Look at what a `git pull` brought before you make a release of it.
 

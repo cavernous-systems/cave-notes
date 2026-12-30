@@ -572,6 +572,7 @@ export const PROPERTY_TYPES = [
   { id: 'number', label: 'Number', hint: 'Can be added up and sorted as numbers' },
   { id: 'date', label: 'Date', hint: 'Picked from a calendar; shows in calendars' },
   { id: 'select', label: 'Select', hint: 'One choice from a list you write' },
+  { id: 'person', label: 'Person', hint: 'Somebody on the team, to assign things to' },
   { id: 'checkbox', label: 'Checkbox', hint: 'Yes or no' },
   { id: 'links', label: 'Links to pages', hint: 'A list of pages, written as [[Page]]' },
   { id: 'formula', label: 'Formula', hint: 'Worked out from other properties or related pages' },
@@ -584,6 +585,7 @@ export function schemaDefFor(type: PropertyType, choices: string[] = []): Record
     case 'text': return { type: 'string' };
     case 'number': return { type: 'number' };
     case 'date': return { type: 'date' };
+    case 'person': return { type: 'person' };
     case 'checkbox': return { type: 'bool' };
     case 'links': return { type: 'list' };
     case 'select': return { type: 'enum', values: choices };

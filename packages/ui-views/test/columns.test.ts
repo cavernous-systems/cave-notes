@@ -43,7 +43,7 @@ describe('formula columns', () => {
 
 describe('typed properties', () => {
   it('offers the kinds a person thinks in, and a schema entry for each that is a property', () => {
-    expect(PROPERTY_TYPES.map((t) => t.id)).toEqual(['text', 'number', 'date', 'select', 'checkbox', 'links', 'formula']);
+    expect(PROPERTY_TYPES.map((t) => t.id)).toEqual(['text', 'number', 'date', 'select', 'person', 'checkbox', 'links', 'formula']);
     expect(schemaDefFor('date')).toEqual({ type: 'date' });
     expect(schemaDefFor('checkbox')).toEqual({ type: 'bool' });
     expect(schemaDefFor('select', ['todo', 'done'])).toEqual({ type: 'enum', values: ['todo', 'done'] });

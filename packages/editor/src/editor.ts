@@ -30,7 +30,7 @@ import { footnotes, openingFixes } from './footnotes';
 import { formatMenu, type SpellHost, type ThesaurusHost } from './formatMenu';
 import { toggleInline } from './formatting';
 import { commentAutoClose, criticAutoClose, fenceAutoClose, insertLink, insertViewBlock, listEnterKeepsSpace, pairOnlyBesideSpace, toggleWrap } from './commands';
-import { type Annotation, annotationsOf, criticMarkup, removeAnnotation } from './critic';
+import { type Annotation, annotationsOf, criticMarkup, removeAnnotation, removeThread, replyTo, resolveThread } from './critic';
 import { indentGuide } from './indentGuide';
 import { type ListConfig, listConfig, listSupport } from './lists';
 import { listPaste } from './listPaste';
@@ -1124,6 +1124,17 @@ export class NoteEditor {
   removeAnnotationAt(from: number): void {
     const a = annotationsOf(this.view.state).find((x) => x.from === from);
     if (a) removeAnnotation(this.view, a);
+  }
+
+  /** Answer the thread that starts at `from`, as the person writing (see setCommentWriter). */
+  replyTo(from: number, text: string): boolean {
+    return replyTo(this.view, from, text);
+  }
+  resolveThread(from: number, on: boolean): boolean {
+    return resolveThread(this.view, from, on);
+  }
+  removeThread(from: number): void {
+    removeThread(this.view, from);
   }
 
   outline(): OutlineItem[] {

@@ -31,7 +31,7 @@ export interface Inline {
   /** inside a CriticMarkup highlight `{==…==}`: the number of that annotation (see critic.ts) */
   hl?: number;
   /** an empty piece where a CriticMarkup comment `{>>…<<}` is anchored: its id (the `hl` of the highlight it belongs to) and text */
-  cmt?: { id: number; text: string };
+  cmt?: { id: number; text: string; author?: string; date?: string };
 }
 
 export type ListKind = 'decimal' | 'alpha' | 'ALPHA' | 'roman' | 'ROMAN';

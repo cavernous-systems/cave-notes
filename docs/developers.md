@@ -7,6 +7,7 @@ order: 9
 For building Cave Notes yourself. The source is at [github.com/cavernous-systems/cave-notes](https://github.com/cavernous-systems/cave-notes); its `README.md` has the current build steps.
 
 - [Packaging as an AppImage](developers/packaging.md): building the AppImage, its sandbox, desktop file and icon
+- [The Windows version](developers/windows.md): building the installer without a Windows computer
 - [Building the Android app](developers/android-build.md): building and signing the APK
 - [Making a release](developers/releasing.md): testing and stable releases, and fixing a stable one
 - [The website](developers/website.md): building and publishing the home page and this documentation

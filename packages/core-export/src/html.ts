@@ -191,7 +191,7 @@ export function renderHtml(blocks: Block[], style: StyleSet, opts: { title?: str
   const comments = collectComments(blocks);
   commentNos = new Map(comments.map((c) => [c.id, c.n]));
   // a PDF cannot hold comments of its own, so the comments are numbered where they are and listed at the end
-  const commentList = comments.length === 0 ? '' : `<section class="comments"><hr><h2>Comments</h2>${comments.map((c) => `<div class="comment" id="cm${c.n}"><span class="comment-n">[${c.n}]</span>${esc(c.text)}</div>`).join('')}</section>`;
+  const commentList = comments.length === 0 ? '' : `<section class="comments"><hr><h2>Comments</h2>${comments.map((c) => `<div class="comment" id="cm${c.n}"><span class="comment-n">[${c.n}]</span>${c.by ? `<b>${esc(c.by)}:</b> ` : ''}${esc(c.text)}</div>`).join('')}</section>`;
   const head = style.titleFromPage && title && !(blocks[0]?.t === 'heading' && blocks[0].level === 1) ? `<h1>${esc(title)}</h1>` : '';
   const [w] = PAGE_CM[style.page.size];
   const paper = opts.paper

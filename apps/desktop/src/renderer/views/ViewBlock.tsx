@@ -1,6 +1,6 @@
 import type { ViewBlockApi, ViewBlockHost, ViewFileEditorHost } from '@cave-notes/editor';
 import {
-  setColumnOption, sourceToPages, cardColumnsOf, schemaWithoutColumn, setViewRows, withViewSchema, BUILTIN, BUILTIN_COLUMNS, VIEW_TYPES, addViewToSource, applyFix, explainEmpty, helpForQueryNote, helpForViewError, clausesOf, duplicateViewInSource, fieldsFor, helpForData, ownQueryOf, type FieldInfo, parseViewSet, pickColumns, viewColumns, withComputed, relationAliases, removeViewFromSource, resolveQuery, shortcodeOf, toCsv, updateViewSource, viewFileConfig, viewFileWithFrontmatter, withViewFileConfig, type Row, type ViewConfig, type ViewType,
+  setColumnOption, sourceToPages, cardColumnsOf, schemaWithoutColumn, setViewRows, withPeople, withViewSchema, BUILTIN, BUILTIN_COLUMNS, VIEW_TYPES, addViewToSource, applyFix, explainEmpty, helpForQueryNote, helpForViewError, clausesOf, duplicateViewInSource, fieldsFor, helpForData, ownQueryOf, type FieldInfo, parseViewSet, pickColumns, viewColumns, withComputed, relationAliases, removeViewFromSource, resolveQuery, shortcodeOf, toCsv, updateViewSource, viewFileConfig, viewFileWithFrontmatter, withViewFileConfig, type Row, type ViewConfig, type ViewType,
 } from '@cave-notes/ui-views';
 import { type JSX, render } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -181,7 +181,7 @@ export function ViewBlock({ ctl, source, api, self, fill }: { ctl: Controller; s
   const pageKeys = ctl.facetKeys.value;
   // what the workspace (or the file) knows about properties, with the kinds this view describes itself on top
   const schema = written?.schema;
-  const keys = useMemo<AttributeKey[]>(() => withViewSchema((written?.source ? (file?.columns ?? []).map((c) => ({ key: c.name, type: c.type, pages: 0, ...(c.list ? { list: true } : {}), ...(c.values ? { values: c.values } : {}), ...(c.fixed || file?.readOnly ? { fixed: c.fixed ?? file!.readOnly! } : {}) })) : pageKeys), schema, !!written?.source), [written?.source, file, pageKeys, schema]);
+  const keys = useMemo<AttributeKey[]>(() => withPeople(withViewSchema((written?.source ? (file?.columns ?? []).map((c) => ({ key: c.name, type: c.type, pages: 0, ...(c.list ? { list: true } : {}), ...(c.values ? { values: c.values } : {}), ...(c.fixed || file?.readOnly ? { fixed: c.fixed ?? file!.readOnly! } : {}) })) : pageKeys), schema, !!written?.source), ctl.peopleNames.value), [written?.source, file, pageKeys, schema, ctl.peopleNames.value]);
   const savedMap = useMemo(() => new Map(saved.queries.map((x) => [x.name.toLowerCase(), x.query])), [saved]);
   // tables, lists and galleries come in pages; boards and calendars need everything at once
   const paged = !!config && (config.type === 'table' || config.type === 'list' || config.type === 'gallery');

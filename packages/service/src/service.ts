@@ -1,12 +1,13 @@
 import type { FSWatcher } from 'node:fs';
 import { fs, fsSync, host as machine, path, sha1 as sha1Of, utf8Bytes, utf8Text } from '@cave-notes/platform';
 import { classifyDestination, parse as parseMarkdown, splitWorkspaceTarget } from '@cave-notes/core-md';
-import { buildLookup, openIndex, resolvePageLink, setWeekStart, type Index, type Lookup } from '@cave-notes/core-index';
+import { buildLookup, openIndex, resolvePageLink, setMe, setWeekStart, type Index, type Lookup } from '@cave-notes/core-index';
 import { applyPlan, listJournal, planMove, undo } from '@cave-notes/core-links';
 import { conflictOriginal, HistoryStore, isConflictName, mergeDocuments, pickBase } from '@cave-notes/core-sync';
 import { namedStylesFromYaml, parseStyleSetsYaml } from '@cave-notes/core-export';
 import { configureNotes, defaultNoteExt, isNoteFile, noteExtOf, noteExtensions, normalizeName, fileStem, safeStem, normalizePagePath, pageFolder, pageName, parentPage, type Tree } from '@cave-notes/core-tree';
-import type { Arrival, WorkspaceTrust, PageSource,
+import { deletePerson, readPeople, writePerson } from './people';
+import type { MergeClash, Person, Arrival, WorkspaceTrust, PageSource,
   FileItem, AttributeSource, NoteTypes, ApplyResult, DeleteInfo, IndexStats, LinkInfo, LinkPlan, PageData, PageInfo, PageSuggestion, ResolvedLink,
   SearchResponse, TreeItem, WireError, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, WorkspaceState, WriteResult, BacklinkInfo, AttributeKey, AttrValue, ViewData, SavedQueries, DataSource, DataQueryOptions, DataView, DataEdit,
   RelationEditRequest, RelationEditResult, RelationPage, ReplaceChoice, ReplaceDone, ReplaceFound, ReplacePage, ReplaceRequest,
@@ -40,6 +41,8 @@ const sha1 = (data: Uint8Array | string): string => sha1Of(data);
 
 /** What a new canvas file holds: no nodes and no edges, laid out as Obsidian writes it. */
 /** What a new view file holds (kept in step with NEW_VIEW_FILE in ui-views, which the service does not depend on). */
+/** Data files whose conflict copies are merged (row by row): the others are left for the person. */
+const isMergedData = (name: string): boolean => /\.(csv|tsv)$/i.test(name);
 const NEW_VIEW_FILE = '---\nviews:\n  - type: table\n    query: under:$this\n---\n';
 
 const EMPTY_CANVAS = '{\n\t"nodes":[],\n\t"edges":[]\n}';
@@ -244,7 +247,7 @@ export class WorkspaceService implements WorkerApi {
 
   // ---------------------------------------------------------------- workspace
 
-  async openWorkspace(rootDir: string, opts: { file?: string; config?: boolean; docs?: boolean; deferIndexing?: boolean; dataDir?: string; notes?: NoteTypes; deviceName?: string; firstDay?: number; globalDir?: string; globalsEnabled?: boolean; appConfigDir?: string; safeMode?: boolean; trust?: WorkspaceTrust | null; trustedRoots?: string[]; appVersion?: string; typedFile?: string } = {}): Promise<WorkspaceInfo> {
+  async openWorkspace(rootDir: string, opts: { file?: string; config?: boolean; docs?: boolean; deferIndexing?: boolean; dataDir?: string; notes?: NoteTypes; me?: string; deviceName?: string; firstDay?: number; globalDir?: string; globalsEnabled?: boolean; appConfigDir?: string; safeMode?: boolean; trust?: WorkspaceTrust | null; trustedRoots?: string[]; appVersion?: string; typedFile?: string } = {}): Promise<WorkspaceInfo> {
     await this.closeWorkspace();
     const root = path.resolve(rootDir);
     const tOpen = performance.now();
@@ -262,6 +265,8 @@ export class WorkspaceService implements WorkerApi {
     const notes = docs ? { exts: ['.md'], create: '.md' } : config ? CONFIG_NOTES : (own ?? opts.notes ?? { exts: ['.md'], create: '.md' });
     configureNotes({ exts: docs || config ? notes.exts : withCanvas(notes.exts), defaultExt: notes.create });
     setWeekStart(opts.firstDay ?? 0);
+    this.me = opts.me ?? '';
+    setMe(this.me);
     // Everything that belongs to one computer (search index, view state, history, undo journals) lives in the app's own
     // data folder, never in the workspace, so no sync tool has to be told to leave it alone.
     const dataDir = opts.dataDir ?? path.join(machine.tmpdir(), 'cave-notes-data', sha1(root).slice(0, 16));
@@ -443,6 +448,7 @@ export class WorkspaceService implements WorkerApi {
           root: o.root,
           confine: (rel) => this.confine(rel),
           attributeKeys: () => o.index.attributeKeys() as AttributeKey[],
+          seen: (rel, text) => { if (isMergedData(rel) && text.length <= 2 * 1024 * 1024) void o.history.add(rel, text, 'disk').catch(() => {}); },
           changed: () => { if (this.ws === o) this.emit('index:updated', { path: null }); },
         }),
       };
@@ -1314,6 +1320,33 @@ export class WorkspaceService implements WorkerApi {
     o.automation?.setDeviceName(o.deviceName);
   }
 
+  private me = '';
+  async setMe(name: string): Promise<void> {
+    if (name === this.me) return;
+    this.me = name;
+    setMe(name);
+    if (this.ws) this.emit('index:updated', { path: null });
+  }
+
+  async listPeople(): Promise<Person[]> {
+    const o = this.open;
+    return o.single || o.config ? [] : readPeople(o.root);
+  }
+
+  async addPerson(person: Person): Promise<Person[]> {
+    const o = this.open;
+    if (o.single || o.config) return [];
+    await writePerson(o.root, person);
+    return readPeople(o.root);
+  }
+
+  async removePerson(name: string): Promise<Person[]> {
+    const o = this.open;
+    if (o.single || o.config) return [];
+    await deletePerson(o.root, name);
+    return readPeople(o.root);
+  }
+
   async setFirstDay(day: number): Promise<void> {
     setWeekStart(day);
     if (this.ws) this.emit('index:updated', { path: null });
@@ -1510,6 +1543,7 @@ export class WorkspaceService implements WorkerApi {
   private async mergeCopy(o: Open, copy: string): Promise<boolean> {
     const orig = conflictOriginal(copy);
     if (!orig) return false;
+    if (!isNoteFile(orig)) return this.mergeDataCopy(o, copy, orig);
     let copyText: string;
     let copyTime: number;
     try {
@@ -1537,11 +1571,13 @@ export class WorkspaceService implements WorkerApi {
       await o.history.add(orig, mainText, 'disk');
       let result = mainText;
       let conflicts = 0;
+      let clashes: MergeClash[] = [];
       if (mainText !== copyText) {
         const earlier = (await o.history.texts(orig, 16)).filter((t) => t !== mainText && t !== copyText);
-        const r = mergeDocuments({ base: pickBase(earlier, mainText, copyText), local: mainText, remote: copyText, localTime: mainTime, remoteTime: copyTime });
+        const r = mergeDocuments({ path: orig, base: pickBase(earlier, mainText, copyText), local: mainText, remote: copyText, localTime: mainTime, remoteTime: copyTime });
         result = r.text;
         conflicts = r.conflicts;
+        clashes = r.clashes;
       }
       if (result !== mainText) {
         const w = await this.writePage(orig, result, sha1(buf));
@@ -1550,7 +1586,44 @@ export class WorkspaceService implements WorkerApi {
         this.emit('page:changed', { path: orig, hash: w.hash });
       }
       await fs.rm(this.abs(copy), { force: true });
-      this.emit('sync:merged', { path: orig, conflicts });
+      this.emit('sync:merged', { path: orig, conflicts, ...(clashes.length > 0 ? { clashes } : {}) });
+      return true;
+    }
+    return false;
+  }
+
+  /** The same for a CSV or TSV file. One that is not UTF-8 is left alone: writing it would change its letters. */
+  private async mergeDataCopy(o: Open, copy: string, orig: string): Promise<boolean> {
+    if (!isMergedData(orig)) return false;
+    const read = async (rel: string): Promise<{ text: string; hash: string; time: number } | null> => {
+      try {
+        const st = await fs.stat(this.absDir(rel));
+        if (st.size > 20 * 1024 * 1024) return null;
+        const bytes = new Uint8Array(await fs.readFile(this.absDir(rel)));
+        return { text: new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes), hash: sha1(bytes), time: st.mtimeMs };
+      } catch {
+        return null;
+      }
+    };
+    await this.confine(copy);
+    await this.confine(orig);
+    const theirs = await read(copy);
+    if (!theirs) return false;
+    if (!(await fs.stat(this.absDir(orig)).catch(() => null))) {
+      await fs.rename(this.absDir(copy), this.absDir(orig));
+      this.emit('sync:merged', { path: orig, conflicts: 0 });
+      return true;
+    }
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const ours = await read(orig);
+      if (!ours) return false;
+      const earlier = (await o.history.texts(orig, 16)).filter((t) => t !== ours.text && t !== theirs.text);
+      const r = mergeDocuments({ path: orig, base: pickBase(earlier, ours.text, theirs.text), local: ours.text, remote: theirs.text, localTime: ours.time, remoteTime: theirs.time });
+      await o.history.add(orig, theirs.text, 'conflict-copy', theirs.time);
+      await o.history.add(orig, ours.text, 'disk');
+      if (r.text !== ours.text && !(await this.dataFiles.restore(orig, ours.text, r.text)).ok) continue; // changed meanwhile
+      await fs.rm(this.absDir(copy), { force: true });
+      this.emit('sync:merged', { path: orig, conflicts: 0, ...(r.clashes.length > 0 ? { clashes: r.clashes } : {}) });
       return true;
     }
     return false;
@@ -1570,7 +1643,7 @@ export class WorkspaceService implements WorkerApi {
         const rel = dir ? `${dir}/${e.name}` : e.name;
         if (!o.single && (e.isDirectory() ? await o.tree.skipDir(rel) : await o.tree.isIgnored(rel, false))) continue; // listed in a .caveignore
         if (e.isDirectory() && !o.single) await walk(rel);
-        else if (e.isFile() && isNoteFile(e.name.replace(/\.sync-conflict-[^/]*?(\.[^./]+)?$/, '$1') || e.name) && isConflictName(e.name) && (!o.single || conflictOriginal(rel) === o.single)) out.push(rel);
+        else if (e.isFile() && isConflictName(e.name) && (isNoteFile(conflictOriginal(e.name)!) || (!o.single && isMergedData(e.name))) && (!o.single || conflictOriginal(rel) === o.single)) out.push(rel);
       }
     };
     await walk('');
