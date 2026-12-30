@@ -7,8 +7,10 @@ import { conflictOriginal, HistoryStore, isConflictName, mergeDocuments, pickBas
 import { namedStylesFromYaml, parseStyleSetsYaml } from '@cave-notes/core-export';
 import { configureNotes, defaultNoteExt, isNoteFile, noteExtOf, noteExtensions, normalizeName, fileStem, safeStem, normalizePagePath, pageFolder, pageName, parentPage, type Tree } from '@cave-notes/core-tree';
 import { ChangeLog } from './changes';
+import { Inbox } from './inbox';
+import { Presence } from './presence';
 import { deletePerson, readPeople, writePerson } from './people';
-import type { MergeClash, PageChange, Person, Arrival, WorkspaceTrust, PageSource,
+import type { InboxItem, MergeClash, OpenPage, PageChange, Person, Arrival, WorkspaceTrust, PageSource,
   FileItem, AttributeSource, NoteTypes, ApplyResult, DeleteInfo, IndexStats, LinkInfo, LinkPlan, PageData, PageInfo, PageSuggestion, ResolvedLink,
   SearchResponse, TreeItem, WireError, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, WorkspaceState, WriteResult, BacklinkInfo, AttributeKey, AttrValue, ViewData, SavedQueries, DataSource, DataQueryOptions, DataView, DataEdit,
   RelationEditRequest, RelationEditResult, RelationPage, ReplaceChoice, ReplaceDone, ReplaceFound, ReplacePage, ReplaceRequest,
@@ -348,6 +350,8 @@ export class WorkspaceService implements WorkerApi {
 
     if (!lite && !single && !config) {
       this.changeLog = new ChangeLog({ root, dataDir, exists: (p) => o.index.pageHash(p) !== null, changed: () => { if (this.ws === o) this.emit('changes:updated', null); }, ...(this.options.changesMs !== undefined ? { firstMs: this.options.changesMs, everyMs: this.options.changesMs } : {}) });
+      this.presence = new Presence({ root, ...(this.options.changesMs !== undefined ? { soonestMs: this.options.changesMs } : {}) });
+      this.inboxOf = new Inbox({ root, dataDir, pages: () => o.index.pageHashes(), withComments: () => o.index.pagesHolding('{>>') });
       void this.teamChanged(o).catch((e) => log.warn(`the people of the workspace could not be read: ${(e as Error).message}`));
     }
 
@@ -1337,6 +1341,8 @@ export class WorkspaceService implements WorkerApi {
     if (this.ws) this.emit('index:updated', { path: null });
   }
 
+  private inboxOf: Inbox | null = null;
+  private presence: Presence | null = null;
   private changeLog: ChangeLog | null = null;
   private teamAgain: ReturnType<typeof setTimeout> | null = null;
   /** Whoever writes is only noted when they are on the list of the workspace. */
@@ -1346,6 +1352,8 @@ export class WorkspaceService implements WorkerApi {
     const on = (await readPeople(o.root)).some((p) => p.name.toLowerCase() === this.me.toLowerCase());
     if (this.changeLog !== cl) return;
     await cl.setWriter(on ? this.me : '');
+    await this.presence?.setWriter(on ? this.me : '', cl.computer);
+    await this.presence?.refresh();
     await cl.refresh();
   }
 
@@ -1355,6 +1363,24 @@ export class WorkspaceService implements WorkerApi {
 
   async markChangesSeen(pages: string[] | null): Promise<void> {
     await this.changeLog?.markSeen(pages);
+  }
+
+  private async peopleNames(): Promise<string[]> {
+    return this.ws ? (await readPeople(this.ws.root)).map((p) => p.name) : [];
+  }
+  async inbox(): Promise<InboxItem[]> {
+    if (!this.inboxOf || !this.me || this.open.indexingNow) return [];
+    return this.inboxOf.list(this.me, await this.peopleNames());
+  }
+  async markInboxSeen(keys: string[] | null): Promise<void> {
+    if (this.inboxOf && this.me) await this.inboxOf.markSeen(this.me, await this.peopleNames(), keys);
+  }
+
+  async openPages(): Promise<OpenPage[]> {
+    return this.presence?.list() ?? [];
+  }
+  async setOpenPage(page: string | null): Promise<void> {
+    await this.presence?.set(page);
   }
 
   async refreshChanges(): Promise<void> {
@@ -1402,6 +1428,9 @@ export class WorkspaceService implements WorkerApi {
     await o.automation?.stop(CLOSE_WAIT_MS).catch(() => undefined);
     await this.changeLog?.stop().catch(() => undefined);
     this.changeLog = null;
+    await this.presence?.stop().catch(() => undefined);
+    this.presence = null;
+    this.inboxOf = null;
     if (this.teamAgain) clearTimeout(this.teamAgain);
     this.ws = null;
     if (o.stateTimer) {

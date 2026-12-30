@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { CompletionContext } from '@codemirror/autocomplete';
+import { EditorState } from '@codemirror/state';
+import { mentionSource } from '../src/critic';
 import { annotationsOf, insertComment, NoteEditor, setCommentWriter, threadsOf, toggleComment } from '../src/index';
 
 const make = (text: string): NoteEditor => {
@@ -71,5 +74,25 @@ describe('comments with names', () => {
     ed.removeThread(2);
     expect(ed.text()).toBe('A b c');
     expect(annotationsOf(ed.state)).toEqual([]);
+  });
+});
+
+describe('@ in a comment', () => {
+  const ask = (text: string): string[] | null => {
+    const pos = text.indexOf('|');
+    const state = EditorState.create({ doc: text.replace('|', ''), extensions: [] });
+    return mentionSource(() => ['Ann Lee', 'Bo', 'Lynn Martin'])(new CompletionContext(state, pos, false))?.options.map((o) => o.label) ?? null;
+  };
+  it('offers the people, by any part of the name', () => {
+    expect(ask('a {>>@Bo, 2026-12-01: hi @|<<}')).toEqual(['Ann Lee', 'Bo', 'Lynn Martin']);
+    expect(ask('a {>>hi @mar|<<}')).toEqual(['Lynn Martin']);
+    expect(ask('{==x==}{>>@l|<<}')).toEqual(['Ann Lee', 'Lynn Martin']);
+  });
+  it('and nowhere else', () => {
+    expect(ask('mail @l|')).toBeNull();
+    expect(ask('{==@l|==}{>>x<<}')).toBeNull();
+    expect(ask('{>>me@l|<<}')).toBeNull();
+    expect(ask('{>>@Bo|, 2026-12-01: hi<<}')).toBeNull();
+    expect(ask('{>>@nobody|<<}')).toBeNull();
   });
 });

@@ -38,6 +38,8 @@ A comment directly after another one is a **reply** to it. In the Notes tab, **R
 
 If two people answer at the same time, both answers stay.
 
+Write `@` and a name to call somebody; it shows in [their inbox](../workspaces/working-together.md#call-somebody-and-the-inbox).
+
 ## Taking one away
 
 Put the cursor in a highlight or comment and press the same button again: it shows as pressed there, and pressing it takes the highlight and comment away (the text stays, a comment on its own is deleted). A comment that has replies is not taken away like this; use the bin in the Notes tab. In the sidebar and the right-click menu there are the same choices, below.

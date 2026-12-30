@@ -10,6 +10,7 @@
  * them (`threadsOf`), and the comment button of the selection menu adds one, or takes the one at the cursor away.
  */
 import { commentHead, isResolved, readComment, RESOLVED } from '@cave-notes/core-md/comments';
+import type { CompletionContext, CompletionResult } from '@codemirror/autocomplete';
 import { syntaxTree } from '@codemirror/language';
 import { type EditorState, type Extension, RangeSetBuilder, StateField, type Transaction } from '@codemirror/state';
 import type { SyntaxNode } from '@lezer/common';
@@ -101,6 +102,24 @@ export function groupThreads(list: Annotation[]): Thread[] {
 }
 
 export const threadsOf = (state: EditorState): Thread[] => groupThreads(annotationsOf(state));
+
+/** After `@` in a comment: the people who can be called. */
+export function mentionSource(names: () => string[]) {
+  return (ctx: CompletionContext): CompletionResult | null => {
+    const m = ctx.matchBefore(/@[^@\n:,{}<>]{0,40}/);
+    if (!m) return null;
+    const a = annotationAt(ctx.state, ctx.pos);
+    // in the words of a comment, and not in its first ones, which say who writes it
+    if (!a || a.comment === null || ctx.pos < a.cFrom || ctx.pos > a.cTo) return null;
+    const head = a.comment.length - readComment(a.comment).text.length;
+    if (m.from < a.cFrom + head || /[\p{L}\p{N}._-]/u.test(ctx.state.sliceDoc(Math.max(0, m.from - 1), m.from))) return null;
+    const typed = m.text.slice(1).toLowerCase();
+    const found = names().filter((n) => n.toLowerCase().startsWith(typed) || n.toLowerCase().split(' ').some((w) => w.startsWith(typed)));
+    // (a name that is there already, with a space after it, asks nothing more)
+    if (found.length === 0) return null;
+    return { from: m.from + 1, filter: false, options: found.slice(0, 12).map((label) => ({ label, type: 'text' })) };
+  };
+}
 
 /** Who is writing, for new comments; `unnamed` is told when a comment was begun and nobody said who writes. */
 let writer: { name: () => string; unnamed?: () => void } = { name: () => '' };

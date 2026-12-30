@@ -18,7 +18,7 @@ export interface WatchBatch {
   automations: boolean;
   /** a `.caveignore` file changed (what is hidden may be different now) */
   ignores: boolean;
-  /** a file of `.cave-notes/people` or `.cave-notes/changes` */
+  /** a file of `.cave-notes/people`, `changes` or `open` */
   team: boolean;
 }
 
@@ -72,7 +72,7 @@ export function watchWorkspace(root: string, onBatch: (batch: WatchBatch) => voi
   // of its own), can hold settings (schema, global attributes, queries, rules, export styles ...)
   const isSettings = (r: string): boolean => /^\.cave-notes\/([^/]+\.ya?ml|(plugins|styles)\/.+\.ya?ml)$/i.test(r);
   const isConfigPart = (r: string): boolean => /^\.cave-notes\/(plugins|styles|templates)(\/|$)/.test(r);
-  const isTeam = (r: string): boolean => /^\.cave-notes\/(people|changes)(\/[^/]+\.yaml)?$/i.test(r);
+  const isTeam = (r: string): boolean => /^\.cave-notes\/(people|changes|open)(\/[^/]+\.yaml)?$/i.test(r);
   const isIgnoreFile = (r: string): boolean => r === IGNORE_FILE || r.endsWith(`/${IGNORE_FILE}`);
   const watcher: FSWatcher = chokidar.watch(only ? [path.join(root, only), path.join(root, '.cave-notes')] : root, {
     ignoreInitial: true,

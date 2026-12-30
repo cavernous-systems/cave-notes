@@ -293,12 +293,20 @@ export class TreeModel {
     this.emit();
   }
 
+  /** A page is named by its folder when only the file in it is known (`Jobs.md` for `Jobs/`); the page may be `Jobs.view`. */
+  private known(k: string): string {
+    if (k === ROOT || this.nodes.has(k)) return k;
+    const stem = k.replace(/\.[^./]+$/, '');
+    for (const p of this.nodes.keys()) if (p.startsWith(stem) && p.replace(/\.[^./]+$/, '') === stem) return p;
+    return k;
+  }
+
   /**
    * Reload the children of the given pages (null = root) after something changed on disk.
    * Parents that were never loaded are ignored. Expanded nodes that disappeared are dropped.
    */
   async refresh(parents: Array<string | null>): Promise<void> {
-    const unique = [...new Set(parents.map((p) => this.key(p)))];
+    const unique = [...new Set(parents.map((p) => this.known(this.key(p))))];
     // A page shown without sub-pages has no list of them to read again; that it has one now is known from the list it is in itself.
     for (const k of [...unique]) {
       const node = k === ROOT ? undefined : this.nodes.get(k);

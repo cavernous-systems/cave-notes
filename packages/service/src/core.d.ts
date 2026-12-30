@@ -163,6 +163,8 @@ declare module '@cave-notes/core-index' {
     relatedFor(paths: string[]): Record<string, Record<string, Array<{ path: string; title: string }>>>;
     /** stored content hash (sha1) of a page, or null */
     pageHash(path: string): string | null;
+    pageHashes(): Array<{ path: string; hash: string }>;
+    pagesHolding(chars: string): string[];
     reloadSchema(): Promise<{ changed: boolean; warnings: string[] }>;
     setInherited(inherited: unknown): Promise<void>;
     close(): Promise<void>;

@@ -1202,6 +1202,15 @@ export async function openIndex(rootDir, options = {}) {
     return q.pageByPath.get(p)?.hash || null;
   }
 
+  /** Every page that is a file, with the hash of its text. */
+  function pageHashes() {
+    return db.prepare("SELECT path, hash FROM pages WHERE is_virtual = 0 AND hash IS NOT NULL AND hash != ''").all();
+  }
+  /** The pages whose text holds these characters exactly (no words, so without the word index: it reads all of it). */
+  function pagesHolding(chars) {
+    return db.prepare('SELECT p.path FROM pages_fts f JOIN pages p ON p.id = f.rowid WHERE instr(f.body, ?) > 0').all(chars).map((r) => r.path);
+  }
+
   // ------------------------------------------------------------------ public: schema & misc
   function setSaved(g) {
     savedQueries = g.queries;
@@ -1371,6 +1380,8 @@ export async function openIndex(rootDir, options = {}) {
     allPageRows,
     findLinkers,
     pageHash,
+    pageHashes,
+    pagesHolding,
     linkCount,
     search,
     attributeKeys,

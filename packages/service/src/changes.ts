@@ -182,6 +182,11 @@ export class ChangeLog {
     if (any) this.plan();
   }
 
+  /** The name of this computer in the names of such files ('' until they were read once). */
+  get computer(): string {
+    return this.device;
+  }
+
   /** Newest first; one line for each page and person. */
   list(): PageChange[] {
     const all = new Map<string, PageChange>();

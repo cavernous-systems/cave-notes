@@ -3,6 +3,7 @@ import { frameObserver } from '@cave-notes/editor';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AttributeSource } from '../../shared/api';
+import { AlsoHere } from './Inbox';
 import type { Controller } from '../controller';
 import { createViewHost } from '../views/ViewBlock';
 import { createCanvasHost } from '../canvas/host';
@@ -330,6 +331,7 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
       onMakeSnippet: (view) => ctl.makeSnippetFrom(view),
       savedViews: () => ctl.saved.value.queries.map((x) => ({ label: x.title ?? x.name, template: savedViewTemplate(x.name) })),
       // `[[@…` names a snippet or template block (`![[@name]]`); anything else, a page
+      people: () => ctl.peopleNames.value,
       wikilinkCompletions: async (q) => (q.startsWith('@') ? ctl.templateSuggestions(q.slice(1)) : (await ctl.suggest(q)).map((s) => ({ label: s.label, detail: stripExt(s.path) }))),
       fixCapitals: ctl.settings.value.fixCapitals,
       createLinkedPage: (name) => void ctl.createLinkedPage(name),
@@ -516,6 +518,7 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
 
       <div class={`editor-host ${showEditor ? '' : 'hidden'}`} ref={host} />
       <div class="page-indicators">
+        {showEditor && !!cur?.exists && <AlsoHere ctl={ctl} />}
         {showEditor && !!cur?.exists && !ctl.quick.value && (!narrow.value || ctl.sourceView.value) && ctl.canShowSource(cur.path) && (
           <button
             class={`corner-button source-view-button ${ctl.sourceView.value ? 'active' : ''}`}

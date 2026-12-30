@@ -83,6 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
   people: [],
   me: '',
   askWho: false,
+  showOpenPage: true,
   openExternal: 'tab',
   tabs: [],
   activeTab: 0,
@@ -311,6 +312,7 @@ export function normalizeSettings(raw: Partial<Settings>): Settings {
   v.me = cleanName(raw.me);
   if (v.me && !v.people.some((p) => p.name === v.me)) v.me = '';
   v.askWho = raw.askWho === true;
+  v.showOpenPage = raw.showOpenPage !== false;
   v.deviceName = typeof raw.deviceName === 'string' ? raw.deviceName.trim().slice(0, 40) : '';
   if (v.openExternal !== 'tab' && v.openExternal !== 'window') v.openExternal = 'tab';
   v.defaultWindow = cleanWindow(v.defaultWindow);

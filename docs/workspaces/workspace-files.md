@@ -122,7 +122,7 @@ Any section can be tagged `!global`, in whichever file it is (see [Settings shar
 
 ## Not settings
 
-`state.yaml` and files that start with a dot are ignored, and so are the files in the `templates` and `devices` folders. To keep files or whole folders out of Cave Notes altogether, see [Ignoring files, folders and workspaces: `.caveignore`](caveignore.md). Files other than YAML are never read for settings.
+`state.yaml` and files that start with a dot are ignored, and so are the files in the `templates`, `devices`, `people`, `changes` and `open` folders. To keep files or whole folders out of Cave Notes altogether, see [Ignoring files, folders and workspaces: `.caveignore`](caveignore.md). Files other than YAML are never read for settings.
 
 ## The app config folder
 

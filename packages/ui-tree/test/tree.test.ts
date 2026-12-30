@@ -142,6 +142,15 @@ describe('TreeModel', () => {
     expect(m.expanded.has('Theology.md')).toBe(true);
   });
 
+  it('refresh finds a parent that is a view file by the folder name', async () => {
+    let names = ['Paint'];
+    const m = new TreeModel({ load: async (p) => (p === null ? [{ path: 'Jobs.view', name: 'Jobs', exists: true, hasChildren: true }] : names.map((n) => ({ path: `Jobs/${n}.md`, name: n, exists: true, hasChildren: false }))) });
+    await m.init(['Jobs.view']);
+    names = ['Paint', 'Third'];
+    await m.refresh(['Jobs.md']);
+    expect(paths(m)).toEqual(['Jobs.view', 'Jobs/Paint.md', 'Jobs/Third.md']);
+  });
+
   it('refresh forgets the expansion of a node that lost its children, and of vanished subtrees', async () => {
     const f = fake(SAMPLE);
     const m = new TreeModel({ load: f.load });

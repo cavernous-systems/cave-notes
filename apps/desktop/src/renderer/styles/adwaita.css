@@ -1859,3 +1859,19 @@ img.store-icon { border-radius: 24%; }
 .change-where { margin-left: 8px; font-weight: 400; font-size: 0.88em; color: var(--dim-fg); }
 .change-by { flex: none; color: var(--dim-fg); }
 .change-open time { flex: none; min-width: 5.2em; text-align: right; color: var(--dim-fg); font-variant-numeric: tabular-nums; }
+
+/* the inbox, and who else has the page open */
+.menu-dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-color, #3584e4); pointer-events: none; }
+.menu-anchor > .icon-button { position: relative; }
+.inbox-open { align-items: flex-start; }
+.inbox-open .change-dot { margin-top: 6px; }
+.inbox-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.inbox-who time { min-width: 0; margin-left: 6px; font-size: 0.88em; }
+.inbox-text { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.unread .inbox-text { font-weight: 600; }
+.inbox-about { font-size: 0.88em; color: var(--dim-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.also-here { display: inline-flex; align-items: center; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 0.86em; white-space: nowrap; background: color-mix(in srgb, var(--dim-fg) 18%, transparent); }
+.also-here-text { max-width: 16em; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) { .also-here-text { display: none; } .also-here { padding: 6px 3px 6px 8px; } }
+.annotation-names { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 4px; }
+.annotation-names button { font: inherit; font-size: 0.88em; padding: 2px 8px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--dim-fg) 18%, transparent); color: inherit; cursor: pointer; }

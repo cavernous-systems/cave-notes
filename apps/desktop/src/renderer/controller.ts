@@ -1,4 +1,4 @@
-import { type Annotation, setCommentWriter, type Thread } from '@cave-notes/editor';
+import { type Annotation, groupThreads, setCommentWriter, type Thread } from '@cave-notes/editor';
 import type { CanvasView } from '@cave-notes/ui-canvas';
 import { computed, effect, signal, untracked } from '@preact/signals';
 import { cleanStem, safeStem } from '@cave-notes/core-tree/paths';
@@ -14,7 +14,7 @@ import { type HeaderEntry, headerEntries, setFrontmatterValue, typedValue } from
 import { STARTERS, starterMarkdown, starterPageText, type Starter, PROPERTY_TYPES, addSchemaEntry, schemaDefFor, type PropertyType, expandSaved, newPageContent, newPageDefaults, placementOf, savedViewTemplate, sortRowsBy, splitForeign, withoutSort, setQueryPerson, viewFileText, withPeople, type Row } from '@cave-notes/ui-views';
 import YAML from 'yaml';
 import { BUILTIN_STYLES, countWords, needsPaging, tableToCsv, tableToOds, tableToXlsx, imagesInLines, paginate, sheetPrintCss, parseDoc, renderHtml, splitSlides, withoutSlides, hasSlideBlocks, withImageAttrs, type SlideMode, type ImageAttrs, type ImageRef, type DiagramImage, cleanRules, cleanStyleSet, editorCss, namedList, parseStyleSetsYaml, renderSlidesHtml, SLIDE_PT, setSlideLayout, slideCss, themeWarnings, themesFromConfig, type PlacedSlide, type SlideTheme, type StyleSet } from '@cave-notes/core-export';
-import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, PageChange, Person, AutomationRuleHit, BacklinkInfo, ConflictMerge, MergeClash, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, StorePlugin, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
+import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, InboxItem, OpenPage, PageChange, Person, AutomationRuleHit, BacklinkInfo, ConflictMerge, MergeClash, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, StorePlugin, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
 import type { Arrival, UninstallResult, WorkspaceTrust } from '../shared/api';
 import type { PermissionPrompt, PermissionStatus } from '../shared/api';
 import { htmlBlocks, shellBlocks } from './scripts';
@@ -91,6 +91,7 @@ export type DialogSpec =
   | { kind: 'exported'; path: string }
   | { kind: 'page-icon'; path: string }
   | { kind: 'changes' }
+  | { kind: 'inbox' }
   | { kind: 'people'; /** only the question who is writing */ ask: boolean }
   | { kind: 'page-props'; path: string }
   | { kind: 'snippet'; /** the editor it goes into, and the text it takes the place of (empty: the cursor) */ view: import('@codemirror/view').EditorView; from: number; to: number; /** the text of a new snippet, to begin with */ text: string; /** start with “New snippet” (from selected text) instead of the list */ startNew: boolean }
@@ -223,7 +224,7 @@ function toBase64(bytes: Uint8Array): string {
 export class Controller {
   // ---- UI state
   readonly settings = signal<Settings>({
-    people: [], me: '', askWho: false, theme: 'dark', recent: [], found: [], unlistedWorkspaces: [], scanFolders: [], scanIgnore: [], ignoreFolders: [], scanAuto: true, noteExts: ['.md'], noteCreate: '.md', showNestedWorkspaces: true, hideBareFolders: false, nestedInNewTab: true, childrenFilter: 'all', spellcheck: true, fixCapitals: true, synonyms: true, indexAllWorkspaces: true, dictionary: [], disabledPlugins: [], pluginUpdates: false, workspaceTrust: {}, pluginNews: [], setupDone: true, mutedToasts: [], disabledAutomations: [], updateMode: 'install', updateUrl: '', updateChannel: 'stable', lastUpdateCheck: 0, keepPreviousVersions: 1, developerMode: false, customCss: true, presentScreen: 'auto', presenterWindow: false, presenterPlace: 'window', presenterDock: 'bottom', presenterScreen: 'auto', firstDayOfWeek: 0, tableWordLimit: 22, globalsEnabled: true,
+    people: [], me: '', askWho: false, showOpenPage: true, theme: 'dark', recent: [], found: [], unlistedWorkspaces: [], scanFolders: [], scanIgnore: [], ignoreFolders: [], scanAuto: true, noteExts: ['.md'], noteCreate: '.md', showNestedWorkspaces: true, hideBareFolders: false, nestedInNewTab: true, childrenFilter: 'all', spellcheck: true, fixCapitals: true, synonyms: true, indexAllWorkspaces: true, dictionary: [], disabledPlugins: [], pluginUpdates: false, workspaceTrust: {}, pluginNews: [], setupDone: true, mutedToasts: [], disabledAutomations: [], updateMode: 'install', updateUrl: '', updateChannel: 'stable', lastUpdateCheck: 0, keepPreviousVersions: 1, developerMode: false, customCss: true, presentScreen: 'auto', presenterWindow: false, presenterPlace: 'window', presenterDock: 'bottom', presenterScreen: 'auto', firstDayOfWeek: 0, tableWordLimit: 22, globalsEnabled: true,
     lastWorkspace: null, showLeft: true, showRight: true, leftWidth: 280, rightWidth: 300, rightTab: 'outline', childrenDocked: false, bounds: null, maximized: false,
     autoCollapse: true, autoCollapseSeconds: 10, newPageDefault: 'nested', fontStyle: 'sans', fontSizes: { sans: null, serif: null, mono: null }, outlineOrderedLists: true, orderedListStyles: ['I.', 'A.', '1.', 'a.', 'i.', '1)', 'a)', 'i)'], bulletGlyphs: ['\u2022', '\u25E6', '\u25AA'], hierarchicalLists: true, wrapCode: false, wrapSource: true, dropAction: 'move', dropActionOtherDrive: 'same', exportStyles: [], exportStyle: 'Clean', exportFormat: 'docx', defaultAccent: null, defaultWindow: null, conflictMerge: 'ask', automationShell: false, automationJs: false, automationJsAsk: false, automationBackground: false, deviceName: '', openExternal: 'tab', tabs: [], activeTab: 0, windows: [],
   });
@@ -1869,7 +1870,7 @@ export class Controller {
   }
 
   /** Change one or more preferences (from the preferences dialog). */
-  setPreferences(patch: Partial<Pick<Settings, 'autoCollapse' | 'autoCollapseSeconds' | 'newPageDefault' | 'fontStyle' | 'fontSizes' | 'outlineOrderedLists' | 'exportStyles' | 'exportStyle' | 'exportFormat' | 'orderedListStyles' | 'bulletGlyphs' | 'hierarchicalLists' | 'wrapCode' | 'wrapSource' | 'dropAction' | 'dropActionOtherDrive' | 'defaultAccent' | 'defaultWindow' | 'openExternal' | 'showNestedWorkspaces' | 'hideBareFolders' | 'nestedInNewTab' | 'scanAuto' | 'scanFolders' | 'scanIgnore' | 'automationShell' | 'automationJs' | 'automationJsAsk' | 'automationBackground' | 'deviceName' | 'askWho' | 'firstDayOfWeek' | 'tableWordLimit' | 'globalsEnabled' | 'spellcheck' | 'synonyms' | 'indexAllWorkspaces' | 'fixCapitals' | 'dictionary' | 'disabledPlugins' | 'pluginUpdates' | 'pluginNews' | 'mutedToasts' | 'disabledAutomations' | 'updateMode' | 'updateUrl' | 'updateChannel' | 'keepPreviousVersions' | 'developerMode' | 'customCss' | 'presentScreen' | 'presenterWindow' | 'presenterPlace' | 'presenterDock' | 'presenterScreen'>>): void {
+  setPreferences(patch: Partial<Pick<Settings, 'autoCollapse' | 'autoCollapseSeconds' | 'newPageDefault' | 'fontStyle' | 'fontSizes' | 'outlineOrderedLists' | 'exportStyles' | 'exportStyle' | 'exportFormat' | 'orderedListStyles' | 'bulletGlyphs' | 'hierarchicalLists' | 'wrapCode' | 'wrapSource' | 'dropAction' | 'dropActionOtherDrive' | 'defaultAccent' | 'defaultWindow' | 'openExternal' | 'showNestedWorkspaces' | 'hideBareFolders' | 'nestedInNewTab' | 'scanAuto' | 'scanFolders' | 'scanIgnore' | 'automationShell' | 'automationJs' | 'automationJsAsk' | 'automationBackground' | 'deviceName' | 'askWho' | 'showOpenPage' | 'firstDayOfWeek' | 'tableWordLimit' | 'globalsEnabled' | 'spellcheck' | 'synonyms' | 'indexAllWorkspaces' | 'fixCapitals' | 'dictionary' | 'disabledPlugins' | 'pluginUpdates' | 'pluginNews' | 'mutedToasts' | 'disabledAutomations' | 'updateMode' | 'updateUrl' | 'updateChannel' | 'keepPreviousVersions' | 'developerMode' | 'customCss' | 'presentScreen' | 'presenterWindow' | 'presenterPlace' | 'presenterDock' | 'presenterScreen'>>): void {
     const next = { ...patch };
     if (next.autoCollapseSeconds !== undefined) next.autoCollapseSeconds = Math.max(1, Math.min(3600, Math.round(Number(next.autoCollapseSeconds)) || 10));
     if (next.globalsEnabled !== undefined && next.globalsEnabled !== this.settings.value.globalsEnabled) {
@@ -3251,6 +3252,7 @@ export class Controller {
 
   private onIndexUpdated(path: string | null, root: string | undefined): void {
     const sess = this.sessionOf(root);
+    if (sess && this.active === sess) this.inboxSoon();
     if (sess && this.active !== sess) {
       // another workspace changed: views here that ask it (saved:Workspace::name) and relations that name its pages may be out of date
       if (Date.now() - this.foreignAskedAt < 10 * 60_000) {
@@ -5537,6 +5539,8 @@ export class Controller {
     if (look) await this.ws.refreshChanges().catch(() => undefined);
     const list = await this.ws.pageChanges().catch(() => []);
     if (this.workspace.value?.root === root) this.changes.value = list;
+    void this.refreshOpenPages();
+    this.inboxSoon();
   }
   async markSeen(pages: string[] | null): Promise<void> {
     await this.ws.markChangesSeen(pages).catch(() => undefined);
@@ -5547,6 +5551,91 @@ export class Controller {
     const p = this.current.value?.path;
     if (p && this.unread.value.has(p) && document.hasFocus()) void this.markSeen([p]);
   }
+  // ---- the inbox, and who else is here
+
+  /** Conversations that wait for the person writing, in the workspace in front. */
+  readonly inbox = signal<InboxItem[]>([]);
+  readonly inboxNew = computed(() => this.inbox.value.filter((i) => i.unread).length);
+  private inboxTimer: ReturnType<typeof setTimeout> | null = null;
+  /** what was known of the inbox of this person and workspace, to say only what comes in after that */
+  private inboxKnown: { of: string; keys: Set<string> } | null = null;
+  private inboxSoon(): void {
+    this.inboxTimer ??= setTimeout(() => {
+      this.inboxTimer = null;
+      void this.refreshInbox();
+    }, 1200);
+  }
+  async refreshInbox(): Promise<void> {
+    const root = this.workspace.value?.root;
+    const me = this.settings.value.me;
+    if (this.peoplePlace() === null || !me) {
+      if (this.inbox.value.length > 0) this.inbox.value = [];
+      return;
+    }
+    if (this.indexStatus.value.state !== 'ready') return; // (it is asked again when the index is ready)
+    const list = await this.ws.inbox().catch(() => null);
+    if (!list || this.workspace.value?.root !== root || this.settings.value.me !== me) return;
+    this.inbox.value = list;
+    const of = `${root}\n${me}`;
+    const came = this.inboxKnown?.of === of ? list.filter((i) => i.unread && !this.inboxKnown!.keys.has(i.key)) : [];
+    this.inboxKnown = { of, keys: new Set(list.map((i) => i.key)) };
+    const i = came[0];
+    if (came.length === 1 && i) this.toast(`${i.by ?? 'Somebody'} ${i.called ? 'mentioned you' : 'answered you'} in “${stripExt(i.page).split('/').pop()}”.`, { label: 'Open', run: () => void this.openInboxItem(i) });
+    else if (came.length > 1) this.toast(`${came.length} new comments wait for you.`, { label: 'Inbox', run: () => this.openInbox() });
+  }
+  async markInboxSeen(keys: string[] | null): Promise<void> {
+    await this.ws.markInboxSeen(keys).catch(() => undefined);
+    await this.refreshInbox();
+  }
+  openInbox(): void {
+    this.dialog.value = { kind: 'inbox' };
+  }
+  /** Open the page of a conversation, with the cursor in the comment and the conversation in the sidebar. */
+  async openInboxItem(i: InboxItem): Promise<void> {
+    if (this.dialog.value) this.closeDialog();
+    this.toasts.value = this.toasts.value.filter((t) => t.action?.label !== 'Open' || !/ (mentioned|answered) you in “/.test(t.text));
+    await this.openPage(i.page, { reveal: true });
+    void this.markInboxSeen([i.key]);
+    if (this.current.value?.path !== i.page || !this.editor) return;
+    const flat = (s: string): string => s.replace(/\s+/g, ' ').trim();
+    const c = groupThreads(this.editor.annotations()).flatMap((t) => t.comments).find((x) => x.author === i.by && x.date === i.date && flat(x.text) === i.text);
+    if (!c) return;
+    this.annotationsChanged();
+    this.setRightTab('annotations');
+    this.goToAnnotation(c.at);
+  }
+
+  private readonly openPages = signal<OpenPage[]>([]);
+  /** Who else has the page in front open now. */
+  readonly alsoHere = computed<OpenPage[]>(() => {
+    const p = this.current.value?.path;
+    return p && !this.activeSingle.value ? this.openPages.value.filter((x) => x.page === p) : [];
+  });
+  private async refreshOpenPages(): Promise<void> {
+    const root = this.workspace.value?.root;
+    const list = this.peoplePlace() === null ? [] : await this.ws.openPages().catch(() => []);
+    if (this.workspace.value?.root === root && (list.length > 0 || this.openPages.value.length > 0)) this.openPages.value = list;
+  }
+  private touchedAt = Date.now();
+  private saidOpen: { page: string | null; session: Session } | null = null;
+  /** Tell the others which page is open here, while somebody is at this window. */
+  private sayOpenPage(): void {
+    const session = this.active;
+    const quiet = Date.now() - this.touchedAt;
+    const page = session && this.peoplePlace() !== null && this.settings.value.showOpenPage && quiet < 10 * 60_000 ? (this.current.value?.path ?? null) : null;
+    // (of several windows on one workspace the one in use says it)
+    if (page !== null && !document.hasFocus() && quiet > 60_000) return;
+    const before = this.saidOpen;
+    // the workspace that was in front before: nobody is there any more
+    if (before && before.page !== null && before.session !== session) void before.session.ws.setOpenPage(null).catch(() => undefined);
+    if (!session || (page === null && (!before || before.session !== session || before.page === null))) {
+      this.saidOpen = null;
+      return;
+    }
+    this.saidOpen = { page, session };
+    void session.ws.setOpenPage(page).catch(() => undefined);
+  }
+
   openChanges(): void {
     this.dialog.value = { kind: 'changes' };
   }
@@ -5592,9 +5681,28 @@ export class Controller {
   openPeople(ask = false): void {
     this.dialog.value = { kind: 'people', ask };
   }
+  private sayTimer: ReturnType<typeof setTimeout> | null = null;
   private seeTimer: ReturnType<typeof setTimeout> | null = null;
   private toldUnnamed = false;
   private watchPeople(): void {
+    const touched = (): void => {
+      const back = Date.now() - this.touchedAt > 60_000;
+      this.touchedAt = Date.now();
+      if (back) this.sayOpenPage();
+    };
+    const signs = ['keydown', 'pointerdown', 'wheel'] as const;
+    for (const ev of signs) window.addEventListener(ev, touched, { capture: true, passive: true });
+    const minute = setInterval(() => {
+      if (this.people.value.length === 0) return;
+      this.sayOpenPage();
+      // (a phone does not watch the files)
+      if (this.caps.softKeyboard && document.visibilityState === 'visible') void this.refreshChanges(true);
+      else void this.refreshOpenPages();
+    }, 60_000);
+    this.disposers.push(() => {
+      clearInterval(minute);
+      for (const ev of signs) window.removeEventListener(ev, touched, { capture: true });
+    });
     setCommentWriter({
       name: () => this.settings.value.me,
       unnamed: () => {
@@ -5614,8 +5722,18 @@ export class Controller {
         void this.workspace.value?.root;
         untracked(() => {
           this.changes.value = [];
+          this.openPages.value = [];
+          this.inbox.value = [];
           void this.refreshPeople().then(() => this.joinShared()).then(() => this.refreshChanges());
         });
+      }),
+      // which page is open here, for the others
+      effect(() => {
+        void this.current.value?.path;
+        void this.people.value;
+        void this.settings.value.showOpenPage;
+        if (this.sayTimer) clearTimeout(this.sayTimer);
+        this.sayTimer = setTimeout(() => this.sayOpenPage(), 1500); // (not while running through the tree)
       }),
       // opening a page makes it read (once it has been on screen for a moment, not while running through the tree)
       effect(() => {

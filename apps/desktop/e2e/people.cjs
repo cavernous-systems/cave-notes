@@ -119,6 +119,45 @@ module.exports = async ({ win, app }) => {
     await waitFor(`!document.querySelector('.annotations-done')`, 'open again');
     check(!/✓/.test(await js('window.__cave.editor.text()')), 'opening again takes the mark away');
 
+    // ---- mentions: Ann is writing now, Lynn asks her something on the other computer
+    await js(`document.querySelector('[data-reply]').click()`);
+    await waitFor(`document.querySelector('.annotation-reply')`, 'the box');
+    await type('.annotation-reply', 'Ask @Ly');
+    await waitFor(`document.querySelector('[data-call="Lynn Martin"]')`, 'the name to pick');
+    await click('[data-call="Lynn Martin"]');
+    check((await js(`document.querySelector('.annotation-reply').value`)) === 'Ask @Lynn Martin ', '@ offers the people');
+    await click('[data-send]');
+    await until(() => /Ask @Lynn Martin/.test(read('Jobs/Sweep.md')), 'the mention in the file');
+    fs.writeFileSync(path.join(ws, 'Jobs', 'Third.md'), '# Third\n\nThe {==ladder==}{>>@Lynn Martin, 2026-12-30 09:00: @Ann, where is it?<<} is gone.\n');
+    await waitFor(`[...document.querySelectorAll('.toast')].some((t) => /Lynn Martin mentioned you in “Third”/.test(t.textContent))`, 'the message');
+    await waitFor(`document.querySelector('.menu-dot')`, 'the dot on the menu');
+    await click('button[aria-label="Main menu"]');
+    await waitFor(`[...document.querySelectorAll('.menu-item')].some((b) => /Inbox….*1 new/s.test(b.textContent))`, 'Inbox in the menu');
+    await js(`[...document.querySelectorAll('.menu-item')].find((b) => /Inbox/.test(b.textContent)).click()`);
+    await waitFor(`document.querySelector('.unread[data-inbox="Jobs/Third.md"]')`, 'the mention in the inbox');
+    await shot('04b-inbox');
+    await click('[data-inbox="Jobs/Third.md"] button');
+    await waitFor(`window.__cave.current.value.path === 'Jobs/Third.md' && document.querySelector('[data-reply]') && !document.querySelector('.menu-dot')`, 'the page and its conversation');
+    check((await js(`window.__cave.editor.view.state.sliceDoc(0, window.__cave.editor.view.state.selection.main.head).endsWith('{==')`)) === true, 'the inbox leads to the comment');
+    await js(`window.__cave.editor.view.dispatch({ selection: { anchor: 0 } })`);
+
+    // ---- Lynn has the page open too
+    const openDir = path.join(ws, '.cave-notes', 'open');
+    await js(`window.__cave.joinWorkspace()`);
+    fs.mkdirSync(openDir, { recursive: true });
+    fs.writeFileSync(path.join(openDir, 'lynn-martin-0123456789.yaml'), `by: Lynn Martin\npage: Jobs/Third.md\nat: ${new Date().toISOString()}\n`);
+    await waitFor(`/Lynn Martin has this open/.test(document.querySelector('.also-here')?.textContent ?? '')`, 'who is here');
+    await shot('04c-also-here');
+    await waitFor(`[...document.querySelectorAll('.tree-row, [role=treeitem]')].some((r) => /Third/.test(r.textContent))`, 'the new page in the tree, below a view file');
+    await until(() => fs.readdirSync(openDir).some((f) => /^ann-/.test(f) && /Third/.test(fs.readFileSync(path.join(openDir, f), 'utf8'))), 'the page open here, for the others');
+    check(/by: Ann[\s\S]*page: Jobs\/Third\.md/.test(read('.cave-notes/open/' + fs.readdirSync(openDir).find((f) => /^ann-/.test(f)))), 'each sees that the other has the page open');
+    await js(`window.__cave.setPreferences({ showOpenPage: false })`);
+    await until(() => !fs.readdirSync(openDir).some((f) => /^ann-/.test(f)), 'nothing more when that is turned off');
+    fs.rmSync(path.join(openDir, 'lynn-martin-0123456789.yaml'));
+    await waitFor(`!document.querySelector('.also-here')`, 'Lynn gone');
+    check(true, 'and it goes when somebody leaves, or turns it off');
+    await js(`window.__cave.setPreferences({ showOpenPage: true })`);
+
     // ---- two people change the same property
     await js(`window.__cave.setConflictMerge('auto')`);
     await sleep(900);

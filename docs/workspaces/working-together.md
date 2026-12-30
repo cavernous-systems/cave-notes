@@ -64,6 +64,22 @@ A page somebody else changed has a **dot** in their colour in the file tree, unt
 
 Comments carry the name and time, can be answered, and are marked as resolved when they are settled. See [Highlights and comments](../writing/comments.md).
 
+### Call somebody, and the inbox
+
+Write `@` and a name in a comment to call somebody: `@Ann, is this right?` The people are offered as you type.
+
+**Main menu → Inbox…** lists the conversations of this workspace that wait for you: somebody called you by name, or answered a comment of yours. A line leads to the comment. It stays in the list until you answer or the conversation is resolved, and a dot on the menu button says that there is something new. When a call arrives while Cave Notes is open, a message says so.
+
+- The inbox is read out of the comments themselves, so it is the same on each of your computers. Only what you have already looked at is remembered on each computer by itself.
+- Names in the text of a page, outside a comment, call nobody. Neither do comments in the cards of a canvas.
+- It shows the workspace in front. A file opened on its own has no inbox.
+
+## See who has the page open
+
+When somebody else on the list of the workspace has the same page open, the top right corner says so: *Ann has this open*. It is a hint to talk to each other, not a lock: both can write, and the changes are put together. If it says *Open on your other computer*, that is you.
+
+Cave Notes writes a small file for each person and computer in `.cave-notes/open/`: when you go to another page, and every two minutes while you are at work. It is taken away when you close the workspace or have not touched anything for ten minutes. How soon the others see it depends on the sync program. To keep it to yourself, turn off **Show them which page I have open now** in **People…**.
+
 ## When two people change the same file
 
 - Changes in different places are put together, down to single words. In a canvas that is done card by card, in a CSV file cell by cell.

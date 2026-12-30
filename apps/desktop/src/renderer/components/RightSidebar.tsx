@@ -88,6 +88,13 @@ function Annotations({ ctl }: { ctl: Controller }): JSX.Element {
   const threads = groupThreads(ctl.annotations.value);
   const locked = !!ctl.workspace.value?.docs;
   const go = (t: Thread): void => ctl.goToAnnotation(t.comments[0]?.at ?? ctl.annotations.value.find((a) => a.from === t.from)!);
+  /** the people whose name goes on from the `@…` at the end */
+  const calls = (s: string): string[] => {
+    const m = /(?:^|[^\p{L}\p{N}._-])@([^@\n]{0,40})$/u.exec(s);
+    if (!m) return [];
+    const typed = m[1]!.toLowerCase();
+    return ctl.peopleNames.value.filter((n) => n !== ctl.settings.value.me && n.toLowerCase().startsWith(typed)).slice(0, 6);
+  };
   const send = (t: Thread): void => {
     if (text.trim() === '') return;
     ctl.replyTo(t, text);
@@ -109,6 +116,11 @@ function Annotations({ ctl }: { ctl: Controller }): JSX.Element {
         {!locked && replying === t.from && (
           <textarea class="annotation-reply" rows={2} autoFocus placeholder="Reply, then Enter" aria-label="Reply" value={text} onInput={(e) => setText((e.currentTarget as HTMLTextAreaElement).value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(t); } else if (e.key === 'Escape') { e.stopPropagation(); setReplying(null); } }} />
+        )}
+        {!locked && replying === t.from && calls(text).length > 0 && (
+          <div class="annotation-names" role="group" aria-label="People">
+            {calls(text).map((n) => <button key={n} type="button" data-call={n} onClick={() => { setText(text.replace(/@[^@\n]*$/, `@${n} `)); document.querySelector<HTMLElement>('.annotation-reply')?.focus(); }}>@{n}</button>)}
+          </div>
         )}
         {!locked && t.comments.length > 0 && (
           <div class="annotation-actions">

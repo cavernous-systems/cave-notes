@@ -104,6 +104,7 @@ export function HeaderBar({ ctl }: { ctl: Controller }): JSX.Element {
           {!drawer && <div class="menu-anchor">
             <button class={`icon-button ${menu ? 'active' : ''}`} title="Main menu" aria-label="Main menu" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
               <Icon name="menu" />
+              {ctl.inboxNew.value > 0 && <span class="menu-dot" title="New in your inbox" aria-label="New in your inbox" />}
             </button>
             <Popover open={menu} onClose={close}>
               <MainMenuItems ctl={ctl} run={run} />
@@ -127,6 +128,7 @@ export function MainMenuItems({ ctl, run }: { ctl: Controller; run: (fn: () => v
       <MenuItem icon="folder" label="Open Folder…" shortcut="Ctrl+O" onClick={run(() => void ctl.chooseWorkspace())} />
       {ws && ctl.caps.exportDocuments && ctl.current.value?.exists && <MenuItem icon="page" label={ctl.onCanvas ? 'Export Canvas…' : 'Export Page…'} shortcut="Ctrl+Shift+E" onClick={run(() => ctl.openExport())} />}
       <div class="menu-separator" />
+      {(ctl.people.value.length > 0 || ctl.inbox.value.length > 0) && <MenuItem workspaceIcon="inbox" label="Inbox…" shortcut={ctl.inboxNew.value > 0 ? `${ctl.inboxNew.value} new` : undefined} onClick={run(() => ctl.openInbox())} />}
       {ctl.people.value.length > 0 && <MenuItem icon="history" label="Recent Changes…" shortcut={ctl.unread.value.size > 0 ? `${ctl.unread.value.size} new` : undefined} onClick={run(() => ctl.openChanges())} />}
       <MenuItem icon="rename" label={ctl.settings.value.me ? `Writing as ${ctl.settings.value.me}…` : 'People…'} onClick={run(() => ctl.openPeople())} />
       <MenuItem icon="menu" label="Preferences…" shortcut="Ctrl+," onClick={run(() => ctl.openPreferences())} />

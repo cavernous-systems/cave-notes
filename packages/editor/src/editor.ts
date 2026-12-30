@@ -30,7 +30,7 @@ import { footnotes, openingFixes } from './footnotes';
 import { formatMenu, type SpellHost, type ThesaurusHost } from './formatMenu';
 import { toggleInline } from './formatting';
 import { commentAutoClose, criticAutoClose, fenceAutoClose, insertLink, insertViewBlock, listEnterKeepsSpace, pairOnlyBesideSpace, toggleWrap } from './commands';
-import { type Annotation, annotationsOf, criticMarkup, removeAnnotation, removeThread, replyTo, resolveThread } from './critic';
+import { type Annotation, annotationsOf, criticMarkup, removeAnnotation, mentionSource, removeThread, replyTo, resolveThread } from './critic';
 import { indentGuide } from './indentGuide';
 import { type ListConfig, listConfig, listSupport } from './lists';
 import { listPaste } from './listPaste';
@@ -129,6 +129,8 @@ export interface EditorOptions {
   slashItems?: Array<{ label: string; detail: string; run: (view: EditorView) => void }>;
   /** The editor lost focus. */
   onBlur?: () => void;
+  /** who can be called with `@` in a comment */
+  people?: () => string[];
   /** Suggestions for text typed after "[[". */
   wikilinkCompletions?: (query: string) => Promise<WikilinkSuggestion[]>;
   /** The last choice of the `[[` list, for a name that no page has: the link is written as typed, and this makes the page and goes to it. */
@@ -496,6 +498,7 @@ export class NoteEditor {
         ? autocompletion({
             override: [
               ...(o.wikilinkCompletions ? [wikilinkSource(o.wikilinkCompletions, o.createLinkedPage)] : []),
+              ...(o.people ? [mentionSource(o.people)] : []),
               ...(o.slashMenu ? [slashCompletionSource()] : []),
               ...(o.schemaAttributes ? [yamlCompletionSource({ attributes: o.schemaAttributes, savedQueries: o.savedQueryNames ?? (() => []), ...(o.dataFiles ? { dataFiles: o.dataFiles } : {}) })] : []),
             ],

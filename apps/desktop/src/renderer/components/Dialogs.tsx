@@ -23,6 +23,7 @@ import { stripExt } from '../paths';
 import { SHORTCUTS } from '../../shared/shortcuts';
 import { PagePropsDialog } from './PageProps';
 import { ChangesDialog } from './Changes';
+import { InboxDialog } from './Inbox';
 import { PeopleDialog } from './People';
 import { SnippetDialog } from './Snippets';
 import { ViewRowsDialog } from '../views/viewRows';
@@ -2640,6 +2641,8 @@ export function DialogHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       return <SnippetDialog ctl={ctl} d={d} />;
     case 'page-props':
       return <PagePropsDialog key={d.path} ctl={ctl} path={d.path} />;
+    case 'inbox':
+      return <InboxDialog ctl={ctl} />;
     case 'changes':
       return <ChangesDialog ctl={ctl} />;
     case 'people':

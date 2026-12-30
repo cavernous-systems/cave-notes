@@ -457,6 +457,30 @@ export interface PageChange {
   unread: boolean;
 }
 
+/** A conversation in the comments of a page that waits for the person writing (see inbox.ts of the service). */
+export interface InboxItem {
+  key: string;
+  page: string;
+  /** who wrote the comment (null: it has no name) */
+  by: string | null;
+  date: string | null;
+  text: string;
+  /** the highlighted text the conversation is about */
+  about: string;
+  line: number;
+  /** the person was called by name (else: somebody answered them) */
+  called: boolean;
+  unread: boolean;
+}
+
+/** Somebody has a page open now, on another computer. */
+export interface OpenPage {
+  by: string;
+  page: string;
+  /** the person writing here, at another computer */
+  mine: boolean;
+}
+
 export interface AttributeKey {
   key: string;
   type: string;
@@ -634,6 +658,13 @@ export interface WorkerApi {
   pageChanges(): Promise<PageChange[]>;
   /** These pages were on screen (null: all of them); they are no longer new for the person writing. */
   markChangesSeen(pages: string[] | null): Promise<void>;
+  /** Conversations in comments that wait for the person writing, newest first. */
+  inbox(): Promise<InboxItem[]>;
+  markInboxSeen(keys: string[] | null): Promise<void>;
+  /** Who else has which page open now. */
+  openPages(): Promise<OpenPage[]>;
+  /** The page the person has in front (null: none, or nobody is there): the others see it. */
+  setOpenPage(page: string | null): Promise<void>;
   /** Look at the lists of changes again (where files are not watched). */
   refreshChanges(): Promise<void>;
   /** Index the pages of one folder that the index does not know yet (or knows in an older state), ahead of the full scan. */
@@ -991,6 +1022,8 @@ export interface Settings {
   me: string;
   /** more than one person uses this computer: ask who it is when the app starts */
   askWho: boolean;
+  /** let the people of a workspace see which page is open here */
+  showOpenPage: boolean;
   /** the open tabs of the (single) window of older versions; only read once, to migrate */
   tabs: Array<{ root: string; path: string | null }>;
   activeTab: number;
@@ -1365,7 +1398,7 @@ export const MAIN_METHODS = [
 ] as const satisfies ReadonlyArray<keyof MainApi>;
 
 export const WORKER_METHODS = [
-  'openWorkspace', 'closeWorkspace', 'setMe', 'listPeople', 'addPerson', 'removePerson', 'pageChanges', 'markChangesSeen', 'refreshChanges', 'evaluateColumn', 'prioritizePages', 'listChildren', 'listFiles', 'filePath', 'getNoteTypes', 'setNoteTypes', 'applyAppNoteTypes', 'setFirstDay', 'syncFolder', 'duplicatePage', 'pageSource', 'copyPageIn', 'pageNameTaken', 'attributeSources', 'listSnippets', 'createSnippet', 'templatesFor', 'ensureConfigFolder', 'templateText', 'resolveEmbed', 'evaluateExpression', 'saveEmbed', 'globalsPending', 'globalsOffer', 'globalsDecide', 'globalsEnable', 'createPageNumbered', 'createPages', 'getWorkspaceYaml', 'setWorkspaceYaml', 'getExportStyles', 'setExportStyles', 'rescan', 'reloadIgnore', 'refreshIndex', 'treeAnchor', 'reorderPage', 'getAppearance', 'setAppearance', 'readPage', 'writePage', 'createPage', 'promoteVirtual',
+  'openWorkspace', 'closeWorkspace', 'setMe', 'listPeople', 'addPerson', 'removePerson', 'pageChanges', 'markChangesSeen', 'refreshChanges', 'inbox', 'markInboxSeen', 'openPages', 'setOpenPage', 'evaluateColumn', 'prioritizePages', 'listChildren', 'listFiles', 'filePath', 'getNoteTypes', 'setNoteTypes', 'applyAppNoteTypes', 'setFirstDay', 'syncFolder', 'duplicatePage', 'pageSource', 'copyPageIn', 'pageNameTaken', 'attributeSources', 'listSnippets', 'createSnippet', 'templatesFor', 'ensureConfigFolder', 'templateText', 'resolveEmbed', 'evaluateExpression', 'saveEmbed', 'globalsPending', 'globalsOffer', 'globalsDecide', 'globalsEnable', 'createPageNumbered', 'createPages', 'getWorkspaceYaml', 'setWorkspaceYaml', 'getExportStyles', 'setExportStyles', 'rescan', 'reloadIgnore', 'refreshIndex', 'treeAnchor', 'reorderPage', 'getAppearance', 'setAppearance', 'readPage', 'writePage', 'createPage', 'promoteVirtual',
   'planMove', 'applyPlan', 'undoLast', 'lastMove', 'deleteInfo', 'afterDelete', 'pageInfo', 'links', 'backlinks',
   'resolveLink', 'suggestPages', 'findPagePaths', 'getInheritedExportStyles', 'search', 'replaceFind', 'replaceApply', 'attributeKeys', 'attributeValues', 'queryView', 'queryData', 'listDataFiles', 'setDataCell', 'addDataRecord', 'deleteDataRecord', 'restoreData', 'evaluateData', 'readDataText', 'savedQueries', 'saveQuery', 'setAttribute', 'setFileAttributes', 'moveFile', 'mergeTemplateInto', 'templateAttributes', 'editRelation', 'relationCandidates', 'setPageTitle', 'stats', 'getState', 'setState',
   'absolutePath', 'importFile', 'saveImage', 'saveDataFile', 'fileInPage', 'importExternal', 'setSyncOptions', 'mergeConflictCopies', 'historyList', 'historyRead', 'snapshot', 'historyTexts',
