@@ -205,7 +205,7 @@ describe('keeping the earlier version', () => {
 });
 
 describe('the daily look', () => {
-  function manager(over: { mode?: 'install' | 'notify' | 'off'; last?: number; version?: string; appImage?: string | null; fetchImpl?: (url: string) => Promise<unknown> } = {}) {
+  function manager(over: { mode?: 'install' | 'notify' | 'off'; last?: number; version?: string; appImage?: string | null; keys?: string[]; fetchImpl?: (url: string) => Promise<unknown> } = {}) {
     let clock = 10 * CHECK_EVERY_MS;
     const settings = { updateMode: over.mode ?? 'install', updateUrl: '', updateChannel: 'stable' as 'stable' | 'testing', lastUpdateCheck: over.last ?? 0, keepPreviousVersions: 1 };
     const events: string[] = [];
@@ -213,6 +213,7 @@ describe('the daily look', () => {
       version: over.version ?? '0.1.0',
       appImage: over.appImage === undefined ? null : over.appImage,
       variant: 'fuse2',
+      ...(over.keys ? { keys: over.keys } : {}),
       backupDir: path.join(os.tmpdir(), 'cn-upd-backup'),
       settings: () => settings,
       remember: (p) => Object.assign(settings, p),
@@ -265,11 +266,15 @@ describe('the daily look', () => {
     const target = path.join(dir, 'Cave_Notes-0.1.0-x86_64.AppImage');
     fs.writeFileSync(target, fakeAppImage('old'));
     const fresh = fakeAppImage('new');
-    const fetchImpl = async (url: string) => (url.includes('api.github.com') ? json(release('v0.2.0', ['Cave_Notes-0.2.0-x86_64.AppImage']))() : stream(fresh)());
+    const key = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const signed = `cave-notes release 1\nversion 0.2.0\nfile ${crypto.createHash('sha256').update(fresh).digest('hex')} ${fresh.length} Cave_Notes-0.2.0-x86_64.AppImage\n`;
+    const doc = { signed, signature: crypto.sign('sha512', Buffer.from(signed), key.privateKey).toString('base64') };
+    const keys = [key.publicKey.export({ type: 'spki', format: 'pem' }) as string];
+    const fetchImpl = async (url: string) => (url.includes('api.github.com') ? json({ ...release('v0.2.0', ['Cave_Notes-0.2.0-x86_64.AppImage', 'Cave_Notes-0.2.0.signed.json']), assets: ['Cave_Notes-0.2.0-x86_64.AppImage', 'Cave_Notes-0.2.0.signed.json'].map((n) => ({ ...asset(n), size: undefined })) })() : url.endsWith('.signed.json') ? json(doc)() : stream(fresh)());
     const notify = manager({ mode: 'notify', appImage: target, fetchImpl });
     expect((await notify.m.check(false)).phase).toBe('available');
     expect(fs.readFileSync(target).subarray(100, 103).toString()).toBe('old');
-    const auto = manager({ mode: 'install', appImage: target, fetchImpl });
+    const auto = manager({ mode: 'install', appImage: target, fetchImpl, keys });
     const st = await auto.m.check(false);
     expect(st.phase).toBe('ready');
     expect(fs.readFileSync(target).subarray(100, 103).toString()).toBe('new');

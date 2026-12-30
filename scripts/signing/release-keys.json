@@ -1,0 +1,6 @@
+{
+  "about": "The public halves of the keys a release may be signed with. The first is the key of the Android app (apps/mobile/android/cave-notes.jks). To change to another key, add the new one, release with the old one, and only then sign with the new one.",
+  "keys": [
+    "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA64RU/y/wdF2ZQcXHPTjE\nYflJdSubLq+mlfbwocMQasdTG1KNbJAQKmDbHGrjPGuHV9pGTPVFq5YTe3+OXE+g\nVusNvrMzGIvCbEvRHkR7lTj+HDOJtVLmLcMFhN28eFoUrNxF7XjFPPM55J8PJeQh\n/bxg1dse4N2bGIcm3HopqNCpKpmnPrBI8PMbjdBCFj0fA8J7XRr8dpNZTSig9VeL\nspiB8g8tYnHCLIADFi2cRXjlt9an1osZVmzvh6iAO58DNLaoqczew9kznwAclkEr\noYa5gsg+Q8bZpkFtVIIf87mhnBSignVTtFgQDno9SAaWqnMunqj2fgCeew+OPuc+\nNL8uDZ0jkqtoi4AHIp1jttQ1QYhrhVjHyfmXtgzq1SUKCV1sbCjMs6Sxb+5tH0Vl\n4M/LfAQn3BY1wN+iRwS9xgoxia7718ZzSgRPCn9UIkTKlxTJCgB0m+03IMay6YdR\nDgsZs6jSU/6y4PLqRCyhFOjC3d7S+MYRrpez0kAa5HkV3DCJrqLjpxsVP2neu7/g\ncbRER/vYY4MmfEJBZfDHG0qeAZXXc3Ycw3eeudf1zv+Se15eT1xCsGWMDMclXbza\n7RXYNqhiS+TmsNEuS9UqPtMIsWpj48pLbt0sUdgy0oet0gJNWZBHfG9T/YTx3ThF\nvEPN9ub0afp/NJi1vaZ342UCAwEAAQ==\n-----END PUBLIC KEY-----\n"
+  ]
+}

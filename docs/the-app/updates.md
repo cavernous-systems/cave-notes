@@ -35,8 +35,11 @@ The channel applies to releases on GitHub. An update address that is a JSON file
 
 ## How the file is replaced
 
-The new file is saved **next to the old one**, with a temporary name, then checked:
+First Cave Notes asks **who made it**. Each release of the project has a small file, `Cave_Notes-<version>.signed.json`, that says exactly what its files are and is signed with a key kept only on the maker's own computer. If it is missing, was signed by someone else, is for another version, or does not name this file, nothing is downloaded and the version you have stays. So someone who got into the project's account on GitHub could put a file there, but not have Cave Notes install it.
 
+The new file is then saved **next to the old one**, with a temporary name, and checked:
+
+- it must be exactly the file that was signed;
 - it must be as big as the server said it would be, and match its checksum when the source gives one (GitHub does);
 - it must really be an AppImage (not an error page);
 - it must **start**. Cave Notes runs the new file once with `--self-test`: it loads its own program parts, opens a window out of sight and starts a workspace in a throw-away folder, all without touching your settings or your notes. If that does not work within about a minute and a half, the file is thrown away, the version you have stays as it is, and the message under **Check for updates** says why;
@@ -93,11 +96,13 @@ The start script keeps its notes in `~/.local/state/cave-notes/` (or `$XDG_STATE
   A relative `url` is read from the JSON file's own address. Use the same file name pattern as the releases, or point `url` at the right kind of AppImage yourself.
 - **The address of an AppImage** whose file name has the version in it (`…/Cave_Notes-0.3.0-x86_64.AppImage`).
 
+The signature is asked for only with the project's own releases. With an address of your own, you decide whom you trust: give a `sha256` in the JSON file, and use an address only you can change.
+
 Addresses must start with `https://` (`http://` is accepted only for this computer itself, to try things out). An empty box means the project's releases.
 
 ## When it goes wrong
 
-The message under **Check for updates** says what happened: no network, a repository with no releases, a release with no AppImage of your kind, a file that did not match its checksum. After a failed look the app tries again in an hour; after a successful one, in about a day. **Help → Logs** has the details.
+The message under **Check for updates** says what happened: no network, a repository with no releases, a release with no AppImage of your kind, a release that is not signed as it should be, a file that did not match its checksum. If it says that a release is **not signed**, do not install that file by hand either: ask first on the project's page. After a failed look the app tries again in an hour; after a successful one, in about a day. **Help → Logs** has the details.
 
 To go back to the previous version by hand, close Cave Notes and start the `Cave_Notes-previous-<version>.AppImage` next to it, or copy that file over the main AppImage. (Before version 0.22 the old file was kept in the app's data folder, in `previous-appimage/`; that folder is no longer used and can be deleted.)
 
@@ -105,4 +110,4 @@ To go back to the previous version by hand, close Cave Notes and start the `Cave
 
 Android does not let an app replace itself, so the update is two taps instead of none. About once a day, and whenever you press **Check for updates** in *Help → About*, the app looks at the newest release of the project on GitHub (on the channel chosen there) for an `.apk` file. When it finds a newer version than the one you have, the About page says so and offers **Install**: that opens the download in the phone's browser, and a tap on the downloaded file installs it over the old one. Your notes, which are files in your folders, are not touched. Android may ask once to let the browser install apps; that permission is the phone's own and can be turned off again afterwards.
 
-An update only installs over the app if both were signed with the same key, so a copy built on another computer cannot update one built on yours: uninstall first (your notes stay where they are) or build both on the same computer.
+Android checks for itself who made an update: it only installs over the app if both were signed with the same key, so a copy built on another computer cannot update one built on yours: uninstall first (your notes stay where they are) or build both on the same computer.

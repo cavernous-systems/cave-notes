@@ -22,6 +22,7 @@ die() { echo "Error: $*" >&2; exit 1; }
 # After a stable release made from an earlier testing release: back to the branch, and no trace of one that was not finished
 go_back() {
   trap - EXIT
+  rm -rf "$SIGNING"
   git switch -q -f "$BRANCH" || echo "Could not go back to $BRANCH. Run: git switch -f $BRANCH" >&2
   if [ -z "${PUSHED:-}" ] && [ -n "${NEW_VERSION:-}" ] && git rev-parse -q --verify "refs/tags/v$NEW_VERSION" >/dev/null; then
     git tag -d "v$NEW_VERSION" >/dev/null
@@ -49,6 +50,13 @@ gh auth status >/dev/null 2>&1 || die "gh is not signed in. Run: gh auth login"
 if [ -z "${CAVE_KEYSTORE_B64:-}${CAVE_KEYSTORE_FILE:-}" ] && [ ! -s apps/mobile/android/keystore.properties ]; then
   die "the Android signing key is not on this computer, so the APK could not update the app on anyone's phone. See docs/developers/android-build.md."
 fi
+
+# The same key signs the release itself, or the app would not install it. A copy of what signs it is used, because a stable release
+# can be made from an earlier version that did not have it yet.
+SIGNING="$(mktemp -d)"
+trap 'rm -rf "$SIGNING"' EXIT
+cp -r scripts/signing/. "$SIGNING"
+node "$SIGNING/sign-release.mjs" check "$ROOT" || die "the release could not be signed. Nothing was changed."
 
 # 3. What it is made from, and the version: suggest the next one of this kind
 echo "Getting the list of releases from GitHub..."
@@ -157,15 +165,19 @@ cp "$APK_BUILT" "$APK_PATH"
 ARTIFACT_PATH="$ROOT/apps/desktop/release/Cave_Notes-${NEW_VERSION}-x86_64-uruntime.AppImage"
 [ -f "$ARTIFACT_PATH" ] || die "built AppImage not found at $ARTIFACT_PATH"
 
+# What the files are, signed (see scripts/signing)
+SIGNED_PATH="$ROOT/apps/desktop/release/Cave_Notes-${NEW_VERSION}.signed.json"
+node "$SIGNING/sign-release.mjs" sign "$ROOT" "$NEW_VERSION" "$SIGNED_PATH" "$ARTIFACT_PATH" "$APK_PATH" || die "the release could not be signed. Nothing was published."
+
 # 6. Push the branch and the tag to GitHub
 echo "Pushing commits and tags to GitHub..."
 if [ -n "$FROM" ]; then git push origin "refs/tags/v${NEW_VERSION}"; else git push --follow-tags -u origin HEAD; fi
 PUSHED=1
 
-# 7. Create the GitHub release with the AppImage and the APK
+# 7. Create the GitHub release with the AppImage, the APK and the signature
 echo "Creating GitHub Release v${NEW_VERSION}..."
 if [ "$CHANNEL" = testing ]; then KIND=(--prerelease --latest=false); else KIND=(--latest); fi
-gh release create "v${NEW_VERSION}" "$ARTIFACT_PATH" "$APK_PATH" \
+gh release create "v${NEW_VERSION}" "$ARTIFACT_PATH" "$APK_PATH" "$SIGNED_PATH" \
   --verify-tag "${KIND[@]}" \
   --title "${NEW_VERSION}" \
   --notes "Release v${NEW_VERSION}"

@@ -74,6 +74,7 @@ These are what the protections above do **not** cover.
   folder as a workspace, import a file it names, approve a plugin's commands (which still run in the sandbox), or answer a
   question the app asks (also who changes a workspace). It could not turn programs on, give full access, or open a system or settings folder as a workspace:
   those take your password or are refused outright.
+- **Updates of the app** from the project's releases are installed only when they are signed by its maker: see [Updating the app](updates.md#how-the-file-is-replaced).
 - **"Only me" is what you say, not something the app can check.** Someone who can write to the synced folder of such a workspace can
   change its plugins and automations without your being asked. They still cannot run a program: that asks on each computer.
 - **What you allow is allowed.** Pressing **Run scripts** on an ```` ```html ```` block, approving a command, or giving full

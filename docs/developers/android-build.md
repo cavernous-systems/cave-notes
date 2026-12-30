@@ -20,4 +20,6 @@ An APK can only be installed over (as an update of) another one if both are sign
 
 The build script says which key it is using, and warns when it has none. The first time you switch to your own key, uninstall the old app once (its notes are in your folder, not in the app; only the app's saved settings and indexes go).
 
-In a build service such as GitHub Actions the same four values are *secrets* and the build script gets them as environment variables.
+The same key also signs each release, so that the desktop app knows an update is yours: see [Making a release](releasing.md#the-signature).
+
+In a build service such as GitHub Actions the same four values are *secrets* and the build script gets them as environment variables. Think twice about it: whoever gets into the GitHub account could then make releases that the app accepts, which is what the signature is there to prevent.

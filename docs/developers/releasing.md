@@ -17,7 +17,21 @@ There are two kinds of release. The version number decides which one it is:
 ./build.sh             # asks which
 ```
 
-Both build the AppImage and the APK, push the commit and its tag, and create the GitHub release with the two files. A stable release first checks that the website builds, and publishes it at the end. The script needs `gh` signed in, and everything committed.
+Both build the AppImage and the APK, push the commit and its tag, and create the GitHub release with the two files and their signature. A stable release first checks that the website builds, and publishes it at the end. The script needs `gh` signed in, and everything committed.
+
+## The signature
+
+The app installs an update from the project's releases only when it is signed (see [Updating the app](../the-app/updates.md#how-the-file-is-replaced)). `build.sh` does this with **the signing key of the Android app**, which it needs anyway, so there is one key to keep safe and nothing more to set up: see [Building the Android app](android-build.md). The key is not on GitHub and must never be.
+
+- Before anything is changed, `build.sh` checks that the key is there and that it is the one the app knows. The public half is in `scripts/signing/release-keys.json`.
+- After the build it writes `Cave_Notes-<version>.signed.json`, with the version and the size and SHA-256 of each file, and uploads it with them.
+- An AppImage uploaded by hand is not installed by anyone's app. Neither is one changed after it was signed.
+
+**Another key.** Add its public half to `release-keys.json` as well, and make a release that is still signed with the old key. Everyone who has that release knows both, and the next one can be signed with the new key. Someone who skipped it has to download the AppImage once by hand. (The Android app cannot change its key this way.)
+
+**A lost key** cannot be replaced: everyone would have to install both apps again by hand. Keep the copy in your password manager.
+
+What a signature does not cover is the code itself: `build.sh` signs whatever is on your computer. Look at what a `git pull` brought before you make a release of it.
 
 ## From testing to stable
 

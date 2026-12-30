@@ -44,6 +44,8 @@ export interface UpdateDeps {
   remember(patch: { lastUpdateCheck: number }): void;
   fetch: Parameters<typeof findUpdate>[0]['fetch'];
   emit(state: UpdateState): void;
+  /** the keys a release of the project may be signed with (for the tests) */
+  keys?: readonly string[];
   now?(): number;
 }
 
@@ -204,6 +206,7 @@ export class UpdateManager {
         currentVersion: this.d.version,
         keep: this.placed ? 0 : this.d.settings().keepPreviousVersions,
         variant: this.d.variant,
+        ...(this.d.keys ? { keys: this.d.keys } : {}),
         ...(this.d.selfTest ? { selfTest: this.d.selfTest } : {}),
         onProgress: (done, total) => {
           if (!total) return;

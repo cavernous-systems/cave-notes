@@ -34,6 +34,7 @@ apps/mobile/android/app/src/main/res/xml/config.xml
 *.jks
 *.keystore
 keystore.properties
+*.b64
 signing.properties
 
 # editors and the system

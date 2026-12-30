@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { checkRelease, isOfficial, RELEASE_KEYS, signedName } from './release-signature';
 
 /** The repository the app looks at unless told otherwise. */
 export const DEFAULT_REPO = 'cavernous-systems/cave-notes';
@@ -36,6 +37,8 @@ export interface UpdateOffer {
   size?: number;
   /** a page about the release, when the source gives one */
   notes?: string;
+  /** A release of the project itself: it is only installed when it is signed. The address of the signed file, null when the release has none. */
+  signed?: string | null;
 }
 
 export class UpdateError extends Error {}
@@ -144,13 +147,15 @@ type Fetcher = (url: string, init?: { headers?: Record<string, string>; signal?:
 const asRecord = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 
 /** A release in GitHub's form → the offer for this build. */
-function offerFromRelease(rel: Record<string, unknown>, variant: Variant, arch: string): UpdateOffer | null {
+function offerFromRelease(rel: Record<string, unknown>, variant: Variant, arch: string, official: boolean): UpdateOffer | null {
   const tag = typeof rel.tag_name === 'string' ? rel.tag_name : typeof rel.name === 'string' ? rel.name : '';
   const v = parseVersion(tag);
   if (!v) return null;
   const asset = pickAsset(Array.isArray(rel.assets) ? (rel.assets as GhAsset[]) : [], variant, arch);
   if (!asset) throw new UpdateError(`Version ${tag.replace(/^v/i, '')} has no AppImage for this build (${variant}, ${arch}).`);
-  return { version: versionOf(tag) ?? tag.replace(/^[^\d]*/, ''), url: asset.url, name: asset.name, ...(asset.sha256 ? { sha256: asset.sha256 } : {}), ...(asset.size ? { size: asset.size } : {}), ...(typeof rel.html_url === 'string' ? { notes: rel.html_url } : {}) };
+  const version = versionOf(tag) ?? tag.replace(/^[^\d]*/, '');
+  const signed = official ? (rel.assets as GhAsset[]).find((a) => a.name === signedName(version) && typeof a.browser_download_url === 'string') : undefined;
+  return { version, ...(official ? { signed: signed ? String(signed.browser_download_url) : null } : {}), url: asset.url, name: asset.name, ...(asset.sha256 ? { sha256: asset.sha256 } : {}), ...(asset.size ? { size: asset.size } : {}), ...(typeof rel.html_url === 'string' ? { notes: rel.html_url } : {}) };
 }
 
 /**
@@ -160,6 +165,7 @@ function offerFromRelease(rel: Record<string, unknown>, variant: Variant, arch: 
 export async function findUpdate(opts: { current: string; source: string; channel?: Channel; variant: Variant; arch?: string; fetch: Fetcher; timeoutMs?: number }): Promise<UpdateOffer | null> {
   const arch = opts.arch ?? process.arch;
   const req = sourceRequest(opts.source, opts.channel);
+  const official = isOfficial(req.url);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? 20000);
   try {
@@ -167,7 +173,7 @@ export async function findUpdate(opts: { current: string; source: string; channe
       const v = parseVersion(path.basename(new URL(req.url).pathname));
       if (!v) throw new UpdateError('The file name at that address has no version in it (Cave_Notes-0.3.0-x86_64.AppImage), so there is no way to tell whether it is newer. Use a GitHub address or a small JSON file instead.');
       const version = versionOf(path.basename(new URL(req.url).pathname))!;
-      return compareVersions(version, opts.current) > 0 ? { version, url: req.url, name: path.basename(new URL(req.url).pathname) } : null;
+      return compareVersions(version, opts.current) > 0 ? { version, url: req.url, name: path.basename(new URL(req.url).pathname), ...(official ? { signed: new URL(signedName(version), req.url).href } : {}) } : null;
     }
     const res = await opts.fetch(req.url, { headers: { Accept: 'application/vnd.github+json, application/json', 'User-Agent': 'Cave-Notes-updater' }, signal: ctl.signal }).catch((e: unknown) => {
       throw new UpdateError(`Could not reach ${new URL(req.url).hostname}: ${(e as Error).name === 'AbortError' ? 'it took too long to answer' : (e as Error).message}`);
@@ -184,10 +190,10 @@ export async function findUpdate(opts: { current: string; source: string; channe
       // a list of releases: the newest one that is not a draft (nor, on the stable channel, a pre-release)
       const rels = data.map(asRecord).filter((r): r is Record<string, unknown> => !!r && r.draft !== true && (opts.channel === 'testing' || r.prerelease !== true) && !!parseVersion(String(r.tag_name ?? '')));
       rels.sort((a, b) => compareVersions(String(b.tag_name), String(a.tag_name)));
-      if (rels[0]) offer = offerFromRelease(rels[0], opts.variant, arch);
+      if (rels[0]) offer = offerFromRelease(rels[0], opts.variant, arch, official);
     } else if (rec && typeof rec.tag_name === 'string') {
-      offer = offerFromRelease(rec, opts.variant, arch);
-    } else if (rec && typeof rec.version === 'string' && typeof rec.url === 'string') {
+      offer = offerFromRelease(rec, opts.variant, arch, official);
+    } else if (!official && rec && typeof rec.version === 'string' && typeof rec.url === 'string') {
       const base = req.url;
       const url = new URL(rec.url, base).href;
       if (!/^https:/.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url)) throw new UpdateError('The file the update address names must be an https:// address.');
@@ -283,10 +289,12 @@ export interface InstallOptions {
   selfTest?: (file: string) => Promise<void>;
   onProgress?: (done: number, total: number | null) => void;
   signal?: AbortSignal;
+  /** the keys a release may be signed with (for the tests) */
+  keys?: readonly string[];
 }
 
 /**
- * Download the new AppImage next to the old one, check it (its size, checksum and kind, then that it starts: `selfTest`), keep a
+ * Download the new AppImage next to the old one, check it (that it is signed, for a release of the project; its size, checksum and kind, then that it starts: `selfTest`), keep a
  * copy of the old one in `backupDir` under a name with its version, and rename the new one over the old one. Renaming is one step the file system does whole: either the old file is there or the new one, and the
  * running program (which has the old file open) is not disturbed. Returns the path written (the same as `target`).
  */
@@ -296,6 +304,17 @@ export async function installUpdate(o: InstallOptions): Promise<string> {
     fs.accessSync(dir, fs.constants.W_OK);
   } catch {
     throw new UpdateError(`The folder ${dir} cannot be written to, so the AppImage cannot be replaced there. Move it somewhere you own, or download the new one yourself.`);
+  }
+  // who made it, before anything of it is downloaded or started
+  let must: { sha256: string; size: number } | null = null;
+  if (o.offer.signed !== undefined) {
+    const no = (why: string): UpdateError => new UpdateError(`Version ${o.offer.version} was not installed: ${why}. The version you have stays as it is.`);
+    if (o.offer.signed === null) throw no('it is not signed');
+    const res = await o.fetch(o.offer.signed, { headers: { 'User-Agent': 'Cave-Notes-updater', Accept: 'application/octet-stream' }, ...(o.signal ? { signal: o.signal } : {}) });
+    if (!res.ok) throw no(`its signature could not be downloaded (${res.status})`);
+    const said = checkRelease(await res.json().catch(() => null), { version: o.offer.version, name: o.offer.name }, o.keys ?? RELEASE_KEYS);
+    if ('error' in said) throw no(said.error);
+    must = said;
   }
   const part = path.join(dir, `.${path.basename(o.target)}.update-${process.pid}.part`);
   try {
@@ -310,10 +329,12 @@ export async function installUpdate(o: InstallOptions): Promise<string> {
       done += chunk.length;
       o.onProgress?.(done, total);
     });
-    await pipeline(source, fs.createWriteStream(part, { mode: 0o755 }));
+    // (not a program yet: it can be started only once it is known to be the right file)
+    await pipeline(source, fs.createWriteStream(part, { mode: 0o600 }));
     if (total && done !== total) throw new UpdateError('The download stopped before the end of the file.');
     if (done < 1_000_000) throw new UpdateError('The downloaded file is too small to be the app.');
     const digest = hash.digest('hex');
+    if (must && (digest !== must.sha256 || done !== must.size)) throw new UpdateError('The downloaded file is not the one that was signed, so it was thrown away.');
     if (o.offer.sha256 && digest !== o.offer.sha256) throw new UpdateError('The downloaded file does not match its checksum, so it was thrown away.');
     const fd = fs.openSync(part, 'r');
     const head = Buffer.alloc(16);
