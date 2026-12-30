@@ -71,7 +71,7 @@ export function PageMenuHost({ ctl }: { ctl: Controller }): JSX.Element | null {
         <MenuItem icon="copy" label="Copy to…" onClick={run(() => ctl.openTransfer(ps, 'copy'))} />
         <div class="menu-separator" />
         <MenuItem icon="page" label="Clear Selection" onClick={run(() => { ctl.multi.value = []; })} />
-        <MenuItem icon="trash" label="Move to Trash…" destructive onClick={run(() => void ctl.deletePages(ps))} />
+        <MenuItem icon="trash" label={ctl.caps.softKeyboard ? 'Delete…' : 'Move to Trash…'} destructive onClick={run(() => void ctl.deletePages(ps))} />
       </FloatingMenu>
     );
   }
@@ -102,7 +102,7 @@ export function PageMenuHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       {ctl.caps.systemFileActions && <MenuItem icon="folder" label="Reveal in File Explorer" onClick={on((p) => void ctl.revealPage(p))} />}
       <MenuItem icon="cave" label="Make Workspace…" onClick={on((p) => void ctl.promotePage(p))} />
       <div class="menu-separator" />
-      <MenuItem icon="trash" label="Move to Trash" shortcut="Del" destructive onClick={on((p) => void ctl.deletePage(p))} />
+      <MenuItem icon="trash" label={ctl.caps.softKeyboard ? 'Delete' : 'Move to Trash'} shortcut="Del" destructive onClick={on((p) => void ctl.deletePage(p))} />
     </FloatingMenu>
   );
 }

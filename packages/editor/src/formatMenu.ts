@@ -109,6 +109,12 @@ const HEADINGS: Variant[] = [
   { block: 'h4', sample: 'H4', label: 'Heading 4' },
 ];
 
+/** Names that are too long to stand under a button of the touch toolbar. */
+const SHORT_NAMES: Record<string, string> = {
+  Strikethrough: 'Strike', 'Insert footnote': 'Footnote', 'Heading level': 'Heading',
+  'Bulleted list': 'Bullets', 'Numbered list': 'Numbers', 'Task list': 'Checklist', 'Outdent list item': 'Outdent', 'Indent list item': 'Indent',
+  'Insert database view': 'Database', 'Insert table': 'Table', 'Select all text': 'All text', 'Select all as text': 'All text', 'Select all as HTML': 'As HTML',
+};
 const QUOTE: Tool = { label: 'Quote', icon: 'quote', block: 'quote' };
 const CODEBLOCK: Tool = { label: 'Code block', icon: 'codeblock', block: 'codeblock' };
 const TASKS: Tool = { label: 'Task list', icon: 'tasks', block: 'task' };
@@ -532,6 +538,15 @@ export function showFormatMenu(view: EditorView, x: number, y: number, spelling?
       panel.setAttribute('role', 'group');
       panel.setAttribute('aria-label', label);
       panel.style.display = 'none';
+      // there is no pointer to rest on a button for its name: the name is under it
+      for (const b of content.querySelectorAll<HTMLElement>('.cm-format-btn:not(.cm-format-caret)')) {
+        const full = b.getAttribute('aria-label') ?? '';
+        const cap = document.createElement('span');
+        cap.className = 'cm-dock-label';
+        cap.setAttribute('aria-hidden', 'true');
+        cap.textContent = SHORT_NAMES[full] ?? full;
+        b.append(cap);
+      }
       panel.appendChild(content);
       menu.appendChild(panel);
       btn.addEventListener('click', () => {

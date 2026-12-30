@@ -15,7 +15,7 @@ import { MAX_ZOOM, MIN_ZOOM } from '@cave-notes/ui-canvas';
 import { stripExt } from '../paths';
 import { PagePropsButton } from './PageProps';
 import { ALL_ICON_NAMES, Icon, WorkspaceIcon } from './icons';
-import { narrow } from '../layout';
+import { addAside, narrow } from '../layout';
 import { PagesPane } from './MobileDrawer';
 import { AddButton } from './PhoneMenu';
 
@@ -411,9 +411,14 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
       const inset = pane && bar ? Math.max(0, pane.getBoundingClientRect().bottom - bar.getBoundingClientRect().top) : 0;
       ed.setBottomInset(inset);
     };
+    let lastTop = 0;
     const onScrollAll = (): void => {
       measure();
       onScroll();
+      const top = scroller.scrollTop;
+      if (top < 40 || top < lastTop - 6) addAside.value = false;
+      else if (top > lastTop + 6) addAside.value = true;
+      if (Math.abs(top - lastTop) > 6 || top < 40) lastTop = top;
       const down = scroller.scrollTop > Math.max(300, scroller.clientHeight * 0.6);
       if (ctl.scrolledDown.value !== down) ctl.scrolledDown.value = down;
     };
@@ -550,7 +555,7 @@ export function EditorPane({ ctl }: { ctl: Controller }): JSX.Element {
 
       {((cur && !ctl.activeSingle.value) || (ctl.presenter.value && ctl.presenterDock() === 'bottom')) && <ChildrenBar ctl={ctl} />}
 
-      {narrow.value && cur && !ctl.quick.value && !ctl.settings.value.showLeft && <AddButton ctl={ctl} />}
+      {narrow.value && cur && !ctl.quick.value && !ctl.settings.value.showLeft && <AddButton ctl={ctl} aside />}
 
       {!cur && !switching && narrow.value && ctl.workspace.value && !ctl.activeSingle.value && !ctl.quick.value && <PagesPane ctl={ctl} rootKey={ctl.workspace.value.root} />}
       {!cur && !switching && !(narrow.value && ctl.workspace.value && !ctl.activeSingle.value) && (

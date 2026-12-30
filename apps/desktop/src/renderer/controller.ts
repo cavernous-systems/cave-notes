@@ -3335,6 +3335,12 @@ export class Controller {
       this.navTimer = null;
     }
     const cur = this.current.value;
+    // On a phone a page is opened to be read (only a new one is written in at once): with the cursor in it the keyboard would
+    // come up over half of it, and a tap on a link in it would go into the link's text instead of following it.
+    if (this.caps.softKeyboard && opts.cursor !== 'end') {
+      if (opts.focus) opts = { ...opts, focus: false };
+      if (cur && cur.path !== path && this.editor?.hasFocus()) (document.activeElement as HTMLElement | null)?.blur();
+    }
     if (cur?.path === path && !opts.force) {
       if (opts.fragment) this.editor?.scrollToHeading(opts.fragment);
       if (opts.focus) this.editor?.focus();
@@ -6081,7 +6087,7 @@ export class Controller {
     // narrow: the search is in the drawer, so put the drawer away to show the page that was chosen
     if (narrow.value && this.settings.value.showLeft) this.toggleLeft();
     await this.openPage(hit.path, { focus });
-    if (focus) this.editor?.focus();
+    if (focus && !this.caps.softKeyboard) this.editor?.focus();
   }
 
   facetValues(key: string, query: string = this.searchQuery.value): Promise<Array<{ value: string; type: string; count: number }>> {
@@ -6303,7 +6309,7 @@ export class Controller {
     if (parent) await this.tree.expand(parent);
   }
 
-  async newPageIn(target: string | null): Promise<void> {
+  async newPageIn(target: string | null, typed = ''): Promise<void> {
     if (this.refuseInDocs()) return;
     if (!this.workspace.value) return;
     const where = target ? stripExt(target).split('/').pop() : this.workspace.value.name;
@@ -6337,7 +6343,7 @@ export class Controller {
       ...(spots ? { where: spots } : {}),
       body: spots && spots.options.length > 1 ? undefined : target ? `It will be created inside “${where}”.` : 'It will be created at the top level.',
       label: 'Name',
-      value: '',
+      value: typed,
       confirm: 'Create',
       submit: async (name, choice) => {
         if (!name.trim()) return 'Enter a name.';

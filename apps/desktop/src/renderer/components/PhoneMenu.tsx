@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Controller } from '../controller';
-import { type DrawerPane, drawerPane } from '../layout';
+import { addAside, type DrawerPane, drawerPane } from '../layout';
 import { Icon } from './icons';
 import { MenuItem, Popover } from './Overlays';
 import { PluginsMenu } from './PluginsMenu';
@@ -47,11 +47,13 @@ export function PhoneButtons({ ctl }: { ctl: Controller }): JSX.Element {
   const page = cur?.exists ? cur.path : null;
   const close = (): void => { setOpen(null); ctl.pluginsMenu.value = null; };
   const run = (fn: () => void) => (): void => { close(); fn(); };
-  const listOpen = s.showLeft && drawerPane.value === 'pages';
+  const drawerOpen = s.showLeft && !!cur && drawerPane.value === 'pages';
+  const listOpen = drawerOpen && !ctl.searchOpen.value;
+  const searching = ctl.searchOpen.value && (drawerOpen || !cur);
   return (
     <>
       {(!config || docs) && (
-        <button class="icon-button" title="Search" aria-label="Search" onClick={() => { if (cur) openDrawer(ctl, 'pages'); ctl.openSearch(); }}>
+        <button class={`icon-button ${searching ? 'active' : ''}`} title="Search" aria-label="Search" aria-pressed={searching} onClick={() => { if (cur) openDrawer(ctl, 'pages'); ctl.openSearch(); }}>
           <Icon name="search" />
         </button>
       )}
@@ -62,7 +64,7 @@ export function PhoneButtons({ ctl }: { ctl: Controller }): JSX.Element {
           aria-label="All pages"
           aria-pressed={listOpen}
           onClick={() => {
-            if (listOpen && !ctl.searchOpen.value) return ctl.toggleLeft();
+            if (listOpen) return ctl.toggleLeft();
             ctl.showFiles();
             openDrawer(ctl, 'pages');
           }}
@@ -125,10 +127,10 @@ export function PhoneButtons({ ctl }: { ctl: Controller }): JSX.Element {
 }
 
 /** The round button over the page (and over the page list): a new page, from anywhere, in one tap. */
-export function AddButton({ ctl }: { ctl: Controller }): JSX.Element | null {
+export function AddButton({ ctl, aside = false }: { ctl: Controller; /** it slides away while the page is scrolled down */ aside?: boolean }): JSX.Element | null {
   if (!ctl.workspace.value || ctl.activeDocs.value || ctl.activeSingle.value || ctl.typingMode()) return null;
   return (
-    <button class="phone-add" title="New page" aria-label="New page" onClick={() => void ctl.newPage()}>
+    <button class={`phone-add ${aside && addAside.value ? 'aside' : ''}`} title="New page" aria-label="New page" onClick={() => void ctl.newPage()}>
       <Icon name="plus" size={24} />
     </button>
   );

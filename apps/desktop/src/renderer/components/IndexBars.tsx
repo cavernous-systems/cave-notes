@@ -15,7 +15,8 @@ const weight = (b: IndexBar): number => Math.max(1, b.index.pages + (b.index.fil
  */
 export function IndexBars({ ctl }: { ctl: Controller }): JSX.Element | null {
   const [picked, setPicked] = useState<string | null>(null);
-  const bars = ctl.indexBars();
+  // a phone shows a bar only while there is something to wait for: a full bar there reads as something still going on
+  const bars = ctl.caps.softKeyboard ? ctl.indexBars().filter((b) => b.index.state === 'indexing') : ctl.indexBars();
   if (bars.length === 0) return null;
   const biggest = Math.max(...bars.map(weight));
   const shown = bars.find((b) => b.root === picked) ?? null;

@@ -76,6 +76,7 @@ export const noteTheme = EditorView.theme({
   '.cm-quote': { borderLeft: '3px solid var(--accent-bg)', paddingLeft: '14px', color: 'var(--dim-fg)' },
   '.cm-bullet': { color: 'var(--dim-fg)', display: 'inline-block', width: '1.4em', textIndent: '0', textAlign: 'left', paddingLeft: '0.2em', boxSizing: 'border-box' },
   '.cm-task-checkbox': { margin: '0 0.5em 0 0', width: '1em', height: '1em', flex: 'none', verticalAlign: 'middle', accentColor: 'var(--accent-bg)', cursor: 'pointer' },
+  '@media (pointer: coarse)': { '.cm-task-checkbox': { width: '1.25em', height: '1.25em' } },
   '.cm-task-done': { color: 'var(--dim-fg)' },
 
   // long lines in code blocks and plain-text documents scroll sideways unless wrapping is on (class cm-wrapcode)
@@ -331,6 +332,10 @@ export const formatMenuCss = `
 .cm-format-dock .cm-format-btn { min-width: 44px; height: 42px; flex: none; }
 .cm-format-dock .cm-format-caret { min-width: 28px; width: 28px; }
 .cm-format-dock .cm-glyph { font-size: 18px; }
+.cm-dock-panel .cm-format-btn:not(.cm-format-caret):not(.cm-format-sub-item) { flex-direction: column; gap: 3px; min-width: 62px; height: 50px; }
+.cm-dock-panel .cm-dock-label { font-size: 11px; line-height: 1; opacity: .85; font-weight: 400; white-space: nowrap; }
+.cm-dock-panel .cm-format-caret { height: 50px; }
+.cm-dock-panel .cm-format-heading > svg { display: none; }
 .cm-format-dock .cm-format-sub-item { min-height: 44px; }
 .cm-format-btn[aria-disabled="true"] { opacity: 0.35; cursor: default; }
 .cm-spell-suggestion { font-weight: 600; }

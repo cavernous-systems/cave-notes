@@ -62,7 +62,9 @@ export function fillQueryLinks(el: HTMLElement, items: QueryLinkItem[], template
     a.title = it.workspace ? `${style.button ? 'Open' : 'Ctrl+Click to open'} (in the workspace ${it.workspace})` : style.button ? 'Open' : 'Ctrl+Click to open';
     a.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
-      if (!style.button && !(e.ctrlKey || e.metaKey)) return;
+      const editor = a.closest('.cm-editor');
+      const reading = !!editor && !editor.classList.contains('cm-focused') && !!globalThis.matchMedia?.('(pointer: coarse)').matches; // (a tap: see the editor's mousedown)
+      if (!style.button && !reading && !(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       e.stopPropagation();
       open?.(it.path, e, it.workspace);

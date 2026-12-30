@@ -640,10 +640,23 @@ async function detach(rootArg: string, windowId: number): Promise<void> {
   rootById.delete(a.id);
   const w = workers.get(root);
   workers.delete(root);
-  if (w) {
-    await w.call('closeWorkspace', []).catch(() => {});
-    w.kill();
+  if (w) await stopWorker(w);
+}
+
+/** Workers that are closing their workspace (their windows are gone already): quitting waits for these too. */
+const stopping = new Map<WorkerClient, Promise<void>>();
+
+/** Close a worker's workspace, which lets a rule that is halfway finish (for a few seconds at most, see closeWorkspace), then stop it. */
+function stopWorker(w: WorkerClient): Promise<void> {
+  let p = stopping.get(w);
+  if (!p) {
+    p = w.call('closeWorkspace', []).then(() => undefined, () => undefined).then(() => {
+      w.kill();
+      stopping.delete(w);
+    });
+    stopping.set(w, p);
   }
+  return p;
 }
 
 /** The worker of an open workspace, started on first use. */
@@ -2557,6 +2570,7 @@ for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) {
   });
 }
 
+let workersClosed = false;
 app.on('before-quit', (e?: Electron.Event) => {
   if (PRESENT_FILE) return;
   currentShow?.stop();
@@ -2575,7 +2589,16 @@ app.on('before-quit', (e?: Electron.Event) => {
   }
   quitting = true;
   settings?.flush();
-  for (const w of workers.values()) w.kill();
+  // The workspaces are closed before the app ends, those of the windows that just closed included, so that a rule that is
+  // halfway can finish. With nothing running this takes no time worth noticing; a process that is stuck is not waited for long.
+  if (!workersClosed && workers.size + stopping.size > 0 && e) {
+    e.preventDefault();
+    workersClosed = true;
+    for (const w of workers.values()) void stopWorker(w);
+    void Promise.race([Promise.all(stopping.values()), new Promise((r) => setTimeout(r, 5000))]).then(() => app.quit());
+    return;
+  }
+  for (const w of [...workers.values(), ...stopping.keys()]) w.kill();
 });
 app.on('window-all-closed', () => {
   if (PRESENT_FILE) return; // the presentation process quits when its show ends

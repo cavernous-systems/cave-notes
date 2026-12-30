@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error plain .mjs build file, no types
 import { workerExternal } from '../build-config.mjs';
 
 const packagesDir = path.resolve(__dirname, '../../../packages');

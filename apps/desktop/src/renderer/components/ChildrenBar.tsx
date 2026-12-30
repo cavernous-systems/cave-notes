@@ -46,7 +46,7 @@ export function ChildrenBar({ ctl }: { ctl: Controller }): JSX.Element | null {
       <button role="tab" aria-selected={showPresenter} class={showPresenter ? 'on' : ''} onClick={() => (ctl.presenterTab.value = true)}>Presenter</button>
       {hasPages && (
         <button role="tab" aria-selected={!showPresenter} class={!showPresenter ? 'on' : ''} onClick={() => (ctl.presenterTab.value = false)}>
-          {filter === 'all' ? 'Files' : 'Sub-pages'} <span class="count">{kids.length + files.length}</span>
+          {ctl.caps.softKeyboard ? 'Pages inside' : filter === 'all' ? 'Files' : 'Sub-pages'} <span class="count">{kids.length + files.length}</span>
         </button>
       )}
     </span>
@@ -89,7 +89,7 @@ export function ChildrenBar({ ctl }: { ctl: Controller }): JSX.Element | null {
       <div class="children-head">
         {tabs ?? (
           <span class="children-label">
-            {filter === 'all' ? 'Files' : 'Sub-pages'} <span class="count">{kids.length + files.length}</span>
+            {ctl.caps.softKeyboard ? 'Pages inside' : filter === 'all' ? 'Files' : 'Sub-pages'} <span class="count">{kids.length + files.length}</span>
           </span>
         )}
         {hasFiles && (

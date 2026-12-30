@@ -1295,8 +1295,8 @@ function PreferencesDialog({ ctl, first, page }: { ctl: Controller; first: 'app'
   return (
     <Modal title="Preferences" onClose={() => ctl.closeDialog()} wide fixed>
       <div class="segmented pref-tabs" role="tablist" aria-label="Preferences">
-        <button role="tab" class={tab === 'app' ? 'on' : ''} aria-selected={tab === 'app'} onClick={() => setTab('app')}>App Preferences</button>
-        <button role="tab" class={tab === 'workspace' ? 'on' : ''} aria-selected={tab === 'workspace'} disabled={!ws} title={ws ? `Preferences of “${ws.name}”` : 'Open a workspace first'} onClick={() => setTab('workspace')}>Workspace Preferences</button>
+        <button role="tab" class={tab === 'app' ? 'on' : ''} aria-selected={tab === 'app'} onClick={() => setTab('app')}>{ctl.caps.softKeyboard ? 'App' : 'App Preferences'}</button>
+        <button role="tab" class={tab === 'workspace' ? 'on' : ''} aria-selected={tab === 'workspace'} disabled={!ws} title={ws ? `Preferences of “${ws.name}”` : 'Open a workspace first'} onClick={() => setTab('workspace')}>{ctl.caps.softKeyboard ? 'This workspace' : 'Workspace Preferences'}</button>
       </div>
       {tab === 'workspace' && ws ? <WorkspacePrefs ctl={ctl} root={ws.root} appTypes={{ types, create }} {...(first === 'workspace' && page ? { initial: page } : {})} /> : <PrefsLayout key="app" initial={page} pages={[...appPages.filter((p) => p.id !== 'presentations' || ctl.caps.windows), ...pluginPages(ctl, 'app')]} />}
       <div class="dialog-actions">

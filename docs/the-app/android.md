@@ -14,9 +14,11 @@ The Android app is the same notes app on a phone: your notes are the same Markdo
 
 ## The screen
 
-The bar at the top has, from the left: **Back** (when there is a page to go back to), the name of the page, **Search**, **All pages** and **More** (⋮). The round **+** button makes a new page: type its name and pick **where** it goes, at the top level or inside the open page or one of the pages it is in. A new installation starts with the top level; **Preferences → Pages and files** changes the default.
+The bar at the top has, from the left: **Back** (when there is a page to go back to), the name of the page, **Search**, **All pages** and **More** (⋮). The round **+** button makes a new page (it slides away while you read down a page and comes back when you scroll up): type its name and pick **where** it goes, at the top level or inside the open page or one of the pages it is in. A new installation starts with the top level; **Preferences → Pages and files** changes the default.
 
 With no page open, the list of pages fills the screen.
+
+**Search** shows the pages you changed last until you type something; tap one to open it. If nothing is found, one tap makes a page with the name you looked for.
 
 **More** (⋮) holds what is needed less often:
 
@@ -49,7 +51,7 @@ When you are editing, a toolbar is docked above the keyboard. It is **one row**,
 | **Insert** | table and database view |
 | **Select** | select all, as text or as HTML |
 
-Choosing something closes its panel. The toolbar stays where it is while you select text; it is not taken away and put back.
+The name of each tool is under it. Choosing something closes its panel. The toolbar stays where it is while you select text; it is not taken away and put back.
 
 ## Typing and reading: two modes
 
@@ -57,6 +59,8 @@ The page is always in one of two modes, never in between (the toolbar never cove
 
 - **Typing**: the editor has the focus and the keyboard is up. The toolbar is shown and the sub-page bar is out of the way.
 - **Reading**: the keyboard is down and the editor does not have the focus. The sub-page bar is shown and the toolbar is not.
+
+**Tapping a link** depends on the mode. While you are reading, a tap follows the link; **Back** returns. While you are typing, a tap puts the cursor in the link so that you can change it. So to change a link, tap the text beside it first. A page that opens is always there to be read; only a new page opens with the keyboard.
 
 When you put the keyboard away (the back gesture, or the keyboard's own button), the editor lets go of the focus, so you are reading again. This is done only when the app has **seen the keyboard go down**. With a hardware keyboard Android usually shows no on-screen keyboard at all; nothing then goes down, so the editor keeps the focus for as long as you type, and tapping outside the text leaves the typing mode. While the keyboard is up for something other than the editor (the search box, a dialog) the sub-page bar stays out of the way too.
 
@@ -70,7 +74,7 @@ Until the background look at what changed has finished, the workspace works as a
 
 - **Works at once:** the page tree (from the index saved last time), opening, typing in and saving any page, formatting, tables, export, and opening a page from a link or a tab. The pages open in tabs are brought up to date first, so what is on screen is right.
 - **Works, with a note:** search and database views use the saved index. They say that the index is still being brought up to date, because a page changed by your sync tool may be missing or out of date.
-- **Waits, and is grayed out or says so:** moving and renaming pages and folders, changing many pages at once (the selection bar of a view, replace in all pages), and automation buttons. These rewrite other pages from what the index knows, so they must not use an out-of-date one. They turn on by themselves when the index is up to date, and the progress bar at the bottom of the page shows how far it is.
+- **Waits, and is grayed out or says so:** moving and renaming pages and folders, changing many pages at once (the selection bar of a view, replace in all pages), and automation buttons. These rewrite other pages from what the index knows, so they must not use an out-of-date one. They turn on by themselves when the index is up to date, and the progress bar at the bottom of the page list shows how far it is, and goes away when it is done.
 - **A page that is not found**, because it was moved or renamed while the app was closed, is not given up on: the app says so, and when the index is up to date it looks for the page by name and opens it where it is now.
 
 ## Workspaces and tabs
@@ -108,4 +112,4 @@ HTML in a page is drawn as on the desktop. An ```` ```html ```` block is drawn w
 
 ## Checkboxes and properties
 
-A checkbox stays a checkbox while you write on its line. Tapping the properties at the top of a page shows them as fields, with a tick box for a yes or no; **Edit as Text** in that window goes to the text itself.
+A checkbox stays a checkbox while you write on its line, and a tap just beside it counts too. Tapping the properties at the top of a page shows them as fields, with a tick box for a yes or no; **Edit as Text** in that window goes to the text itself.

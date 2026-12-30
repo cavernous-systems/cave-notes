@@ -276,3 +276,46 @@ suite('tasks and properties on a touch screen', () => {
     expect(ed.view.contentDOM.querySelector('.cm-properties-wrap')).not.toBeNull();
   });
 });
+
+suite('links on a touch screen', () => {
+  const setup = (touch: boolean) => {
+    const open = vi.fn();
+    const ed = make('See [[Garden]] now.\n\nLast‸', { ...(touch ? { touch: { onProperties: () => undefined } } : {}), onOpenLink: open });
+    ed.view.posAtCoords = (() => 7) as never; // (nothing is laid out here: say that the press is on the link)
+    const press = (): void => void ed.view.contentDOM.querySelector('.cm-wikilink')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    return { open, ed, press };
+  };
+
+  it('a tap follows a link while reading', () => {
+    const { open, press } = setup(true);
+    press();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open.mock.calls[0]![0]).toMatchObject({ target: 'Garden' });
+  });
+
+  it('a tap goes into the link while typing', () => {
+    const { open, ed, press } = setup(true);
+    ed.view.focus();
+    press();
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('with a mouse a plain click never follows it', () => {
+    const { open, press } = setup(false);
+    press();
+    expect(open).not.toHaveBeenCalled();
+  });
+});
+
+suite('the panels of the touch toolbar', () => {
+  it('have a name under every tool', () => {
+    vi.useFakeTimers();
+    const ed = make('first line\nsecond line\nthird line');
+    ed.view.focus();
+    pointer(ed, 'touch');
+    ed.view.dispatch({ selection: { anchor: 0, head: 5 } });
+    vi.advanceTimersByTime(400);
+    const labels = [...document.querySelectorAll('.cm-dock-panel .cm-dock-label')].map((l) => l.textContent);
+    expect(labels).toEqual(expect.arrayContaining(['Bold', 'Heading', 'Checklist', 'Table', 'Database', 'All text']));
+  });
+});

@@ -171,7 +171,7 @@ export interface EditorOptions {
   savedViews?: () => Array<{ label: string; template: string }>;
   /** “Make a snippet…” in the right-click menu when text is selected: the app asks for its name and keeps it. */
   onMakeSnippet?: (view: EditorView) => void;
-  /** A touch screen: checkboxes stay drawn on the line being edited, and a tap on the properties card calls `onProperties`. */
+  /** A touch screen: checkboxes stay drawn on the line being edited, a tap on the properties card calls `onProperties`, and a tap on a link follows it while reading. */
   touch?: { onProperties: () => void };
   /** Hierarchical list styles (see ListConfig); can be changed later with setListOptions. */
   lists?: Partial<ListConfig>;
@@ -578,7 +578,22 @@ export class NoteEditor {
               return true;
             }
           }
-          if (e.button !== 0 || !(e.ctrlKey || e.metaKey)) return false;
+          // a touch screen has no Ctrl: while reading (no cursor in the text) a tap on a link follows it; while typing it puts the cursor there
+          const el = e.target as HTMLElement | null;
+          const tapped = !!o.touch && e.button === 0 && !view.hasFocus && !!el?.closest?.('.cm-link, .cm-wikilink');
+          if (o.touch && e.button === 0 && !el?.closest?.('.cm-task-checkbox, .cm-link, .cm-wikilink')) {
+            // a finger is wider than a checkbox: just beside it counts too
+            const near = [...view.contentDOM.querySelectorAll<HTMLElement>('.cm-task-checkbox')].find((b) => {
+              const r = b.getBoundingClientRect();
+              return e.clientX >= r.left - 20 && e.clientX <= r.right + 6 && e.clientY >= r.top - 5 && e.clientY <= r.bottom + 5;
+            });
+            if (near) {
+              e.preventDefault();
+              near.click();
+              return true;
+            }
+          }
+          if (e.button !== 0 || !(e.ctrlKey || e.metaKey || tapped)) return false;
           const pos = view.posAtCoords({ x: e.clientX, y: e.clientY });
           if (pos === null) return false;
           const link = linkAt(view.state, pos);

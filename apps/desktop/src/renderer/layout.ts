@@ -42,4 +42,6 @@ export function sidebarFit(width: number, wantLeft: boolean, wantRight: boolean,
 export type DrawerPane = 'pages' | 'outline' | 'links' | 'preview' | 'find';
 /** Whether menus name their keys (Ctrl+N, F2): not on a phone, which has none. */
 export const keyHints = signal(true);
+/** The round button for a new page is out of the way: the page is being read further down (it comes back when it is scrolled up). */
+export const addAside = signal(false);
 export const drawerPane = signal<DrawerPane>('pages');

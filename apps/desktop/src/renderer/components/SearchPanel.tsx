@@ -160,6 +160,28 @@ function ReplaceBox({ ctl }: { ctl: Controller }): JSX.Element {
   );
 }
 
+/** Before anything is typed, a phone shows what was changed last: most often that is what is looked for. */
+function RecentPages({ ctl }: { ctl: Controller }): JSX.Element {
+  const [pages, setPages] = useState<Array<{ path: string; title: string }> | null>(null);
+  useEffect(() => {
+    let on = true;
+    void ctl.ws.search('sort:-mtime', { limit: 12 }).then((r) => { if (on) setPages(r.results.filter((p) => !p.isVirtual)); }, () => { if (on) setPages([]); });
+    return () => { on = false; };
+  }, [ctl.indexTick.value]);
+  return (
+    <div class="recent-pages">
+      {pages && pages.length > 0 && <h4>Recently changed</h4>}
+      {pages?.map((p) => (
+        <button key={p.path} class="menu-item" onClick={() => { if (ctl.settings.value.showLeft && ctl.current.value) ctl.toggleLeft(); void ctl.openPage(p.path, { reveal: true }); }}>
+          <Icon name="page" size={16} />
+          <span class="recent-name">{p.title}</span>
+          <span class="recent-where">{breadcrumb(p.path).join(' › ')}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function SearchPanel({ ctl }: { ctl: Controller }): JSX.Element {
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -198,6 +220,8 @@ export function SearchPanel({ ctl }: { ctl: Controller }): JSX.Element {
     }
   };
 
+  // words only, no filters: what was looked for can become a page
+  const plain = ctl.caps.softKeyboard && !ctl.activeDocs.value && cs.length === 0 && !/[:"]/.test(query) && query.trim().length <= 80;
   const shown = st.results.length;
   const total = st.total ?? shown;
 
@@ -270,7 +294,7 @@ export function SearchPanel({ ctl }: { ctl: Controller }): JSX.Element {
       {st.errors.length > 0 && <p class="search-note warn">{st.errors.join(' ')}</p>}
       {st.failure && <p class="search-note warn">Search failed: {st.failure}</p>}
 
-      <ul class="results" role="listbox" aria-label="Search results" ref={list} hidden={ctl.replaceState.value.on}>
+      <ul class="results" role="listbox" aria-label="Search results" ref={list} hidden={ctl.replaceState.value.on || shown === 0}>
         {st.results.map((r, i) => {
           const crumbs = breadcrumb(r.path);
           const parts = segments(r.snippet);
@@ -294,7 +318,8 @@ export function SearchPanel({ ctl }: { ctl: Controller }): JSX.Element {
         })}
       </ul>
 
-      {!query.trim() && !ctl.replaceState.value.on && (
+      {!query.trim() && !ctl.replaceState.value.on && ctl.caps.softKeyboard && <RecentPages ctl={ctl} />}
+      {!query.trim() && !ctl.replaceState.value.on && !ctl.caps.softKeyboard && (
         <div class="search-help">
           <p>Type to search titles and text. Narrow with filters:</p>
           <div class="facet-chips">
@@ -313,7 +338,12 @@ export function SearchPanel({ ctl }: { ctl: Controller }): JSX.Element {
           {ctl.caps.systemFileActions && <MenuItem icon="folder" label="Reveal in File Explorer" onClick={() => { const p = menu.path; setMenu(null); void ctl.revealPage(p); }} />}
         </FloatingMenu>
       )}
-      {st.searched && !st.loading && shown === 0 && st.errors.length === 0 && !st.failure && <p class="empty-note">No pages match.</p>}
+      {st.searched && !st.loading && shown === 0 && st.errors.length === 0 && !st.failure && (
+        <div class="search-none">
+          <p class="empty-note">No pages match.</p>
+          {plain && <button class="pill-button" onClick={() => void ctl.newPageIn(null, query.trim())}>New page “{query.trim()}”</button>}
+        </div>
+      )}
     </div>
   );
 }
