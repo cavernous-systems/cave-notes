@@ -293,7 +293,8 @@ export async function undo({ tree, index, id, force = false, journalDir: jdir, f
     }
     await index.refresh([...touched]);
   }
-  return { id: journal.id, restored: restorable.map((f) => f.path), skipped: conflicts };
+  const pageMoves = (journal.pageMoves ?? []).map((m) => ({ from: m.to, to: m.from }));
+  return { id: journal.id, restored: restorable.map((f) => f.path), skipped: conflicts, pageMoves };
 }
 
 /** Every page path whose file or location a plan changes (for refreshing the index). */

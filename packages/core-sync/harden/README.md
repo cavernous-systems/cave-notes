@@ -24,3 +24,13 @@ where it came from. It checks:
 A failure prints the smallest case it found and `HARDEN_SEED=… HARDEN_PATH=…` to play it again.
 
 Found so far: both sides adding a line to the end of a page without a final newline ran the two lines together.
+
+It also makes random histories of a page on two computers, some of them incomplete, and lets `pickBase` guess the common version
+from what each computer remembers: whatever it guesses, the merge must not lose a line that nobody removed. Found so far: the old
+guess (the version most like both) took a line that only one side had as one the other had removed, and dropped it. Now a line
+counts as removed only when that side is known to have had it. The price is that a removed line can come back, or a line
+that was edited can be there twice; both can be seen and put right, a lost line cannot.
+
+The same is done with canvases (`mergeCanvas`) and CSV files (`mergeCsv`): no card or row goes that nobody took away, and the
+result is still a canvas, or a table with each row once. A canvas is compared card by card, however the file is laid out.
+Left out: a CSV row edited on one side and replaced by another on the other; `mergeCsv` takes that for one row with a new name.

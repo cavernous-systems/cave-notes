@@ -38,6 +38,16 @@ export function writeCanvas({ nodes, edges, rest }) {
   return `{\n${[list('nodes', nodes), list('edges', edges), ...more].join(',\n')}\n}`;
 }
 
+/** A canvas as plain lines, one for each card, each line and the rest, however the file was laid out: what `pickBase` compares. */
+export function canvasLines(text) {
+  const c = readCanvas(text);
+  return c && [...c.nodes.map((x) => `N${canon(x)}\n`), ...c.edges.map((x) => `E${canon(x)}\n`), `R${canon(c.rest)}\n`].join('');
+}
+export function fromCanvasLines(text) {
+  const of = (k) => text.split('\n').filter((l) => l[0] === k).map((l) => JSON.parse(l.slice(1)));
+  return writeCanvas({ nodes: of('N'), edges: of('E'), rest: of('R')[0] ?? {} });
+}
+
 /** Merge two objects that grew out of `base`, key by key. `win` is the side saved later. */
 function mergeObject(base, win, other, note) {
   const out = {};

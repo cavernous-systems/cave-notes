@@ -1,3 +1,4 @@
+import { visible } from '../../shared/visible';
 import { keyHints } from '../layout';
 import { Fragment, type ComponentChildren, type JSX } from 'preact';
 import { frameObserver } from '@cave-notes/editor';
@@ -30,20 +31,40 @@ import { CanvasExportDialog } from '../canvas/ExportDialog';
 import { CsvImportDialog } from '../views/csvImport';
 import { OTHER_CREDITS, THESAURUS_CREDITS, WORDNET_NOTICE, type Credit } from '../credits';
 
-export function Modal({ title, onClose, children, wide, full, fixed }: { title: string; onClose: () => void; children: ComponentChildren; wide?: boolean; /** takes the whole window, for things that are seen better large */ full?: boolean; /** keeps one size whatever it holds (Preferences, whose pages differ in length) */ fixed?: boolean }): JSX.Element {
+/** The open dialogs, the newest last. Escape and Tab belong to the one the person sees on top: a permission question, else the newest. */
+const openModals: Array<{ top: boolean }> = [];
+const onTop = (m: { top: boolean }): boolean => (openModals.filter((x) => x.top).pop() ?? openModals[openModals.length - 1]) === m;
+
+export function Modal({ title, onClose, children, wide, full, fixed, top }: { /** a question that lies over everything, whatever opens after it; the Tab key stays in it */ top?: boolean; title: string; onClose: () => void; children: ComponentChildren; wide?: boolean; /** takes the whole window, for things that are seen better large */ full?: boolean; /** keeps one size whatever it holds (Preferences, whose pages differ in length) */ fixed?: boolean }): JSX.Element {
+  const close = useRef(onClose);
+  close.current = onClose;
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const me = { top: top === true };
+    openModals.push(me);
     const key = (e: KeyboardEvent): void => {
+      if (!onTop(me)) return;
       if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
+        e.stopImmediatePropagation(); // one Escape closes one dialog, not the one under it as well
+        close.current();
+      } else if (e.key === 'Tab' && me.top && box.current) {
+        const stops = [...box.current.querySelectorAll<HTMLElement>('button, summary, a[href], input, select, textarea')].filter((x) => !(x as HTMLButtonElement).disabled && x.getClientRects().length > 0);
+        const at = stops.indexOf(document.activeElement as HTMLElement);
+        if (at < 0 || (e.shiftKey ? at === 0 : at === stops.length - 1)) {
+          e.preventDefault();
+          stops[e.shiftKey ? stops.length - 1 : 0]?.focus();
+        }
       }
     };
     document.addEventListener('keydown', key, true);
-    return () => document.removeEventListener('keydown', key, true);
-  }, [onClose]);
+    return () => {
+      openModals.splice(openModals.indexOf(me), 1);
+      document.removeEventListener('keydown', key, true);
+    };
+  }, []);
   return (
     <div class="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div class={`dialog ${wide ? 'wide' : ''} ${full ? 'full' : ''} ${fixed ? 'fixed' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} class={`dialog ${wide ? 'wide' : ''} ${full ? 'full' : ''} ${fixed ? 'fixed' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         <button class="icon-button dialog-close" title="Close (Esc)" aria-label="Close" onClick={onClose}>
           <Icon name="close" size={16} />
@@ -2507,7 +2528,7 @@ function StyleEditor({ set, onChange }: { set: StyleSet; onChange: (s: StyleSet)
 function ProgramsSwitch({ ctl }: { ctl: Controller }): JSX.Element {
   const [st, setSt] = useState<PermissionStatus | null>(null);
   const load = (): void => void ctl.permissionStatus().then(setSt).catch(() => undefined);
-  useEffect(load, [ctl.settings.value.automationShell]);
+  useEffect(load, [ctl.settings.value]); // also after an answer that changes nothing here: the switch shows what is so
   const guard = !st ? '' : st.problem ? `Off: the permissions file cannot be trusted (${st.problem}).` : `${st.gate === 'password' ? 'Turning this on takes your password.' : 'Turning this on asks you first.'} ${st.sandbox ? 'Programs run in a sandbox: they can change this workspace’s pages, and nothing else.' : 'There is no sandbox on this computer (install bubblewrap), so each program needs full access.'}`;
   return (
     <Switch
@@ -2539,13 +2560,13 @@ function PermissionDialog({ ctl, id, p }: { ctl: Controller; id: string; p: Perm
   const answer = (a: 'safe' | 'risky'): void => ctl.answerPermission(id, a);
   return (
     <div class="permission-layer">
-      <Modal title={p.title} onClose={() => answer('safe')}>
+      <Modal title={visible(p.title)} top onClose={() => answer('safe')}>
         <div class={`permission-body${p.danger ? ' danger' : ''}`}>
-          <p class="dialog-body">{p.line}</p>
+          <p class="dialog-body">{visible(p.line)}</p>
           {p.details && (
             <details class="permission-details">
               <summary>Show details</summary>
-              <pre>{p.details}</pre>
+              <pre>{visible(p.details)}</pre>
             </details>
           )}
           <div class="dialog-actions">

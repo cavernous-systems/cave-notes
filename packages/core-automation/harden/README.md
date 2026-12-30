@@ -87,8 +87,6 @@ earlier in order has claimed it), at the cost of a slower first action.
 
 ## Not covered yet
 
-- **The service layer** (`packages/service/src/automation.ts`): the real file watcher and the app's own frontmatter
-  writer (these runs use the test host in `test/helpers.js`). What rules may do through the service, and the host side of
-  programs (approval, sandbox), is hardened in `apps/desktop/harden` (see its README).
-- **Moves between computers.** `sync-sim.js` leaves out the `archive` rule: a move reaches the other computer as a
-  deletion and a new page, which it does not pair up.
+Nothing known. Two things are left out here because `apps/desktop/harden` covers them (see its README): the service layer
+(`packages/service/src/automation.ts`) with the real file watcher, and moves between computers (`moves.harden.ts`; `sync-sim.js`
+leaves out the `archive` rule). What rules may do through the service, and the approval and sandbox of programs, is there too.

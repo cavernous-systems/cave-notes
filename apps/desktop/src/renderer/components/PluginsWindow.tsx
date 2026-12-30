@@ -3,6 +3,7 @@
  * of the workspace, whatever brought it. A plugin has a page of its own (from Installed or from Browse) with what it does and
  * what can be done with it.
  */
+import { visible } from '../../shared/visible';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Arrival, InstalledPluginInfo, StorePlugin } from '../../shared/api';
@@ -112,11 +113,11 @@ export function PluginsWindow({ ctl, tab: first, show }: { ctl: Controller; tab:
 
 // ---------------------------------------------------------------- what came by sync
 
-const WHAT = (a: Arrival): string => (a.kind === 'plugin' ? `Plugin “${a.name}”${a.version ? ` ${a.version}` : ''}` : a.kind === 'css' ? 'The look of the app (custom.css)' : `Automations in ${a.name}`);
+const WHAT = (a: Arrival): string => visible(a.kind === 'plugin' ? `Plugin “${a.name}”${a.version ? ` ${a.version}` : ''}` : a.kind === 'css' ? 'The look of the app (custom.css)' : `Automations in ${a.name}`);
 
 /** One thing that waits: what is new about it, its scripts and programs to look at, and the answer. */
 function ArrivalRow({ ctl, a }: { ctl: Controller; a: Arrival }): JSX.Element {
-  const fresh = a.news.map((n) => n.text);
+  const fresh = a.news.map((n) => visible(n.text));
   const line = a.why === 'new' ? (a.kind === 'css' ? 'It can change how everything looks, and hide things.' : fresh.length > 0 ? fresh.join('. ') : 'It is new here. It does nothing by itself.')
     : a.kind === 'css' ? 'It was changed. It can change how everything looks, and hide things.' : fresh.length > 0 ? `New: ${fresh.join('. ')}` : 'It was changed. It asks for nothing new.';
   return (
@@ -132,7 +133,7 @@ function ArrivalRow({ ctl, a }: { ctl: Controller; a: Arrival }): JSX.Element {
       {a.details.length > 0 && (
         <details>
           <summary>Look at {a.details.length === 1 ? a.details[0]!.title : `${a.details.length} scripts and programs`}</summary>
-          {a.details.map((d, i) => <div key={i}><p class="pref-hint">{d.title}</p><pre>{d.text}</pre></div>)}
+          {a.details.map((d, i) => <div key={i}><p class="pref-hint">{visible(d.title)}</p><pre>{visible(d.text)}</pre></div>)}
         </details>
       )}
     </li>
@@ -254,15 +255,18 @@ function Installed({ ctl, show, browse }: { ctl: Controller; show: (key: string)
   ));
   if (all.length === 0) {
     return (
-      <div class="plugins-empty">
-        <Icon name="puzzle" size={56} />
-        <h3>No plugins yet</h3>
-        <p class="pref-hint">Plugins add things Cave Notes can do.</p>
-        <div class="dialog-actions">
-          {ctl.caps.pluginStore && <button type="button" class="pill-button suggested" onClick={browse}>Browse plugins</button>}
-          {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>}
+      <>
+        {ctl.arrivals.value.length > 0 && <div class="plugins-scroll"><Waiting ctl={ctl} /></div>}
+        <div class="plugins-empty">
+          <Icon name="puzzle" size={56} />
+          <h3>No plugins yet</h3>
+          <p class="pref-hint">Plugins add things Cave Notes can do.</p>
+          <div class="dialog-actions">
+            {ctl.caps.pluginStore && <button type="button" class="pill-button suggested" onClick={browse}>Browse plugins</button>}
+            {ctl.caps.windows && <button type="button" class="pill-button" onClick={() => ctl.openImport('plugin')}>Add from file…</button>}
+          </div>
         </div>
-      </div>
+      </>
     );
   }
   return (
@@ -497,7 +501,7 @@ function StorePage({ ctl, p, back }: { ctl: Controller; p: StorePlugin; back: ()
       {p.abilities.length > 0 && (
         <>
           <h3 class="look-h">What it can do</h3>
-          <ul class="import-list">{p.abilities.map((a, i) => <li key={i}><span class={`import-path ${a.warn ? 'pref-error' : ''}`}>{a.text}</span></li>)}</ul>
+          <ul class="import-list">{p.abilities.map((a, i) => <li key={i}><span class={`import-path ${a.warn ? 'pref-error' : ''}`}>{visible(a.text)}</span></li>)}</ul>
         </>
       )}
     </Page>

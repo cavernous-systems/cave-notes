@@ -819,8 +819,16 @@ function pluginState(root: string, source: string): { plugin: string; hash: stri
 }
 
 /** Questions waiting for a window's answer (see permissionAnswer). */
-const promptWaits = new Map<string, (a: Answer) => void>();
+const promptWaits = new Map<string, { win: number; answer: (a: Answer) => void }>();
 let promptSeq = 1;
+
+/**
+ * A window closed, was loaded again or lost its process: nobody can answer the question it showed. The request waits like one
+ * from the background, and the next question can be asked (they come one at a time).
+ */
+function dropQuestions(win: number): void {
+  for (const q of [...promptWaits.values()]) if (q.win === win) q.answer('nowindow');
+}
 
 /** Ask in a window of the workspace (the focused one if it shows the workspace); 'nowindow' when none shows it. */
 function askInWindow(root: string | null, prompt: Prompt): Promise<Answer> {
@@ -836,11 +844,11 @@ function askInWindow(root: string | null, prompt: Prompt): Promise<Answer> {
       resolve('safe');
     }, 10 * 60_000);
     timer.unref();
-    promptWaits.set(id, (a) => {
+    promptWaits.set(id, { win: target!.win.id, answer: (a) => {
       clearTimeout(timer);
       promptWaits.delete(id);
       resolve(a);
-    });
+    } });
     if (target!.win.isMinimized()) target!.win.restore();
     target!.win.focus();
     sendTo(target!.win, 'permission:ask', { id, prompt });
@@ -1394,7 +1402,8 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
       scriptTrustNow().clear();
     },
     async permissionAnswer(id: string, answer: 'safe' | 'risky') {
-      promptWaits.get(id)?.(answer === 'risky' ? 'risky' : 'safe');
+      const q = promptWaits.get(id);
+      if (q && q.win === w?.id) q.answer(answer === 'risky' ? 'risky' : 'safe'); // only the window that was asked answers
     },
     async permissionReview(id: string) {
       await permissionsNow().review(id);
@@ -1403,7 +1412,9 @@ const mainApiFor = (w: BrowserWindow | null): MainApi => {
       const root = path.resolve(rootArg);
       const list = unseenNotices.get(root) ?? [];
       unseenNotices.delete(root);
-      return list;
+      // what still waits for an OK: its message went with the window that showed it, unless another one still does
+      const elsewhere = [...(attached.get(root)?.windows ?? [])].some((x) => x !== BACKGROUND && x !== w?.id);
+      return elsewhere ? list : [...list, ...permissionsNow().waitingNotices(root).filter((n) => !list.some((l) => l.review === n.review))];
     },
     async permissionStatus() {
       const gate = !!findPkexec();
@@ -2188,7 +2199,11 @@ function createWindow(state: WindowState, from: BrowserWindow | null = null, whe
     const lv = e.level === 'error' ? 'error' : e.level === 'warning' ? 'warn' : 'debug';
     wl[lv](`console: ${e.message}${e.sourceId ? ` (${e.sourceId.split('/').pop()}:${e.lineNumber})` : ''}`);
   });
+  w.webContents.on('did-start-navigation', (d) => {
+    if (d.isMainFrame && !d.isSameDocument) dropQuestions(id);
+  });
   w.webContents.on('render-process-gone', (_e, d) => {
+    dropQuestions(id);
     wl.error(`the window's renderer process is gone: reason=${d.reason} exitCode=${d.exitCode}`);
     if (d.reason !== 'clean-exit' && d.reason !== 'killed') offerRecovery(w, `The window's process stopped (${d.reason}).`);
   });
@@ -2268,6 +2283,7 @@ function createWindow(state: WindowState, from: BrowserWindow | null = null, whe
     }, 4000);
   });
   w.on('closed', () => {
+    dropQuestions(id);
     const watch = windowWatch.get(id);
     if (watch) clearTimeout(watch);
     windowWatch.delete(id);

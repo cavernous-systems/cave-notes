@@ -1,4 +1,4 @@
-import { mergeCanvas } from './canvas.js';
+import { canvasLines, fromCanvasLines, mergeCanvas } from './canvas.js';
 import { mergeCsv } from './csv.js';
 import { compareStrings, hunks, matchPairs, merge3, sameTokens } from './diff.js';
 
@@ -186,15 +186,76 @@ export function commonLines(x, y) {
   return matchPairs(a, splitLines(y)).map(([i]) => a[i]).join('');
 }
 
+/** Lines added and removed between two texts. */
+function changedLines(x, y) {
+  let gone = 0;
+  let added = 0;
+  for (const h of hunks(splitLines(x), splitLines(y))) {
+    gone += h.aEnd - h.aStart;
+    added += h.bEnd - h.bStart;
+  }
+  // lines that went are known to have been taken out or edited, so they hardly speak against a version: a line that both sides
+  // edited is what the common version is needed for (without it, the line would be there twice)
+  return added + gone / 1000;
+}
+
+/** A line that two people hardly write alike by chance, so that finding it says where a text came from. */
+const telling = (l) => (l.match(/[\p{L}\p{N}]/gu) ?? []).length >= 8;
+
 /**
- * Choose the best common ancestor for two diverged versions from texts seen earlier (newest first): the one
- * closest to both. With nothing close, the lines the two share stand in, which keeps everything from both.
+ * Choose what two diverged versions are compared with, from texts seen earlier (newest first; the two themselves too, when they
+ * are among them: that a version was once the page here is what tells who has seen what).
+ *
+ * A line of an earlier version that one side does not have was either deleted there or never seen there: the version may be
+ * later than the point where the two went apart. Taking it for deleted when it was not loses somebody's words without a sign,
+ * so a line counts as deleted by a side only when that side has a line that was written after it, in a version that still had
+ * it (or, for what the oldest version has, when the side has most of the oldest version). Lines without that proof are taken out
+ * of the version, which makes them additions of the side that has them. Of what is left of each version, the closest to both
+ * sides is used; with nothing close, the lines the two sides share, which keeps everything from both.
+ * A canvas (by its `path`) is compared card by card.
+ * `root: false`: the oldest text is not known to be from before the two went apart (it says nothing about deletions then).
  */
-export function pickBase(candidates, a, b) {
-  let best = { text: commonLines(a, b), score: lineDistance(commonLines(a, b), a) + lineDistance(commonLines(a, b), b) + 0.5 };
-  for (const c of candidates) {
-    const score = lineDistance(c, a) + lineDistance(c, b);
-    if (score < best.score) best = { text: c, score };
+export function pickBase(candidates, a, b, { root = true, path = '' } = {}) {
+  if (/\.canvas$/i.test(path)) {
+    const [x, y, ...earlier] = [a, b, ...candidates].map(canvasLines);
+    if (x === null || y === null) return '';
+    return fromCanvasLines(pickBase(earlier.filter((t) => t !== null), x, y, { root: root && earlier[earlier.length - 1] != null }));
+  }
+  const bare = (t) => splitLines(t).map((l) => l.trimEnd());
+  const versions = candidates.map((text) => ({ text, all: new Set(bare(text)), body: new Set(bare(splitFrontmatter(text).body).filter((l) => l !== '')), fresh: [], first: new Set() }));
+  // what each version was the first to have
+  const [seen, seenBody] = [new Set(), new Set()];
+  for (const v of [...versions].reverse()) {
+    // (the oldest is judged by most of its lines, so short ones count too)
+    v.fresh = [...v.body].filter((l) => !seenBody.has(l) && (v === versions[versions.length - 1] || telling(l)));
+    v.first = new Set([...v.all].filter((l) => !seen.has(l)));
+    for (const l of v.body) seenBody.add(l);
+    for (const l of v.all) seen.add(l);
+  }
+  const last = versions[versions.length - 1];
+  // one of the two themselves is a branch and not the trunk
+  const oldest = root && last && last.text !== a && last.text !== b ? last : null;
+  const sides = [a, b].map((t) => {
+    const lines = new Set(bare(t));
+    const knew = versions.filter((v) => {
+      const n = v.fresh.filter((l) => lines.has(l)).length;
+      return n > 0 && (v !== last || n * 2 >= v.fresh.length);
+    });
+    return { lines, deleted: (l) => knew.some((v) => v.all.has(l) && (v === oldest || !v.first.has(l))) };
+  });
+  const sure = (l) => l === '' || sides.every((s) => s.lines.has(l) || s.deleted(l));
+
+  const shared = commonLines(a, b);
+  let best = { text: shared, score: changedLines(shared, a) + changedLines(shared, b) + 0.5 }; // (a version seen before is better than none)
+  for (const v of versions) {
+    const lines = splitLines(v.text);
+    const stays = lines.map((l) => sure(l.trimEnd()));
+    // an empty line goes with the line it stood under (or, at the top, over)
+    lines.forEach((l, i) => { if (l.trimEnd() === '') stays[i] = i > 0 ? stays[i - 1] : stays[1] ?? true; });
+    const kept = lines.filter((_, i) => stays[i]);
+    const text = kept.join('');
+    const score = changedLines(text, a) + changedLines(text, b) + (lines.length - kept.length);
+    if (score < best.score) best = { text, score };
   }
   return best.text;
 }

@@ -105,6 +105,23 @@ describe('commands from automations', () => {
     expect(a.notes).toEqual([{ text: '“Invoice Maker” wants to run a program. It is waiting for your OK.', review: expect.any(String) }]);
   });
 
+  it('a window that opens the workspace later hears what still waits, and not what was answered', async () => {
+    const a = app();
+    await a.center.command(ROOT, cmd(), '');
+    expect(a.center.waitingNotices(ROOT)).toEqual(a.notes);
+    expect(a.center.waitingNotices('/other')).toEqual([]);
+    await a.center.review(a.notes[0]!.review!);
+    expect(a.center.waitingNotices(ROOT)).toEqual([]);
+  });
+
+  it('a question whose window went away is not a no: the request waits', async () => {
+    const a = app({ answer: 'nowindow' });
+    const r = await a.center.command(ROOT, cmd({ interactive: true }), '');
+    expect(a.asked).toHaveLength(1);
+    expect(r).toMatchObject({ denied: true, reason: expect.stringContaining('waiting for your OK') });
+    expect(a.center.waitingNotices(ROOT)).toHaveLength(1);
+  });
+
   it('the same request waiting again is one red message', async () => {
     const a = app();
     for (let i = 0; i < 5; i++) await a.center.command(ROOT, cmd(), '');

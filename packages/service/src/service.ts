@@ -1600,6 +1600,8 @@ export class WorkspaceService implements WorkerApi {
     } catch {
       return false;
     }
+    // (the first time this page is remembered: its text now is one of the two that went apart, not what both grew out of)
+    const unknown = (await o.history.list(orig)).length === 0;
     await o.history.add(orig, copyText, 'conflict-copy', copyTime);
     for (let attempt = 0; attempt < 4; attempt++) {
       let buf: Uint8Array;
@@ -1616,13 +1618,13 @@ export class WorkspaceService implements WorkerApi {
         return true;
       }
       const mainText = utf8Text(buf);
-      await o.history.add(orig, mainText, 'disk');
+      await o.history.add(orig, mainText, 'disk', undefined, { branch: unknown });
       let result = mainText;
       let conflicts = 0;
       let clashes: MergeClash[] = [];
       if (mainText !== copyText) {
-        const earlier = (await o.history.texts(orig, 16)).filter((t) => t !== mainText && t !== copyText);
-        const r = mergeDocuments({ path: orig, base: pickBase(earlier, mainText, copyText), local: mainText, remote: copyText, localTime: mainTime, remoteTime: copyTime });
+        const known = await o.history.known(orig, 18); // (the two texts themselves are among them)
+        const r = mergeDocuments({ path: orig, base: pickBase(known.texts, mainText, copyText, { root: known.root, path: orig }), local: mainText, remote: copyText, localTime: mainTime, remoteTime: copyTime });
         result = r.text;
         conflicts = r.conflicts;
         clashes = r.clashes;
@@ -1662,13 +1664,14 @@ export class WorkspaceService implements WorkerApi {
       this.emit('sync:merged', { path: orig, conflicts: 0 });
       return true;
     }
+    const unknown = (await o.history.list(orig)).length === 0; // (as for a page, above)
+    await o.history.add(orig, theirs.text, 'conflict-copy', theirs.time);
     for (let attempt = 0; attempt < 4; attempt++) {
       const ours = await read(orig);
       if (!ours) return false;
-      const earlier = (await o.history.texts(orig, 16)).filter((t) => t !== ours.text && t !== theirs.text);
-      const r = mergeDocuments({ path: orig, base: pickBase(earlier, ours.text, theirs.text), local: ours.text, remote: theirs.text, localTime: ours.time, remoteTime: theirs.time });
-      await o.history.add(orig, theirs.text, 'conflict-copy', theirs.time);
-      await o.history.add(orig, ours.text, 'disk');
+      await o.history.add(orig, ours.text, 'disk', undefined, { branch: unknown });
+      const known = await o.history.known(orig, 18);
+      const r = mergeDocuments({ path: orig, base: pickBase(known.texts, ours.text, theirs.text, { root: known.root, path: orig }), local: ours.text, remote: theirs.text, localTime: ours.time, remoteTime: theirs.time });
       if (r.text !== ours.text && !(await this.dataFiles.restore(orig, ours.text, r.text)).ok) continue; // changed meanwhile
       await fs.rm(this.absDir(copy), { force: true });
       this.emit('sync:merged', { path: orig, conflicts: 0, ...(r.clashes.length > 0 ? { clashes: r.clashes } : {}) });
@@ -1721,8 +1724,8 @@ export class WorkspaceService implements WorkerApi {
   async historyRead(p: string, id: string): Promise<string | null> {
     return this.open.history.read(normalizePagePath(p), id);
   }
-  async historyTexts(p: string, limit = 12): Promise<string[]> {
-    return this.open.history.texts(normalizePagePath(p), limit);
+  async historyTexts(p: string, limit = 12): Promise<{ texts: string[]; root: boolean }> {
+    return this.open.history.known(normalizePagePath(p), limit);
   }
   async snapshot(p: string, text: string, source: HistoryEntry['source']): Promise<void> {
     const page = normalizePagePath(p);
@@ -2622,6 +2625,17 @@ export class WorkspaceService implements WorkerApi {
     }
   }
 
+  /**
+   * The version histories of moved pages go with them: Page History, and what a merge goes by later. (The watcher does this for
+   * moves by other programs; ours it does not see as moves, because the index already has the new places.)
+   */
+  private async moveHistory(o: Open, moves: Array<{ from: string; to: string }>): Promise<void> {
+    for (const m of moves) {
+      if (o.tracked.delete(m.from)) o.tracked.add(m.to);
+      await o.history.rename(m.from, m.to).catch((e: Error) => log.warn(`history of ${m.from} did not move: ${e.message}`));
+    }
+  }
+
   async applyPlan(plan: LinkPlan): Promise<ApplyResult> {
     const o = this.open;
     const t0 = performance.now();
@@ -2634,6 +2648,7 @@ export class WorkspaceService implements WorkerApi {
       throw e;
     }
     this.changeLog?.moved(res.pageMoves ?? []);
+    await this.moveHistory(o, res.pageMoves ?? []);
     o.lookup = null;
     const parents = new Set<string | null>([parentPage(plan.move.from), parentPage(plan.move.to)]);
     this.emit('tree:changed', { parents: [...parents] });
@@ -2644,7 +2659,8 @@ export class WorkspaceService implements WorkerApi {
 
   async undoLast(): Promise<{ id: string; restored: string[]; skipped: string[] }> {
     const o = this.open;
-    const res = await undo({ tree: o.tree, index: o.index, journalDir: path.join(o.dataDir, 'journal') });
+    const { pageMoves, ...res } = await undo({ tree: o.tree, index: o.index, journalDir: path.join(o.dataDir, 'journal') });
+    await this.moveHistory(o, pageMoves);
     o.lookup = null;
     this.emit('tree:changed', { parents: 'all' });
     this.emit('index:updated', { path: null });
@@ -3204,6 +3220,7 @@ export class WorkspaceService implements WorkerApi {
       await fs.copyFile(this.absDir(from), this.absDir(to), fs.constants.COPYFILE_EXCL);
       await fs.unlink(this.absDir(from));
     }
+    await this.moveHistory(o, [{ from, to }]);
 
     let attributes: 'none' | 'moved' | 'left' = 'none';
     if (carried && carriedFrom) {

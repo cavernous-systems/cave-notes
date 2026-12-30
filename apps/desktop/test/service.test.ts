@@ -517,7 +517,7 @@ describe('syncing', () => {
     await waitFor(() => eventsOf('sync:merged')[0], 'merge');
     expect(await read('Note.md')).toBe('# Note\n\nONE\ntwo\nTHREE\n');
     await expect(fs.stat(path.join(root, COPY('Note')))).rejects.toThrow();
-    const texts = await svc.historyTexts('Note.md', 20);
+    const { texts } = await svc.historyTexts('Note.md', 20);
     expect(texts).toContain('# Note\n\none\ntwo\nTHREE\n');
     expect(texts).toContain('# Note\n\nONE\ntwo\nthree\n');
   });
@@ -623,6 +623,18 @@ describe('syncing', () => {
     expect((await fs.readdir(root)).sort()).toEqual(['Other.md', 'Solo.md']);
     expect((await svc.historyList('Solo.md')).length).toBeGreaterThan(0);
     await fs.rm(hist, { recursive: true, force: true });
+  });
+
+  it('a page that is moved or renamed in the app keeps its history, and the pages under it too', async () => {
+    await open({ 'A.md': '# A\none\n', 'A/Sub.md': '# Sub\none\n', 'B.md': '# B\n' });
+    for (const p of ['A.md', 'A/Sub.md']) expect((await svc.writePage(p, `${(await svc.readPage(p)).text}two\n`, (await svc.readPage(p)).hash)).ok).toBe(true);
+    await svc.applyPlan(await svc.planMove('A.md', 'B.md'));
+    expect(await svc.historyList('B/A.md')).toHaveLength(2);
+    expect(await svc.historyList('B/A/Sub.md')).toHaveLength(2);
+    expect(await svc.historyList('A.md')).toHaveLength(0);
+    await svc.undoLast();
+    expect(await svc.historyList('A.md')).toHaveLength(2);
+    expect(await svc.historyList('A/Sub.md')).toHaveLength(2);
   });
 
   it('setPageTitle rewrites the first heading and nothing else', async () => {

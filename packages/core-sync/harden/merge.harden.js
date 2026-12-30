@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
-import { CONFLICT_CLOSE, CONFLICT_MID, CONFLICT_OPEN, commonLines, mergeDocuments, pickBase, splitFrontmatter, textChanges } from '../src/index.js';
+import { CONFLICT_CLOSE, CONFLICT_MID, CONFLICT_OPEN, commonLines, csvRows, mergeDocuments, pickBase, readCanvas, splitFrontmatter, textChanges, writeCanvas } from '../src/index.js';
 
 function runOptions(runs) {
   const o = { numRuns: Number(process.env.HARDEN_RUNS) || runs };
@@ -247,4 +247,90 @@ test('big pages merge in good time, even when they share almost nothing', { time
     assert.ok(ms < 3000, `took ${Math.round(ms)} ms`);
     assert.ok(out.text.length >= Math.max(l.length, r.length) - base.length);
   }
+});
+
+test('the common version has to be guessed from the page\u2019s history: no words of either side are lost', { timeout: 20 * 60_000 }, async () => {
+  // both sides grow out of one page, mostly by adding at the end; the history holds some of what was between, in any mixture
+  const step = fc.record({ at: fc.oneof({ weight: 3, arbitrary: fc.constant(1) }, { weight: 2, arbitrary: fc.double({ min: 0, max: 1, noNaN: true }) }), kind: fc.oneof({ weight: 6, arbitrary: fc.constant('add') }, { weight: 2, arbitrary: fc.constant('edit') }, { weight: 2, arbitrary: fc.constant('delete') }), blank: fc.boolean(), kept: fc.boolean() });
+  const steps = (max) => fc.array(step, { minLength: 1, maxLength: max });
+  await fc.assert(
+    fc.asyncProperty(steps(10), steps(4), steps(4), fc.boolean(), fc.boolean(), fc.boolean(), async (before, mine, theirs, swap, theirsKept, late) => {
+      let n = 0;
+      const apply = (lines, s) => {
+        const out = lines.slice();
+        const at = Math.min(out.length, Math.floor(s.at * (out.length + 1)));
+        if (s.kind === 'add') out.splice(at, 0, ...(s.blank ? ['\n'] : []), `w${++n} is a sentence\n`);
+        else if (out[at] && out[at] !== '\n') s.kind === 'edit' ? (out[at] = out[at].replace('\n', ` e${++n}\n`)) : out.splice(at, 1);
+        return out;
+      };
+      let page = ['# A page\n', '\n', `w${++n} is a sentence\n`];
+      const history = [page.join('')];
+      for (const s of before) { page = apply(page, s); if (s.kept) history.push(page.join('')); }
+      let [a, b] = [page, page];
+      for (let i = 0; i < Math.max(mine.length, theirs.length); i++) {
+        if (mine[i]) { a = apply(a, mine[i]); if (mine[i].kept) history.push(a.join('')); }
+        if (theirs[i]) { b = apply(b, theirs[i]); if (theirsKept && theirs[i].kept) history.push(b.join('')); }
+      }
+      const [L, R] = swap ? [b.join(''), a.join('')] : [a.join(''), b.join('')];
+      // `late`: the page was not known here before the two went apart
+      const root = !late;
+      if (late) history.splice(0, 1 + before.filter((s) => s.kept).length);
+      const all = [...new Set(history)].reverse();
+      const seen = all.slice(0, 18);
+      const ids = (t) => new Set(t.match(/^w\d+/gm) ?? []);
+      // a line may go only when one side took it away and the other left it as it was (an edit beats that)
+      const line = (lines, id) => lines.find((l) => l.startsWith(`${id} `));
+      // (and what a merge with the real common version makes of similar lines, word by word, is not the guess's to better)
+      const real = ids(mergeDocuments({ base: page.join(''), local: L, remote: R }).text);
+      const right = [...real].filter((id) => {
+        const was = line(page, id);
+        return !(was && ((!line(a, id) && line(b, id) === was) || (!line(b, id) && line(a, id) === was)));
+      });
+      const got = ids(mergeDocuments({ base: pickBase(seen, L, R, { root }), local: L, remote: R }).text);
+      for (const id of right) assert.ok(got.has(id), `${id} was lost\nversions: ${JSON.stringify(seen)}\nlocal: ${JSON.stringify(L)}\nremote: ${JSON.stringify(R)}`);
+    }),
+    { numRuns: (Number(process.env.HARDEN_RUNS) || 3000) * 3, ...(process.env.HARDEN_SEED ? { seed: Number(process.env.HARDEN_SEED), path: process.env.HARDEN_PATH } : {}) },
+  );
+});
+
+for (const kind of ['canvas', 'csv']) test(`the same for a ${kind} file: nothing that nobody took away is lost, and the file stays one`, { timeout: 20 * 60_000 }, async () => {
+  const step = fc.record({ at: fc.double({ min: 0, max: 1, noNaN: true }), kind: fc.oneof({ weight: 5, arbitrary: fc.constant('add') }, { weight: 3, arbitrary: fc.constant('edit') }, { weight: 2, arbitrary: fc.constant('delete') }), kept: fc.boolean() });
+  const steps = (max) => fc.array(step, { minLength: 1, maxLength: max });
+  const write = kind === 'canvas'
+    ? (items, spread) => (spread ? (t) => JSON.stringify(JSON.parse(t), null, 2) : (t) => t)(writeCanvas({ nodes: items.map((x) => ({ id: x.id, type: 'text', text: `card ${x.id} has words ${x.v}`, x: 0, y: 0, width: 10, height: 10 })), edges: [], rest: {} }))
+    : (items) => ['name,what it says', ...items.map((x) => `${x.id},row with words ${x.v}`)].join('\n') + '\n';
+  const idsIn = (text) => new Set(kind === 'canvas' ? readCanvas(text).nodes.map((n) => n.id) : csvRows(text).slice(1).map((r) => r.split(',')[0]));
+  await fc.assert(
+    fc.property(steps(8), steps(4), steps(4), fc.boolean(), fc.boolean(), (before, mine, theirs, theirsKept, late) => {
+      let n = 0;
+      const apply = (items, s) => {
+        const out = items.slice();
+        const at = Math.min(out.length, Math.floor(s.at * (out.length + 1)));
+        if (s.kind === 'add') out.splice(at, 0, { id: `id${++n}`, v: 0 });
+        else if (out[at]) s.kind === 'edit' ? (out[at] = { ...out[at], v: ++n }) : out.splice(at, 1);
+        return out;
+      };
+      let page = [{ id: 'id0', v: 0 }];
+      const history = [write(page)];
+      for (const s of before) { page = apply(page, s); if (s.kept) history.push(write(page)); }
+      if (late) history.length = 0;
+      let [a, b] = [page, page];
+      for (const s of mine) { a = apply(a, s); if (s.kept) history.push(write(a)); }
+      for (const s of theirs) { b = apply(b, s); if (theirsKept && s.kept) history.push(write(b)); }
+      const [L, R] = [write(a, theirsKept), write(b)];
+      const seen = [...new Set(history)].reverse().slice(0, 18);
+      const { text } = mergeDocuments({ path: `x.${kind}`, base: pickBase(seen, L, R, { root: !late, path: `x.${kind}` }), local: L, remote: R });
+      const got = idsIn(text);
+      const real = idsIn(mergeDocuments({ path: `x.${kind}`, base: write(page), local: L, remote: R }).text);
+      const of = (items, id) => items.find((x) => x.id === id);
+      for (const { id } of [...a, ...b]) {
+        const [was, x, y] = [of(page, id), of(a, id), of(b, id)];
+        if (was && ((!x && y.v === was.v) || (!y && x.v === was.v))) continue;
+        if (!real.has(id) || (kind === 'csv' && was && !(x && y))) continue; // (a row edited here and replaced there is taken for one that got another name)
+        assert.ok(got.has(id), `${id} was lost\nversions: ${JSON.stringify(seen)}\nlocal: ${JSON.stringify(L)}\nremote: ${JSON.stringify(R)}`);
+      }
+      if (kind === 'csv') assert.equal(csvRows(text).length - 1, got.size, 'a row is there twice');
+    }),
+    { numRuns: (Number(process.env.HARDEN_RUNS) || 3000) * 2, ...(process.env.HARDEN_SEED ? { seed: Number(process.env.HARDEN_SEED), path: process.env.HARDEN_PATH } : {}) },
+  );
 });

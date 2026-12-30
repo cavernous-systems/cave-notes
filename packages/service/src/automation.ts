@@ -376,7 +376,12 @@ export class AutomationRunner {
       if (await fs.stat(self.abs(pageFolder(p))).then((st) => st.isDirectory(), () => false)) return;
       const parent = parentPage(p);
       if (parent !== null) await ensurePage(parent);
-      await d.createPage(parent, pageName(p));
+      try {
+        await d.createPage(parent, pageName(p));
+      } catch (e) {
+        // made at this very moment by another computer (it came by sync while we looked): just as good
+        if (!(await fs.stat(self.abs(p)).then(() => true, () => false)) && !(await d.pageInfo(p).catch(() => null))) throw e;
+      }
     };
     return {
       root: o.root,
@@ -459,6 +464,14 @@ export class AutomationRunner {
         if (onDisk || (exists && !exists.isVirtual)) return { path: exists?.path ?? target, created: false };
         const made = await d.createPage(parent, stem, spec.content ?? undefined);
         return { path: made, created: true };
+      },
+
+      /** Whether a page of this name is where `movePage` would put it. */
+      async nameTaken(p: string, destination: string) {
+        const dest = destination.trim().replace(/^\/+|\/+$/g, '');
+        const target = `${dest === '' ? '' : `${pageFolder(normalizePagePath(refToPath(dest)))}/`}${pageName(p)}${defaultNoteExt()}`;
+        if (target === p) return false;
+        return (await d.pageInfo(target).catch(() => null)) !== null || (await fs.stat(self.abs(target)).then(() => true, () => false));
       },
 
       async movePage(p: string, destination: string) {

@@ -175,7 +175,7 @@ declare module '@cave-notes/core-links' {
   import type { Tree } from '@cave-notes/core-tree';
   export function planMove(o: { tree: Tree; index: Index; from: string; newParent?: string | null; newName?: string; reconcile?: boolean; onStep?: (message: string) => void }): Promise<any>;
   export function applyPlan(plan: any, o: { tree: Tree; index?: Index; journalDir?: string; onStep?: (message: string) => void }): Promise<any>;
-  export function undo(o: { tree: Tree; index?: Index; id?: string; force?: boolean; journalDir?: string }): Promise<{ id: string; restored: string[]; skipped: string[] }>;
+  export function undo(o: { tree: Tree; index?: Index; id?: string; force?: boolean; journalDir?: string }): Promise<{ id: string; restored: string[]; skipped: string[]; pageMoves: Array<{ from: string; to: string }> }>;
   export function listJournal(root: string, o?: { journalDir?: string }): Promise<Array<{ id: string; state: string; createdAt: string; move: { from: string; to: string } }>>;
   export class LinksError extends Error {
     code: string;
@@ -185,17 +185,18 @@ declare module '@cave-notes/core-links' {
 
 declare module '@cave-notes/core-sync' {
   export function mergeDocuments(o: { base: string; local: string; remote: string; localTime?: number; remoteTime?: number; path?: string }): { text: string; conflicts: number; lost: string[]; clashes: Array<{ what: string | null; key: string; kept: string; other: string }> };
-  export function pickBase(candidates: string[], a: string, b: string): string;
+  export function pickBase(candidates: string[], a: string, b: string, opts?: { root?: boolean; path?: string }): string;
   export function isConflictName(name: string): boolean;
   export function conflictOriginal(path: string): string | null;
   export const CONFLICT_OPEN: string;
   export function splitFrontmatter(text: string): { front: string; body: string };
   export class HistoryStore {
     constructor(dir: string, opts?: { maxPerFile?: number; maxFiles?: number });
-    add(rel: string, text: string, source: string, t?: number): Promise<{ id: string; t: number; source: string; size: number } | null>;
+    add(rel: string, text: string, source: string, t?: number, opts?: { branch?: boolean }): Promise<{ id: string; t: number; source: string; size: number } | null>;
     list(rel: string): Promise<Array<{ id: string; t: number; source: string; size: number }>>;
     read(rel: string, id: string): Promise<string | null>;
     texts(rel: string, limit?: number): Promise<string[]>;
+    known(rel: string, limit?: number): Promise<{ texts: string[]; root: boolean }>;
     rename(from: string, to: string): Promise<void>;
   }
 }
@@ -308,6 +309,7 @@ declare module '@cave-notes/core-automation' {
     setProperties(path: string, changes: Record<string, unknown>): Promise<{ changed: boolean }>;
     createPage(spec: { parent: string | null; name: string; content: string | null; path?: string }): Promise<{ path: string; created: boolean }>;
     movePage(path: string, destination: string): Promise<{ moved: boolean; to?: string; reason?: string }>;
+    nameTaken?(path: string, destination: string): Promise<boolean>;
     notify(n: { title: string; body: string; path: string | null }): Promise<void> | void;
     /** a rule ran (not a dry run) and did something or failed */
     onRun?(entry: LogEntry): void;

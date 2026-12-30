@@ -64,6 +64,8 @@ interface Waiting {
   root: string;
   key: string;
   prompt: Prompt;
+  /** the red message about it */
+  text: string;
   ruleId: string;
   page: string;
   /** what an OK does before the rule runs again */
@@ -281,6 +283,12 @@ export class PermissionCenter {
     await this.d.retry(w.root, w.ruleId, w.page).catch((e) => this.d.log(`could not run the rule again: ${(e as Error).message}`));
   }
 
+  /** The red messages of what still waits (and was not answered since in another way), for a window that opens the workspace. */
+  waitingNotices(root: string): Array<{ text: string; review: string }> {
+    const ap = this.d.approvals;
+    return [...this.waiting.values()].filter((w) => w.root === root && !ap.isAllowed(w.key) && !this.fullApproved(w.key) && !ap.isDenied(w.key)).map((w) => ({ text: w.text, review: w.id }));
+  }
+
   /** How many requests wait for an OK. */
   pendingCount(root?: string): number {
     return [...this.waiting.values()].filter((w) => !root || w.root === root).length;
@@ -317,7 +325,7 @@ export class PermissionCenter {
     const same = [...this.waiting.values()].find((w) => w.key === decision.key && w.root === root);
     if (!same) {
       const id = `p${this.nextId++}`;
-      this.waiting.set(id, { id, root, key: decision.key, prompt, ruleId: o.ruleId, page: o.page, allow: () => o.allow(decision.mode, decision.key), deny: () => o.deny(decision.key) });
+      this.waiting.set(id, { id, root, key: decision.key, prompt, text: o.noticeText(decision.mode), ruleId: o.ruleId, page: o.page, allow: () => o.allow(decision.mode, decision.key), deny: () => o.deny(decision.key) });
       this.d.notice(root, o.noticeText(decision.mode), id);
     }
     return { run: null, reason: 'waiting for your OK (see the red message)' };

@@ -44,15 +44,20 @@ export class HistoryStore {
     await fs.rename(tmp, file);
   }
 
-  /** Remember a version of a page. A text identical to the newest one is not added again. */
-  add(rel, text, source, t = Date.now()) {
+  /**
+   * Remember a version of a page. A text identical to the newest one is not added again. `branch`: the text is one of two that
+   * went apart (a conflict copy always is), so as the oldest version it is not what the later ones grew out of.
+   */
+  add(rel, text, source, t = Date.now(), { branch = source === 'conflict-copy' } = {}) {
     return this.#run(async () => {
       const rec = await this.#load(rel);
       const id = sha1(text);
       if (rec.entries[0]?.id === id) return null;
       await fs.mkdir(path.dirname(this.#blob(id)), { recursive: true });
       await fs.writeFile(this.#blob(id), text);
-      const entry = { id, t, source, size: utf8Length(text) };
+      // a text the page had before moves to the top; when it was first there is kept (merging goes by that, see pickBase)
+      const was = rec.entries.find((e) => e.id === id);
+      const entry = { id, t, source, size: utf8Length(text), ...(was ? { first: Math.min(was.first ?? was.t, t) } : {}), ...((was ? was.branch : branch) ? { branch: true } : {}) };
       rec.entries = [entry, ...rec.entries.filter((e) => e.id !== id)].slice(0, this.maxPerFile);
       await this.#save(rec);
       await this.#prune();
@@ -77,15 +82,23 @@ export class HistoryStore {
     });
   }
 
-  /** The texts of a page's versions, newest first (candidates for a common ancestor). */
+  /** The texts of a page's versions, the one that came last first, by when each was first there (candidates for a common ancestor). */
   async texts(rel, limit = 12) {
-    const entries = (await this.list(rel)).slice(0, limit);
-    const out = [];
-    for (const e of entries) {
+    return (await this.known(rel, limit)).texts;
+  }
+
+  /** The same, and whether the oldest of them is what the others grew out of (what `pickBase` asks as `root`). */
+  async known(rel, limit = 12) {
+    const since = (e) => e.first ?? e.t;
+    const all = [...(await this.list(rel))].sort((x, y) => since(y) - since(x));
+    const texts = [];
+    let whole = all.length > 0 && all.length <= limit && !all[all.length - 1].branch;
+    for (const e of all.slice(0, limit)) {
       const t = await this.read(rel, e.id);
-      if (t !== null) out.push(t);
+      if (t !== null) texts.push(t);
+      else whole = false;
     }
-    return out;
+    return { texts, root: whole };
   }
 
   /** A page moved: its history goes with it. */

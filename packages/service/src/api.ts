@@ -771,7 +771,7 @@ export interface WorkerApi {
   /** Remember a text (for example what is about to be discarded). */
   snapshot(path: string, text: string, source: HistoryEntry['source']): Promise<void>;
   /** Texts a page has had, newest first: candidates for the common ancestor of two diverged versions. */
-  historyTexts(path: string, limit?: number): Promise<string[]>;
+  historyTexts(path: string, limit?: number): Promise<{ texts: string[]; root: boolean }>;
   getState(): Promise<WorkspaceState>;
   setState(patch: Partial<WorkspaceState>): Promise<void>;
   absolutePath(path: string): Promise<string>;

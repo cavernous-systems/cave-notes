@@ -1229,6 +1229,7 @@ export class Controller {
     void this.main.setSettings(patch).then((v) => {
       // the person said no to the question about JavaScript: the switch goes back
       if (patch.automationJs === true && v && !v.automationJs) this.settings.value = { ...this.settings.value, automationJs: false };
+      if (patch.automationShell === true && v && !v.automationShell) this.settings.value = { ...this.settings.value, automationShell: false };
     }).catch(() => undefined);
   }
   /** Another window changed a shared setting (theme, sidebar widths, preferences). */
@@ -3033,8 +3034,9 @@ export class Controller {
     }
 
     void this.ws.snapshot(path, local, 'discarded').catch(() => {});
-    const earlier = [this.baseText, ...(await this.ws.historyTexts(path, 12).catch(() => [] as string[]))].filter((t) => t !== local && t !== data.text);
-    const merged = mergeDocuments({ path, base: pickBase(earlier, local, data.text), local, remote: data.text, localTime: Date.now(), remoteTime: data.mtimeMs ?? 0 });
+    const known = await this.ws.historyTexts(path, 12).catch(() => ({ texts: [] as string[], root: true }));
+    const earlier = [this.baseText, ...known.texts];
+    const merged = mergeDocuments({ path, base: pickBase(earlier, local, data.text, { root: known.root || known.texts.length === 0, path }), local, remote: data.text, localTime: Date.now(), remoteTime: data.mtimeMs ?? 0 });
     if (this.current.value?.path !== path || ed.text() !== local) {
       // typing went on meanwhile: again with the newer text, but not for ever
       if (depth >= 5) {

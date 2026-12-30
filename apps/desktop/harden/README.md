@@ -38,10 +38,24 @@ random. Found: a small zip that listed the same data a thousand times filled the
 
 `HARDEN_SEED` and `HARDEN_ROUNDS` make other and longer random runs. Spreadsheets have their own in `packages/core-data/harden`.
 
+**`moves.harden.ts`** runs rules on real folders with the real file watcher: a rule that puts a page's words in order and moves it,
+while other programs write the file in eight different ways, and while a second computer gets the changes one at a time, late and
+in any order (`Sync` stands in for Syncthing). On one computer, the rule runs once for each change and a page never lands on
+another. On two, each page ends in one place, the same on both, and no words are lost, also when both edited it, were offline, or
+merge conflict copies by themselves. `HARDEN_SEED` picks a run, `HARDEN_PAIRS` how many, `HARDEN_SHOW=1` prints what happened.
+
+Found by it: merging conflict copies automatically guessed the wrong common version and dropped words; a rule wrote to a page here
+that the other computer had already moved, which left it in two places; two computers making the same page at the same moment left
+one of them half handled. A page moved in the app left its version history at its old place, so Page
+History was empty and a merge went by the wrong versions.
+
+Known limits: when sync is slower than `sync_delay`, both computers do the same move (the result is the same). A page that another
+program changed before Cave Notes knew any version of it can still lose those words in an automatic merge; both versions are then
+in the page's history.
+
 ## Not covered
 
-- **The windows**: the question dialog (safe answer first, the risky one waking up after a second), the red messages and
-  Preferences are not driven here; the decisions and words behind them are.
+- **Real sync**: Syncthing, two real computers and a phone; `Sync` in `moves.harden.ts` plays what they do to the files.
 - **The real password dialog**: `pkexec` is replaced by a stand-in; the checks on the policy file (owned by root, not
   writable by others, not a link) are tested in `policy.test.ts`.
 
@@ -61,6 +75,18 @@ through the app's `CAVE_E2E` hook. `npm run harden` runs them after the suite ab
   another block; `cave.page()` answers it;
 - a block that never stops leaves the editor answering, in a process of its own;
 - a block typed in the editor runs without asking, then and after the page is opened again.
+
+**`questions.harden.cjs`** answers the questions about permissions with real clicks and keys: rules that came with a workspace, the
+two switches in Preferences, a script, a program, and Review on a red message. Nothing runs without its own yes: not by Enter or
+Escape, by a click or key before the question can be read, by typing on in the editor, or by clicking on quickly when a second
+question follows. A no is remembered, Tab stays in the question, long and hostile text cannot hide the answers, and when the
+window is loaded again under a question, the request waits and the next one is still asked. The system's own dialogs (the question
+about JavaScript, the password) are stand-ins.
+
+Found by it: Escape closed Preferences together with the question over it; the switch for programs showed the wrong state after an
+answer; a question in a window that went away held up every later one for ten minutes; the red message about a waiting request was
+lost with its window; characters that turn text round or cannot be seen could make a script look like another one; the Installed
+tab did not show what waits when no plugin was installed.
 
 **`calls.harden.cjs`** plays a window that has been taken over: every call on the lists the window may use (main process
 and worker), each argument in turn given paths that lead out of the workspace (relative, absolute, through a link to a

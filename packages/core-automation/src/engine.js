@@ -12,6 +12,7 @@
  *   setProperties(path, { key: value | null }) -> { changed }
  *   createPage({ parent, name, content, path? }) -> { path, created }      created:false when it already exists
  *   movePage(path, destination) -> { moved, to?, reason? }
+ *   nameTaken?(path, destination) -> whether a page of this name is there already
  *   notify({ title, body, path }),  js({ ruleId, code, input, timeoutMs, page }) -> { ok, value, logs } | { ok: false, error } | { denied, reason }  (optional: without it scripts run in the sandbox directly),  shell(spec) -> { code, stdout, stderr, timedOut?, denied?, reason? }
  *   loadState() / saveState(obj)        this computer's own bookkeeping (not synced)
  *   readDevices() -> [{ id, name, seen, fired }],  writeDevice(obj)   one small file per computer (synced)
@@ -927,7 +928,7 @@ export class AutomationEngine {
         if (hits.wrote.length >= PAGE_MAX_RUNS) return this.record({ rule, path, trig, status: 'skipped', detail: `not run: this rule has acted on this page ${PAGE_MAX_RUNS} times in 10 minutes (it may be undoing its own work)` });
         if (hits.failed.length >= PAGE_MAX_FAILURES) return this.record({ rule, path, trig, status: 'skipped', detail: `not run: this rule has failed on this page ${PAGE_MAX_FAILURES} times in 10 minutes` });
       }
-      const res = await this.runOne(rule, path, trig, { depth, check: true });
+      const res = await this.runOne(rule, path, trig, { depth, check: true, origin: entry.origin });
       this.countRun(rule, path, res);
       this.mark(key, rule.runs === 'once');
       this.record({ rule, path, trig, ...res });
@@ -947,7 +948,7 @@ export class AutomationEngine {
   }
 
   /** Look again that the reason to act still holds, then run the actions. Returns { status, detail, steps }. */
-  async runOne(rule, path, trig, { depth = 0, check = false, dry = false, ask = null } = {}) {
+  async runOne(rule, path, trig, { depth = 0, check = false, dry = false, ask = null, origin = 'local' } = {}) {
     let info = null;
     if (path !== null && trig.kind !== 'deleted') {
       info = await this.host.pageInfo(path);
@@ -978,6 +979,20 @@ export class AutomationEngine {
     if (rule.guard !== null && !truthy(evaluate(rule.guard, vars))) return { status: 'skipped', detail: 'the "if" condition is not met' };
     vars.let = {};
     for (const [k, v] of Object.entries(rule.let ?? {})) vars.let[k.toLowerCase()] = render(v, vars); // in order: a later one may use an earlier one
+    // Another computer may have done this already: a page it moved comes here as a new file and a deletion, and the new file can
+    // be first. Writing to the old one now would bring it back everywhere (an edit wins over a deletion), so nothing is done.
+    if (check && info && origin !== 'local' && this.host.nameTaken && !(await this.aloneHere())) {
+      for (const a of rule.actions) {
+        if (a.name !== 'move_file' || a.if) continue;
+        let to = null;
+        try {
+          to = String(render(a.args.to, vars));
+        } catch {
+          continue; // it says so itself when it runs
+        }
+        if (await this.host.nameTaken(path, to)) return { status: 'skipped', detail: `there is a page of this name in ${to} already, probably moved there by another computer` };
+      }
+    }
     const page = { path: path ?? '', attrs: vars.this };
     const ctx = { api: this.apiFor(rule, page, trig, vars, { depth, dry }), page, vars, rule, dry, results: [], stopped: false };
     const steps = await runActions(rule.actions, ctx);
