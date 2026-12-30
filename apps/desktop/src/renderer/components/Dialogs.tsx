@@ -21,6 +21,7 @@ const ALL_COUNT = ALL_WORKSPACE_ICONS.length;
 import { stripExt } from '../paths';
 import { SHORTCUTS } from '../../shared/shortcuts';
 import { PagePropsDialog } from './PageProps';
+import { ChangesDialog } from './Changes';
 import { PeopleDialog } from './People';
 import { SnippetDialog } from './Snippets';
 import { ViewRowsDialog } from '../views/viewRows';
@@ -2618,6 +2619,8 @@ export function DialogHost({ ctl }: { ctl: Controller }): JSX.Element | null {
       return <SnippetDialog ctl={ctl} d={d} />;
     case 'page-props':
       return <PagePropsDialog key={d.path} ctl={ctl} path={d.path} />;
+    case 'changes':
+      return <ChangesDialog ctl={ctl} />;
     case 'people':
       return <PeopleDialog ctl={ctl} ask={d.ask} />;
     case 'page-icon':

@@ -1843,3 +1843,18 @@ img.store-icon { border-radius: 24%; }
 .annotation-actions button:hover { background: color-mix(in srgb, var(--dim-fg) 18%, transparent); }
 .annotation-reply { margin: 0 8px 4px; font: inherit; resize: vertical; }
 .annotations-done > summary { padding: 6px 12px; cursor: pointer; color: var(--dim-fg); }
+
+/* pages somebody else changed */
+.row-unread { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-left: auto; margin-right: 11px; box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 25%, transparent); }
+.row-unread.inside { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dim-fg); }
+.row-unread + .row-indicator { margin-left: 0; }
+.changes-list { list-style: none; margin: 0; padding: 0; }
+.change-open { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.change-open:hover, .change-open:focus-visible { background: color-mix(in srgb, var(--dim-fg) 14%, transparent); }
+.change-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-color, #3584e4); }
+.change-dot.none { background: transparent; }
+.change-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unread .change-name { font-weight: 600; }
+.change-where { margin-left: 8px; font-weight: 400; font-size: 0.88em; color: var(--dim-fg); }
+.change-by { flex: none; color: var(--dim-fg); }
+.change-open time { flex: none; min-width: 5.2em; text-align: right; color: var(--dim-fg); font-variant-numeric: tabular-nums; }

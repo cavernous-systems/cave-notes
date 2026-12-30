@@ -53,6 +53,7 @@ export function PeopleDialog({ ctl, ask }: { ctl: Controller; ask: boolean }): J
         <section class="people-ws">
           <h3>In “{ws}”</h3>
           {others.length === 0 && <p class="dialog-body">Nobody yet. The people added here can be chosen in properties of the kind Person by everybody who has this workspace.</p>}
+          <p class="pref-hint">The people here see which pages the others changed, and when.</p>
           {others.map((p) => (
             <div key={p.name} class="people-row" data-member={p.name}>
               <span class="people-dot" style={{ background: p.color }} />

@@ -29,6 +29,7 @@
     "./fs-rpc": "./src/fs-rpc.ts",
     "./web-worker": "./src/web-worker.ts",
     "./build/worker-options": "./build/worker-options.mjs",
+    "./changes": "./src/changes.ts",
     "./people": "./src/people.ts",
     "./settings": "./src/settings.ts",
     "./workspaces": "./src/workspaces.ts",

@@ -49,6 +49,17 @@ columns: [title, status, due]
 
 Everyone who opens that page sees their own tasks. While nobody has said who writes, it finds nothing.
 
+## See what the others changed
+
+A page somebody else changed has a **dot** in their colour in the file tree, until you open it. A ring on a collapsed page means that there is a changed page inside.
+
+**Main menu → Recent Changes…** lists who changed which page and when, newest first, your own changes too. Click a line to open the page, or **Mark All as Read**. To see what a page said before, open its **Page History**: it has the versions this computer has seen.
+
+- This is for the people on the list of the workspace (**People…**). Somebody who is not on it leaves no trace there, and gets no dots.
+- Cave Notes writes one small file for each person and computer in `.cave-notes/changes/`, with the pages and times, no text. It is written at most once a minute and holds the last 90 days.
+- It lists pages, canvases and views changed by a person in Cave Notes. Changes made by automations, by other programs, or to CSV files are not in it.
+- What you have read is remembered on each computer by itself, so a page read on one still has its dot on the other.
+
 ## Talk about the text
 
 Comments carry the name and time, can be answered, and are marked as resolved when they are settled. See [Highlights and comments](../writing/comments.md).

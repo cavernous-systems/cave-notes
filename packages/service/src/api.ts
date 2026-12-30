@@ -447,6 +447,16 @@ export interface Person {
   color: string;
 }
 
+/** A page somebody of the workspace changed (see changes.ts of the service). */
+export interface PageChange {
+  page: string;
+  by: string;
+  at: number;
+  /** changed by the person writing here */
+  mine: boolean;
+  unread: boolean;
+}
+
 export interface AttributeKey {
   key: string;
   type: string;
@@ -620,6 +630,12 @@ export interface WorkerApi {
   listPeople(): Promise<Person[]>;
   addPerson(person: Person): Promise<Person[]>;
   removePerson(name: string): Promise<Person[]>;
+  /** Pages the people of the workspace changed lately, newest first. */
+  pageChanges(): Promise<PageChange[]>;
+  /** These pages were on screen (null: all of them); they are no longer new for the person writing. */
+  markChangesSeen(pages: string[] | null): Promise<void>;
+  /** Look at the lists of changes again (where files are not watched). */
+  refreshChanges(): Promise<void>;
   /** Index the pages of one folder that the index does not know yet (or knows in an older state), ahead of the full scan. */
   syncFolder(parent: string | null): Promise<void>;
   /** Copy a page and its sub-pages next to it: `Name.md` becomes `Name.1.md` (`Name.1.md` becomes `Name.2.md`), the title unchanged. Returns the new page. */
@@ -665,7 +681,7 @@ export interface WorkerApi {
    * changed the file (a hash of one of this app's own earlier saves does not count). `deferIndex` answers as soon as
    * the file is written and refreshes the search index afterwards, so a busy index never delays a save.
    */
-  writePage(path: string, text: string, baseHash: string | null, opts?: { deferIndex?: boolean }): Promise<WriteResult>;
+  writePage(path: string, text: string, baseHash: string | null, opts?: { deferIndex?: boolean; /** not the person's own change: it is not listed under their name */ quiet?: boolean }): Promise<WriteResult>;
   /** `template`: a template name to start from, null for none; left out, the parents' default template (if any) is used when no content is given */
   createPage(parent: string | null, name: string, content?: string, template?: string | null, mergeDefault?: boolean, fixName?: boolean): Promise<string>;
   /** the templates usable for sub-pages of `parent` (null = top level) and the default one */
@@ -1232,6 +1248,8 @@ export interface WorkerEvents {
   'page:changed': { path: string; hash: string | null };
   /** The index has new data for this page (after a save or a change on disk). */
   'index:updated': { path: string | null };
+  /** The people of the workspace, or the pages they changed (see `pageChanges`). */
+  'changes:updated': null;
   'index:status': { state: 'indexing' | 'ready'; pages: number; files?: number; ms?: number; /** 0-100 while indexing, 100 when ready */ percent?: number; /** what the index is doing now */ phase?: 'scan' | 'parse' | 'finish' | 'ready'; /** ready, but only as of the index saved last time: the files have not been looked at yet */ stale?: boolean };
   /** A page file was moved or renamed on disk (same content, new place). */
   'page:moved': { from: string; to: string; hash: string };
@@ -1347,7 +1365,7 @@ export const MAIN_METHODS = [
 ] as const satisfies ReadonlyArray<keyof MainApi>;
 
 export const WORKER_METHODS = [
-  'openWorkspace', 'closeWorkspace', 'setMe', 'listPeople', 'addPerson', 'removePerson', 'evaluateColumn', 'prioritizePages', 'listChildren', 'listFiles', 'filePath', 'getNoteTypes', 'setNoteTypes', 'applyAppNoteTypes', 'setFirstDay', 'syncFolder', 'duplicatePage', 'pageSource', 'copyPageIn', 'pageNameTaken', 'attributeSources', 'listSnippets', 'createSnippet', 'templatesFor', 'ensureConfigFolder', 'templateText', 'resolveEmbed', 'evaluateExpression', 'saveEmbed', 'globalsPending', 'globalsOffer', 'globalsDecide', 'globalsEnable', 'createPageNumbered', 'createPages', 'getWorkspaceYaml', 'setWorkspaceYaml', 'getExportStyles', 'setExportStyles', 'rescan', 'reloadIgnore', 'refreshIndex', 'treeAnchor', 'reorderPage', 'getAppearance', 'setAppearance', 'readPage', 'writePage', 'createPage', 'promoteVirtual',
+  'openWorkspace', 'closeWorkspace', 'setMe', 'listPeople', 'addPerson', 'removePerson', 'pageChanges', 'markChangesSeen', 'refreshChanges', 'evaluateColumn', 'prioritizePages', 'listChildren', 'listFiles', 'filePath', 'getNoteTypes', 'setNoteTypes', 'applyAppNoteTypes', 'setFirstDay', 'syncFolder', 'duplicatePage', 'pageSource', 'copyPageIn', 'pageNameTaken', 'attributeSources', 'listSnippets', 'createSnippet', 'templatesFor', 'ensureConfigFolder', 'templateText', 'resolveEmbed', 'evaluateExpression', 'saveEmbed', 'globalsPending', 'globalsOffer', 'globalsDecide', 'globalsEnable', 'createPageNumbered', 'createPages', 'getWorkspaceYaml', 'setWorkspaceYaml', 'getExportStyles', 'setExportStyles', 'rescan', 'reloadIgnore', 'refreshIndex', 'treeAnchor', 'reorderPage', 'getAppearance', 'setAppearance', 'readPage', 'writePage', 'createPage', 'promoteVirtual',
   'planMove', 'applyPlan', 'undoLast', 'lastMove', 'deleteInfo', 'afterDelete', 'pageInfo', 'links', 'backlinks',
   'resolveLink', 'suggestPages', 'findPagePaths', 'getInheritedExportStyles', 'search', 'replaceFind', 'replaceApply', 'attributeKeys', 'attributeValues', 'queryView', 'queryData', 'listDataFiles', 'setDataCell', 'addDataRecord', 'deleteDataRecord', 'restoreData', 'evaluateData', 'readDataText', 'savedQueries', 'saveQuery', 'setAttribute', 'setFileAttributes', 'moveFile', 'mergeTemplateInto', 'templateAttributes', 'editRelation', 'relationCandidates', 'setPageTitle', 'stats', 'getState', 'setState',
   'absolutePath', 'importFile', 'saveImage', 'saveDataFile', 'fileInPage', 'importExternal', 'setSyncOptions', 'mergeConflictCopies', 'historyList', 'historyRead', 'snapshot', 'historyTexts',
@@ -1574,7 +1592,7 @@ export interface PluginResult {
 }
 
 export const EVENT_NAMES = [
-  'arrivals:changed',
+  'arrivals:changed', 'changes:updated',
   'tree:changed', 'page:changed', 'index:updated', 'index:status', 'page:moved', 'sync:conflicts', 'sync:merged', 'automation:ran',
   'settings:changed', 'window:adopt-tab', 'window:open-file', 'permission:ask', 'permission:notice', 'present:slide', 'present:ended',
   'menu:open-folder', 'menu:new-page', 'menu:toggle-left', 'menu:toggle-right', 'menu:toggle-theme', 'menu:export',

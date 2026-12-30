@@ -14,7 +14,7 @@ import { type HeaderEntry, headerEntries, setFrontmatterValue, typedValue } from
 import { STARTERS, starterMarkdown, starterPageText, type Starter, PROPERTY_TYPES, addSchemaEntry, schemaDefFor, type PropertyType, expandSaved, newPageContent, newPageDefaults, placementOf, savedViewTemplate, sortRowsBy, splitForeign, withoutSort, setQueryPerson, viewFileText, withPeople, type Row } from '@cave-notes/ui-views';
 import YAML from 'yaml';
 import { BUILTIN_STYLES, countWords, needsPaging, tableToCsv, tableToOds, tableToXlsx, imagesInLines, paginate, sheetPrintCss, parseDoc, renderHtml, splitSlides, withoutSlides, hasSlideBlocks, withImageAttrs, type SlideMode, type ImageAttrs, type ImageRef, type DiagramImage, cleanRules, cleanStyleSet, editorCss, namedList, parseStyleSetsYaml, renderSlidesHtml, SLIDE_PT, setSlideLayout, slideCss, themeWarnings, themesFromConfig, type PlacedSlide, type SlideTheme, type StyleSet } from '@cave-notes/core-export';
-import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, Person, AutomationRuleHit, BacklinkInfo, ConflictMerge, MergeClash, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, StorePlugin, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
+import type { DataEdit, DataSource, ReplaceFound, FileItem, PageSource, NoteTypes, WindowState, ApplyResult, AttrValue, AttributeKey, PageChange, Person, AutomationRuleHit, BacklinkInfo, ConflictMerge, MergeClash, FontKind, FontStyle, HistoryEntry, LinkInfo, LinkPlan, MainApi, PageSuggestion, RelationConflict, RelationPage, RelationResolution, SavedQueries, SearchResult, Settings, TreeItem, ViewData, ViewRow, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, YamlSection, PluginInfo, PluginAsk, AutomationStatus, UpdateStatus, ImportKind, PluginRequest, PluginPreview, StorePlugin, PluginInstallResult, InstalledPluginInfo, PluginSettingsPage, IgnoreFileInfo, IgnoreSuggestion, WindowDefaults } from '../shared/api';
 import type { Arrival, UninstallResult, WorkspaceTrust } from '../shared/api';
 import type { PermissionPrompt, PermissionStatus } from '../shared/api';
 import { htmlBlocks, shellBlocks } from './scripts';
@@ -90,6 +90,7 @@ export type DialogSpec =
   | { kind: 'export-styles' }
   | { kind: 'exported'; path: string }
   | { kind: 'page-icon'; path: string }
+  | { kind: 'changes' }
   | { kind: 'people'; /** only the question who is writing */ ask: boolean }
   | { kind: 'page-props'; path: string }
   | { kind: 'snippet'; /** the editor it goes into, and the text it takes the place of (empty: the cursor) */ view: import('@codemirror/view').EditorView; from: number; to: number; /** the text of a new snippet, to begin with */ text: string; /** start with “New snippet” (from selected text) instead of the list */ startNew: boolean }
@@ -1001,6 +1002,7 @@ export class Controller {
     const refocus = (): void => {
       void this.refreshIgnoredWorkspaces();
       void this.refreshPeople(); // somebody may have joined on another computer
+      void this.refreshChanges(true).then(() => this.seeOpenPage());
     };
     window.addEventListener('focus', refocus);
     this.watchPointer();
@@ -1054,6 +1056,7 @@ export class Controller {
       on('sync:conflicts', (e, root) => void this.onConflictCopies(e.pages, root)),
       on('sync:merged', (e, root) => this.onCopyMerged(e.path, e.conflicts, root, e.clashes)),
       on('automation:ran', (e, root) => this.onAutomationRan(e, root)),
+      on('changes:updated', (_e, root) => { if (this.active === this.sessionOf(root)) void this.refreshPeople().then(() => this.refreshChanges()).then(() => this.seeOpenPage()); }),
       on('arrivals:changed', (list, root) => this.onArrivals(list, root)),
       on('permission:ask', (q) => {
         this.permissionQuestion.value = q;
@@ -1061,7 +1064,7 @@ export class Controller {
       on('permission:notice', (n) => this.alert(n.text, n.review)),
       on('window:open-file', (e) => void this.openFile(e.path)),
       on('index:updated', ({ path }, root) => this.onIndexUpdated(path, root)),
-      on('index:status', (st, root) => this.onIndexStatus(st, root)),
+      on('index:status', (st, root) => { this.onIndexStatus(st, root); if (st.state === 'ready' && this.active === this.sessionOf(root)) void this.refreshChanges(); }),
       on('app:update', (st) => { this.update.value = st; }),
       on('menu:open-folder', () => void this.chooseWorkspace()),
       on('menu:new-page', () => void this.newPage()),
@@ -5506,6 +5509,46 @@ export class Controller {
     const me = this.settings.value.me;
     if (me && this.peoplePlace() !== null && this.trust() === 'others' && !this.people.value.some((p) => p.name.toLowerCase() === me.toLowerCase())) await this.joinWorkspace();
   }
+  // ---- what the others changed
+
+  /** Pages the people of the workspace changed lately, newest first. */
+  readonly changes = signal<PageChange[]>([]);
+  /** The pages somebody else changed since the person last had them on screen: the newest change of each. */
+  readonly unread = computed<Map<string, PageChange>>(() => {
+    const out = new Map<string, PageChange>();
+    for (const c of this.changes.value) if (c.unread && !out.has(c.page)) out.set(c.page, c);
+    return out;
+  });
+  /** The folders (without a slash) that hold such a page somewhere, for the rows that are collapsed. */
+  readonly unreadInside = computed<Set<string>>(() => {
+    const out = new Set<string>();
+    for (const p of this.unread.value.keys()) for (let i = p.lastIndexOf('/'); i > 0; i = p.lastIndexOf('/', i - 1)) out.add(p.slice(0, i));
+    return out;
+  });
+  /** @param look read the files again first (a phone does not watch them) */
+  async refreshChanges(look = false): Promise<void> {
+    const root = this.workspace.value?.root;
+    if (this.peoplePlace() === null) {
+      if (this.changes.value.length > 0) this.changes.value = [];
+      return;
+    }
+    if (look) await this.ws.refreshChanges().catch(() => undefined);
+    const list = await this.ws.pageChanges().catch(() => []);
+    if (this.workspace.value?.root === root) this.changes.value = list;
+  }
+  async markSeen(pages: string[] | null): Promise<void> {
+    await this.ws.markChangesSeen(pages).catch(() => undefined);
+    await this.refreshChanges();
+  }
+  /** The page on screen is no news any more, when the person is looking at this window. */
+  private seeOpenPage(): void {
+    const p = this.current.value?.path;
+    if (p && this.unread.value.has(p) && document.hasFocus()) void this.markSeen([p]);
+  }
+  openChanges(): void {
+    this.dialog.value = { kind: 'changes' };
+  }
+
   async joinWorkspace(): Promise<void> {
     const me = this.settings.value.people.find((p) => p.name === this.settings.value.me);
     if (!me || this.peoplePlace() === null) return;
@@ -5547,6 +5590,7 @@ export class Controller {
   openPeople(ask = false): void {
     this.dialog.value = { kind: 'people', ask };
   }
+  private seeTimer: ReturnType<typeof setTimeout> | null = null;
   private toldUnnamed = false;
   private watchPeople(): void {
     setCommentWriter({
@@ -5566,7 +5610,17 @@ export class Controller {
       }),
       effect(() => {
         void this.workspace.value?.root;
-        untracked(() => void this.refreshPeople().then(() => this.joinShared()));
+        untracked(() => {
+          this.changes.value = [];
+          void this.refreshPeople().then(() => this.joinShared()).then(() => this.refreshChanges());
+        });
+      }),
+      // opening a page makes it read (once it has been on screen for a moment, not while running through the tree)
+      effect(() => {
+        const p = this.current.value?.path;
+        void this.changes.value;
+        if (this.seeTimer) clearTimeout(this.seeTimer);
+        this.seeTimer = p ? setTimeout(() => this.seeOpenPage(), 900) : null;
       }),
       effect(() => {
         void this.peopleNames.value;

@@ -18,6 +18,8 @@ export interface WatchBatch {
   automations: boolean;
   /** a `.caveignore` file changed (what is hidden may be different now) */
   ignores: boolean;
+  /** a file of `.cave-notes/people` or `.cave-notes/changes` */
+  team: boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ export function watchWorkspace(root: string, onBatch: (batch: WatchBatch) => voi
   let others = false;
   let automations = false;
   let ignores = false;
+  let team = false;
   const ignoreRules = only ? null : createIgnoreSync(root, (f, enc) => fs.readFileSync(f, enc), { global: globalIgnore });
   let timer: NodeJS.Timeout | null = null;
 
@@ -41,14 +44,15 @@ export function watchWorkspace(root: string, onBatch: (batch: WatchBatch) => voi
 
   const flush = (): void => {
     timer = null;
-    if (files.size === 0 && folders.size === 0 && !schema && !others && !automations && !ignores) return;
-    const batch = { files, folders, schema, others, automations, ignores };
+    if (files.size === 0 && folders.size === 0 && !schema && !others && !automations && !ignores && !team) return;
+    const batch = { files, folders, schema, others, automations, ignores, team };
     files = new Set();
     folders = new Set();
     schema = false;
     others = false;
     automations = false;
     ignores = false;
+    team = false;
     onBatch(batch);
   };
   const schedule = (): void => {
@@ -68,6 +72,7 @@ export function watchWorkspace(root: string, onBatch: (batch: WatchBatch) => voi
   // of its own), can hold settings (schema, global attributes, queries, rules, export styles ...)
   const isSettings = (r: string): boolean => /^\.cave-notes\/([^/]+\.ya?ml|(plugins|styles)\/.+\.ya?ml)$/i.test(r);
   const isConfigPart = (r: string): boolean => /^\.cave-notes\/(plugins|styles|templates)(\/|$)/.test(r);
+  const isTeam = (r: string): boolean => /^\.cave-notes\/(people|changes)(\/[^/]+\.yaml)?$/i.test(r);
   const isIgnoreFile = (r: string): boolean => r === IGNORE_FILE || r.endsWith(`/${IGNORE_FILE}`);
   const watcher: FSWatcher = chokidar.watch(only ? [path.join(root, only), path.join(root, '.cave-notes')] : root, {
     ignoreInitial: true,
@@ -75,7 +80,7 @@ export function watchWorkspace(root: string, onBatch: (batch: WatchBatch) => voi
     ignored: (p) => {
       const r = rel(p);
       if (r === null) return false;
-      if (r === '.cave-notes' || isSettings(r) || isConfigPart(r) || isIgnoreFile(r)) return false;
+      if (r === '.cave-notes' || isSettings(r) || isConfigPart(r) || isTeam(r) || isIgnoreFile(r)) return false;
       // what a `.caveignore` hides is not watched (it is not indexed either); the open workspace's own `.cave-notes` is never hidden
       if (ignoreRules) {
         const guessDir = !r.slice(r.lastIndexOf('/') + 1).includes('.');
@@ -93,6 +98,9 @@ export function watchWorkspace(root: string, onBatch: (batch: WatchBatch) => voi
     if (r && isIgnoreFile(r)) {
       ignoreRules?.reset();
       ignores = true;
+      schedule();
+    } else if (r && isTeam(r)) {
+      team = true;
       schedule();
     } else if (r && isSettings(r)) {
       schema = true;
@@ -112,7 +120,10 @@ export function watchWorkspace(root: string, onBatch: (batch: WatchBatch) => voi
   };
   const onDir = (abs: string): void => {
     const r = rel(abs);
-    if (r && !only && r !== '.cave-notes') {
+    if (r && isTeam(r)) {
+      team = true;
+      schedule();
+    } else if (r && !only && r !== '.cave-notes') {
       folders.add(`${r}${defaultNoteExt()}`);
       schedule();
     }

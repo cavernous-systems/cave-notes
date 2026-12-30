@@ -70,6 +70,25 @@ module.exports = async ({ win, app }) => {
     await js(`window.__cave.setMe('Lynn Martin')`);
     await waitFor(`/Sweep/.test(document.querySelector('.vb-table tbody').textContent)`, 'mine again');
 
+    // ---- what Ann changed on her computer
+    fs.mkdirSync(path.join(ws, '.cave-notes', 'changes'), { recursive: true });
+    fs.writeFileSync(path.join(ws, 'Jobs', 'Paint.md'), read('Jobs/Paint.md') + '\nTwo coats.\n');
+    fs.writeFileSync(path.join(ws, '.cave-notes', 'changes', 'ann-0123456789.yaml'), `by: Ann\npages:\n  Jobs/Paint.md: ${new Date().toISOString()}\n`);
+    await waitFor(`document.querySelector('.row-unread')`, 'a dot in the tree');
+    await shot('02b-unread');
+    await click('button[aria-label="Main menu"]');
+    await waitFor(`[...document.querySelectorAll('.menu-item, [role=menuitem]')].some((b) => /Recent Changes….*1 new/s.test(b.textContent))`, 'Recent Changes with a number');
+    await js(`[...document.querySelectorAll('.menu-item, [role=menuitem]')].find((b) => /Recent Changes/.test(b.textContent)).click()`);
+    await waitFor(`document.querySelector('.changes-list .unread[data-change="Jobs/Paint.md"]')`, 'the change in the list');
+    await waitFor(`/You/.test(document.querySelector('[data-change="Jobs/Sweep.md"]')?.textContent ?? '')`, 'one’s own change');
+    await shot('02c-changes');
+    await click('[data-change="Jobs/Paint.md"] button');
+    await waitFor(`window.__cave.current.value.path === 'Jobs/Paint.md'`, 'the page');
+    await waitFor(`!document.querySelector('.row-unread')`, 'the dot going');
+    check(true, 'a page somebody changed has a dot until it is opened');
+    await until(() => fs.readdirSync(path.join(ws, '.cave-notes', 'changes')).some((f) => /^lynn-martin-/.test(f)), 'the list of Lynn');
+    check(/by: Lynn Martin[\s\S]*Jobs\/Sweep\.md: /.test(read('.cave-notes/changes/' + fs.readdirSync(path.join(ws, '.cave-notes', 'changes')).find((f) => /^lynn-martin-/.test(f)))), 'and what is changed here is noted for the others');
+
     // ---- comments
     await js(`window.__cave.openPage('Jobs/Sweep.md', { reveal: true })`);
     await waitFor(`window.__cave.editor && window.__cave.editor.text().includes('floor')`, 'the page');

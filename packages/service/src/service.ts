@@ -6,8 +6,9 @@ import { applyPlan, listJournal, planMove, undo } from '@cave-notes/core-links';
 import { conflictOriginal, HistoryStore, isConflictName, mergeDocuments, pickBase } from '@cave-notes/core-sync';
 import { namedStylesFromYaml, parseStyleSetsYaml } from '@cave-notes/core-export';
 import { configureNotes, defaultNoteExt, isNoteFile, noteExtOf, noteExtensions, normalizeName, fileStem, safeStem, normalizePagePath, pageFolder, pageName, parentPage, type Tree } from '@cave-notes/core-tree';
+import { ChangeLog } from './changes';
 import { deletePerson, readPeople, writePerson } from './people';
-import type { MergeClash, Person, Arrival, WorkspaceTrust, PageSource,
+import type { MergeClash, PageChange, Person, Arrival, WorkspaceTrust, PageSource,
   FileItem, AttributeSource, NoteTypes, ApplyResult, DeleteInfo, IndexStats, LinkInfo, LinkPlan, PageData, PageInfo, PageSuggestion, ResolvedLink,
   SearchResponse, TreeItem, WireError, WorkerApi, WorkerEvents, WorkspaceAppearance, WorkspaceInfo, WorkspaceState, WriteResult, BacklinkInfo, AttributeKey, AttrValue, ViewData, SavedQueries, DataSource, DataQueryOptions, DataView, DataEdit,
   RelationEditRequest, RelationEditResult, RelationPage, ReplaceChoice, ReplaceDone, ReplaceFound, ReplacePage, ReplaceRequest,
@@ -69,6 +70,8 @@ export interface ServiceOptions {
   workers?: number;
   /** debounce for file-system events in ms */
   watchDebounceMs?: number;
+  /** how soon a change is written to the list of changes, and how often at most (tests) */
+  changesMs?: number;
   /** how long a vanished page file waits for a file with the same content to appear (a move) before it counts as deleted */
   moveGraceMs?: number;
   /** the database driver for the search index (default better-sqlite3; Android passes sqlite-wasm) */
@@ -336,12 +339,17 @@ export class WorkspaceService implements WorkerApi {
     this.safeMode = opts.safeMode === true;
     o.inheritedSig = '';
     await this.refreshGlobals(o).catch((e) => log.warn('globally global settings could not be read', e));
-    const stopFiles = watchWorkspace(root, (b) => void this.onFilesChanged(b.files, b.folders, b.schema, b.others, b.automations, b.ignores), this.options.watchDebounceMs ?? 150, single ?? undefined, () => this.globalIgnoreText);
+    const stopFiles = watchWorkspace(root, (b) => void this.onFilesChanged(b.files, b.folders, b.schema, b.others, b.automations, b.ignores, b.team), this.options.watchDebounceMs ?? 150, single ?? undefined, () => this.globalIgnoreText);
     const stopGlobals = this.watchGlobals(o);
     o.stopWatching = async () => {
       stopGlobals();
       await stopFiles();
     };
+
+    if (!lite && !single && !config) {
+      this.changeLog = new ChangeLog({ root, dataDir, exists: (p) => o.index.pageHash(p) !== null, changed: () => { if (this.ws === o) this.emit('changes:updated', null); }, ...(this.options.changesMs !== undefined ? { firstMs: this.options.changesMs, everyMs: this.options.changesMs } : {}) });
+      void this.teamChanged(o).catch((e) => log.warn(`the people of the workspace could not be read: ${(e as Error).message}`));
+    }
 
     // Index in the background; the tree already works from the disk.
     // Opening again with an index saved earlier: the workspace is usable from that index at once, and looking for what
@@ -709,7 +717,7 @@ export class WorkspaceService implements WorkerApi {
       search: (q, opts) => this.search(q, opts),
       pageInfo: (p) => this.pageInfo(p),
       readPage: (p) => this.readPage(p),
-      writePage: (p, t, h) => this.writePage(p, t, h),
+      writePage: (p, t, h) => this.writePage(p, t, h, { quiet: true }),
       createPage: (parent, name, content) => this.createPage(parent, name, content),
       planMove: (from, parent, name) => this.planMove(from, parent, name),
       applyPlan: (plan) => this.applyPlan(plan),
@@ -1325,7 +1333,32 @@ export class WorkspaceService implements WorkerApi {
     if (name === this.me) return;
     this.me = name;
     setMe(name);
+    if (this.ws) await this.teamChanged(this.ws);
     if (this.ws) this.emit('index:updated', { path: null });
+  }
+
+  private changeLog: ChangeLog | null = null;
+  private teamAgain: ReturnType<typeof setTimeout> | null = null;
+  /** Whoever writes is only noted when they are on the list of the workspace. */
+  private async teamChanged(o: Open): Promise<void> {
+    const cl = this.changeLog;
+    if (!cl) return;
+    const on = (await readPeople(o.root)).some((p) => p.name.toLowerCase() === this.me.toLowerCase());
+    if (this.changeLog !== cl) return;
+    await cl.setWriter(on ? this.me : '');
+    await cl.refresh();
+  }
+
+  async pageChanges(): Promise<PageChange[]> {
+    return this.changeLog?.list() ?? [];
+  }
+
+  async markChangesSeen(pages: string[] | null): Promise<void> {
+    await this.changeLog?.markSeen(pages);
+  }
+
+  async refreshChanges(): Promise<void> {
+    if (this.ws) await this.teamChanged(this.ws);
   }
 
   async listPeople(): Promise<Person[]> {
@@ -1337,6 +1370,7 @@ export class WorkspaceService implements WorkerApi {
     const o = this.open;
     if (o.single || o.config) return [];
     await writePerson(o.root, person);
+    await this.teamChanged(o);
     return readPeople(o.root);
   }
 
@@ -1344,6 +1378,7 @@ export class WorkspaceService implements WorkerApi {
     const o = this.open;
     if (o.single || o.config) return [];
     await deletePerson(o.root, name);
+    await this.teamChanged(o);
     return readPeople(o.root);
   }
 
@@ -1365,6 +1400,9 @@ export class WorkspaceService implements WorkerApi {
     log.info(`closing workspace root=${o.root}`);
     // A rule that is halfway may finish while the workspace is still there (its next page is made, say, but the old one not yet marked).
     await o.automation?.stop(CLOSE_WAIT_MS).catch(() => undefined);
+    await this.changeLog?.stop().catch(() => undefined);
+    this.changeLog = null;
+    if (this.teamAgain) clearTimeout(this.teamAgain);
     this.ws = null;
     if (o.stateTimer) {
       clearTimeout(o.stateTimer);
@@ -1384,9 +1422,19 @@ export class WorkspaceService implements WorkerApi {
     this.refreshPending.clear();
   }
 
-  private async onFilesChanged(files: Set<string>, folders: Set<string>, schema = false, others = false, automations = false, ignores = false): Promise<void> {
+  private async onFilesChanged(files: Set<string>, folders: Set<string>, schema = false, others = false, automations = false, ignores = false, team = false): Promise<void> {
     const o = this.ws;
     if (!o) return;
+    if (team) {
+      await this.teamChanged(o);
+      // a file put into a folder that is only just there can go by unseen, so there is a second look
+      if (this.teamAgain) clearTimeout(this.teamAgain);
+      this.teamAgain = setTimeout(() => {
+        this.teamAgain = null;
+        if (this.ws === o) void this.teamChanged(o).catch(() => undefined);
+      }, 1500);
+    }
+    if (files.size + folders.size === 0 && !schema && !others && !automations && !ignores && team) return;
     if (ignores) {
       // a .caveignore changed: what it hides has to be looked at again
       o.tree.reloadIgnore();
@@ -1580,7 +1628,7 @@ export class WorkspaceService implements WorkerApi {
         clashes = r.clashes;
       }
       if (result !== mainText) {
-        const w = await this.writePage(orig, result, sha1(buf));
+        const w = await this.writePage(orig, result, sha1(buf), { quiet: true });
         if (!w.ok) continue; // changed while merging: do it again with what is there now
         await o.history.add(orig, result, 'merged');
         this.emit('page:changed', { path: orig, hash: w.hash });
@@ -2058,11 +2106,11 @@ export class WorkspaceService implements WorkerApi {
    * Saves of the same page never overlap: a save that was slow (and that the window gave up waiting for) must have
    * landed before the next one looks at the file, or the next one would mistake it for somebody else's edit.
    */
-  writePage(p: string, text: string, baseHash: string | null, opts?: { deferIndex?: boolean }): Promise<WriteResult> {
+  writePage(p: string, text: string, baseHash: string | null, opts?: { deferIndex?: boolean; quiet?: boolean }): Promise<WriteResult> {
     const page = normalizePagePath(p);
     const run = (this.writeChains.get(page) ?? Promise.resolve()).then(
-      () => this.writePageNow(page, text, baseHash, opts?.deferIndex === true),
-      () => this.writePageNow(page, text, baseHash, opts?.deferIndex === true),
+      () => this.writePageNow(page, text, baseHash, opts?.deferIndex === true, opts?.quiet === true),
+      () => this.writePageNow(page, text, baseHash, opts?.deferIndex === true, opts?.quiet === true),
     );
     const tail = run.catch(() => undefined);
     this.writeChains.set(page, tail);
@@ -2072,7 +2120,7 @@ export class WorkspaceService implements WorkerApi {
     return run;
   }
 
-  private async writePageNow(page: string, text: string, baseHash: string | null, deferIndex: boolean): Promise<WriteResult> {
+  private async writePageNow(page: string, text: string, baseHash: string | null, deferIndex: boolean, quiet = false): Promise<WriteResult> {
     const o = this.open;
     await this.confine(page);
     const file = this.abs(page);
@@ -2115,6 +2163,7 @@ export class WorkspaceService implements WorkerApi {
     await fs.rename(tmp, file);
     o.tracked.add(page);
     await o.history.add(page, text, 'saved').catch(() => {});
+    if (!quiet && hash !== diskHash) this.changeLog?.note(page);
     if (deferIndex) this.refreshAfterSave(o, page);
     else {
       await timed(`writePage index refresh page=${page}`, () => o.index.refresh([page]), 1000);
@@ -2584,6 +2633,7 @@ export class WorkspaceService implements WorkerApi {
       log.error(`move: applying ${plan.move.from} -> ${plan.move.to} FAILED after ${Math.round(performance.now() - t0)} ms: ${err.code ?? ''} ${err.message}${err.cause ? ` cause=${(err.cause as Error).message ?? String(err.cause)}` : ''}`, err);
       throw e;
     }
+    this.changeLog?.moved(res.pageMoves ?? []);
     o.lookup = null;
     const parents = new Set<string | null>([parentPage(plan.move.from), parentPage(plan.move.to)]);
     this.emit('tree:changed', { parents: [...parents] });

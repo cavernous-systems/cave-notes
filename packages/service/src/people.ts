@@ -26,7 +26,9 @@ export function cleanPeople(raw: unknown): Person[] {
 }
 
 const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
-const fileOf = (name: string): string => `${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'person'}-${sha1(name.toLowerCase()).slice(0, 4)}.yaml`;
+/** A name as part of a file name: its letters, and a few characters that tell `Ann B` from `Ann-B`. */
+export const personSlug = (name: string): string => `${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'person'}-${sha1(name.toLowerCase()).slice(0, 4)}`;
+const fileOf = (name: string): string => `${personSlug(name)}.yaml`;
 
 export async function readPeople(root: string): Promise<Person[]> {
   const dir = path.join(root, ...PEOPLE_DIR.split('/'));

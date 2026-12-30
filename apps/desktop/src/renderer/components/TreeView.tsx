@@ -5,6 +5,7 @@ import type { DropPlan, DropZone } from '@cave-notes/ui-tree';
 import type { Controller } from '../controller';
 import type { TreeRow } from '@cave-notes/ui-tree';
 import { coarse, narrow } from '../layout';
+import { stripExt } from '../paths';
 import { Icon, WorkspaceIcon, isIconName } from './icons';
 
 /** row height in px: taller for a finger (the virtual list and the drop zones both measure with it) */
@@ -286,6 +287,7 @@ export function TreeView({ ctl }: { ctl: Controller }): JSX.Element {
               </button>
               {isIconName(row.icon) ? <WorkspaceIcon name={row.icon} size={16} class="row-icon" /> : <Icon name={nested ? 'cave' : row.exists ? 'page' : 'folder'} size={16} class="row-icon" />}
               <span class="row-label">{row.name}</span>
+              {!nested && <UnreadDot ctl={ctl} path={row.path} collapsed={row.hasChildren && !row.expanded} />}
               {row.indicator && (
                 <button
                   type="button"
@@ -313,4 +315,15 @@ export function TreeView({ ctl }: { ctl: Controller }): JSX.Element {
       </div>
     </div>
   );
+}
+
+/** Somebody else changed this page since the person last had it open; an open ring: a page below this one, which is folded in. */
+function UnreadDot({ ctl, path, collapsed }: { ctl: Controller; path: string; collapsed: boolean }): JSX.Element | null {
+  const c = ctl.unread.value.get(path);
+  if (c) {
+    const said = `Changed by ${c.by}, ${new Date(c.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
+    return <span class="row-unread" role="img" title={said} aria-label={said} style={{ background: ctl.personColor(c.by) ?? 'var(--accent-color)' }} />;
+  }
+  if (!collapsed || !ctl.unreadInside.value.has(stripExt(path))) return null;
+  return <span class="row-unread inside" role="img" title="Changed pages inside" aria-label="Changed pages inside" />;
 }
