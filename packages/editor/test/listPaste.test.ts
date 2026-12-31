@@ -40,6 +40,18 @@ suite('pasting into lists', () => {
     expect(paste('```\n- ‸\n```', '- apples')).toBe('- apples');
   });
 
+  it('indents the lines that go on the item to its text, up to a blank line', () => {
+    const quote = '“As Jesus spoke these things, many believed in Him. So He said to the Jews who had believed Him,\n‘If you continue in My word, you are truly My disciples.’” (John 8:30–32)';
+    expect(paste('1. one\n   - two\n     a) ‸', quote)).toBe(quote.replace('\n', '\n' + ' '.repeat(8)));
+    expect(paste('- ‸', 'one\ntwo\n\nthree')).toBe('one\n  two\n\nthree');
+    expect(paste('- [ ] ‸', 'one\ntwo')).toBe('one\n      two');
+    expect(paste('- some text ‸', 'one\n two')).toBe('one\n  two');
+    expect(paste('- ‸', '- a\nmore of a\n  - b\nmore of b')).toBe('a\n  more of a\n  - b\n    more of b');
+    expect(paste('- ‸', 'one\n# Heading\ntwo')).toBe('one\n# Heading\ntwo');
+    expect(paste('- ‸', 'one\n```\ncode\n```')).toBe('one\n```\ncode\n```');
+    expect(paste('Some paragraph ‸', 'one\ntwo')).toBe('one\ntwo');
+  });
+
   it('leaves the text alone when the cursor is in the marker itself', () => {
     expect(paste('-‸ ', '- apples')).toBe('- apples');
   });

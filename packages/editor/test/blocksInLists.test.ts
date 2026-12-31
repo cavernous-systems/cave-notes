@@ -169,9 +169,9 @@ describe('pasting a code block or diagram into a list item', () => {
   it('on an empty item: the item’s first block', () => {
     expect(paste('8. |\n9. Next', '```js\nlet x = 1;\n```')).toBe('8. ```js\n   let x = 1;\n   ```\n9. Next');
   });
-  it('outside a list, and plain text in a list, as it is', () => {
+  it('outside a list as it is; plain text in a list goes on the item, its lines indented to its text', () => {
     expect(paste('Text\n|', PASTED)).toBe(`Text\n${PASTED}`);
-    expect(paste('8. One|', ' two\nthree')).toBe('8. One two\nthree');
+    expect(paste('8. One|', ' two\nthree')).toBe('8. One two\n   three');
   });
 });
 

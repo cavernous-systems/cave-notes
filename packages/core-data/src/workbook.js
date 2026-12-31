@@ -20,6 +20,8 @@ const MOST_UNPACKED = 400 * 1024 * 1024;
 const MOST_IN_ALL = 600 * 1024 * 1024;
 const MOST_CELLS = 3_000_000;
 const MOST_COLUMNS = 16384;
+/** As in Excel and LibreOffice: a row further down is outside any sheet, as a column past MOST_COLUMNS is. */
+const MOST_ROWS = 1_048_576;
 /** Cells and the empty places before them, all rows together: a row is a list up to its last cell, so rows that reach far take memory with nothing in them. */
 const MOST_PLACES = 30_000_000;
 const MOST_MERGES = 200_000;
@@ -235,7 +237,7 @@ class Sheet {
   }
 
   put(r, c, cell) {
-    if (!cell || !Number.isSafeInteger(r) || r < 0 || !Number.isSafeInteger(c) || c < 0 || c >= MOST_COLUMNS) return; // outside any sheet there is
+    if (!cell || !Number.isSafeInteger(r) || r < 0 || r >= MOST_ROWS || !Number.isSafeInteger(c) || c < 0 || c >= MOST_COLUMNS) return; // outside any sheet there is
     if (++this.count > MOST_CELLS) throw tooBig();
     let row = this.rows.get(r);
     if (!row) this.rows.set(r, (row = []));
@@ -506,9 +508,13 @@ function odsSheets(xml) {
         c += times;
         cell = null;
       } else if (n === 'table-row' && row && sheet) {
-        // the empty rows down to the end of the sheet are one row repeated a million times
-        if (row.cells.length > 0) for (let i = 0; i < row.times; i++) for (const [at, v] of row.cells) sheet.put(r + i, at, { ...v });
-        if (row.hidden && row.cells.length > 0) for (let i = 0; i < row.times; i++) sheet.hiddenRows.add(r + i);
+        // the empty rows down to the end of the sheet are one row repeated a million times; one with cells in it that is
+        // repeated past what may be read is refused before any copy is made, not after millions of rows are in memory
+        // (rows past the end of any sheet are left out, as columns are)
+        const times = Math.max(0, Math.min(row.times, MOST_ROWS - r));
+        if (row.cells.length > 0 && sheet.count + times * row.cells.length > MOST_CELLS) throw tooBig();
+        if (row.cells.length > 0) for (let i = 0; i < times; i++) for (const [at, v] of row.cells) sheet.put(r + i, at, { ...v });
+        if (row.hidden && row.cells.length > 0) for (let i = 0; i < times; i++) sheet.hiddenRows.add(r + i);
         r += row.times;
         row = null;
       } else if (n === 'table') { if (--depth === 0) sheet = null; }

@@ -44,7 +44,7 @@ export function listPasteText(state: EditorState, text: string): string {
   const listy = !!firstAny && /^[A-Za-z]/.test(firstAny[2]!) && lines.slice(1).some((l) => ANY_ITEM.test(l));
   const asItem = PASTED_ITEM.exec(first) ?? (listy ? firstAny : null);
   const asBlock = asItem ? null : PASTED_BLOCK.exec(first);
-  if (!asItem && !asBlock) return text;
+  if (!asItem && !asBlock) return indentContinuations(lines, target[0].length).join('\n');
   const out = [first.slice((asItem ?? asBlock)![0].length)];
 
   // the kind of list it lands in: what the other pasted items should become
@@ -79,7 +79,29 @@ export function listPasteText(state: EditorState, text: string): string {
     const mark = ordered ? (tmk && rel === 0 ? formatMarker(tmk.kind, tmk.upper, ++n, tmk.delim) : `1${delim}`) : marker.length === 1 ? marker : '-';
     out.push(`${indent}${mark} ${task ? '[ ] ' : ''}${l.slice(m[0].length)}`);
   }
-  return out.join('\n');
+  return indentContinuations(out, target[0].length).join('\n');
+}
+
+/** a line that starts a block of its own, so it is not part of the paragraph above it: a quote, heading, fence, rule or table */
+const OWN_BLOCK = /^\s*(?:>|#{1,6}(?:\s|$)|`{3,}|~{3,}|\||(?:[-*_]\s*){3,}$)/;
+
+/**
+ * The pasted lines that go on the text of an item, its first line or one pasted after it, indented to that item's text. They
+ * would belong to it anyway (a line that goes on a paragraph does), but with no indent they read as if the list had ended.
+ * `col` is where the text of the item the paste lands in starts. A blank line ends this: what comes after it is not in the item
+ * unless it was indented to be, so it stays as it is. So does a line that starts a block of its own.
+ */
+function indentContinuations(lines: string[], col: number): string[] {
+  let open = true;
+  return lines.map((l, i) => {
+    if (i === 0) return l;
+    if (l.trim() === '') { open = false; return l; }
+    const item = ITEM_LINE.exec(l);
+    if (item) { open = true; col = item[0].length; return l; }
+    if (OWN_BLOCK.test(l)) { open = false; return l; }
+    const ws = /^[ \t]*/.exec(l)![0];
+    return open && ws.replace(/\t/g, '    ').length < col ? ' '.repeat(col) + l.slice(ws.length) : l;
+  });
 }
 
 const FENCE = /^(\s*)(`{3,}|~{3,})/;
